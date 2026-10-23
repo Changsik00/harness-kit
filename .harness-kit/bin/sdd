@@ -2574,7 +2574,12 @@ _wiki_verify_hooks_defaults() { # <rel> <table-rows>
   rows=$(printf '%s\n' "$table" | awk -F'|' '
     NR==1 { for (i=2;i<NF;i++) { c=$i; gsub(/^[ \t]+|[ \t]+$/,"",c); if (c=="기본") col=i } next }
     /^\|[ \t]*:?-/ { next }
-    col { a=$2; b=$col; gsub(/^[ \t]+|[ \t]+$/,"",a); gsub(/^[ \t]+|[ \t]+$/,"",b); print a "\t" b }')
+    col { a=$2; b=$col; gsub(/^[ \t]+|[ \t]+$/,"",a); gsub(/^[ \t]+|[ \t]+$/,"",b); print a "\t" b }
+    END { if (!col) print "__NOCOL__" }')
+  if [ "$rows" = "__NOCOL__" ]; then
+    echo "$rel: hooks-defaults 표에 '기본' 열 없음 — 검증 불가"
+    return 0
+  fi
   local decl_names=""
   for hf in "$hdir"/*.sh; do
     [ -f "$hf" ] || continue
