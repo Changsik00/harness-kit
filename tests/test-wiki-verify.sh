@@ -11,6 +11,7 @@
 #   7. 페이지 크기 상한 초과 → 보고
 #   9. 본 저장소 실측 → 불일치 0건 / status 진단 노출
 #  10. /hk-wiki-lint 커맨드 계약 + schema Lint 절 역할 분담
+#  11. 마커는 있는데 '기본' 열이 없음 → 검증 불가 보고 (침묵 금지)
 #   8. wiki 없음 / 마커·components 없음 → 침묵
 #
 # 임시 git repo 만 사용 (실제 repo 는 변경하지 않음). bash 3.2+ 호환.
@@ -128,6 +129,13 @@ case "$out" in *"big.md"*"크기 상한 초과"*"direction.md"*"크기 상한 �
 rm "$d/docs/wiki/components/big.md" "$d/docs/wiki/direction.md"
 out="$(run_doctor "$d")"
 case "$out" in *"wiki 사실 불일치"*) fail "threads 250줄(<=300)인데 보고" "$out" ;; *) pass "threads 상한 이내 침묵" ;; esac
+
+echo ""
+echo "▶ Case 11: '기본' 열이 없는 표 → 검증 불가 보고"
+d="$(new_fixture no-col)"
+printf -- '---\nkind: synthesis\nsources: []\n---\n# x\n\n<!-- verify: hooks-defaults -->\n| hook | 모드 |\n|---|---|\n| check-branch | warn |\n' > "$d/docs/wiki/components/hooks.md"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"기본"*"검증 불가"*) pass "기본 열 없음 → 검증 불가 보고" ;; *) fail "조용히 통과함" "$out" ;; esac
 
 echo ""
 echo "▶ Case 8: wiki 없음 / 마커 없음 → 침묵"
