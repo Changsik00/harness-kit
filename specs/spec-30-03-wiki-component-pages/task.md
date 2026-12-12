@@ -26,9 +26,9 @@
 ## Task 3: `commands-list` 키 + `governance-commands.md`
 
 - [x] `test-wiki-verify.sh` Case 13 추가 → Fail → Commit: `test(spec-30-03): add failing test for commands-list verification`
-- [ ] `_wiki_verify_commands_list` + 레지스트리 → 사본 `cp`
-- [ ] `docs/wiki/components/governance-commands.md` 작성 (단어 예산·상한 상향 이력, 커맨드 표에 마커)
-- [ ] Pass → Commit: `feat(spec-30-03): add commands-list verification and governance-commands page`
+- [x] `_wiki_verify_commands_list` + 레지스트리 → 사본 `cp`
+- [x] `docs/wiki/components/governance-commands.md` 작성 (단어 예산·상한 상향 이력, 커맨드 표에 마커)
+- [x] Pass → Commit: `feat(spec-30-03): add commands-list verification and governance-commands page`
 
 ## Task 4: `install-update.md`
 

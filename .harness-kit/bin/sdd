@@ -2565,7 +2565,7 @@ _wiki_freshness_report() {
 
 # wiki 사실 검증 (spec-30-02) — 코드에서 기계 확인 가능한 wiki 표를 코드와 대조한다.
 #   페이지의 `<!-- verify: <키> -->` 마커(줄 맨 앞, 코드 펜스 밖) 바로 아래 표가 대상. 불일치가 있을 때만 한 줄 출력, 없으면 침묵.
-#   키 레지스트리: hooks-defaults, sdd-subcommands. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
+#   키 레지스트리: hooks-defaults, sdd-subcommands, commands-list. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
 _wiki_verify_hooks_defaults() { # <rel> <table-rows>
   local rel="$1" table="$2" hdir="$SDD_ROOT/.harness-kit/hooks"
   [ -d "$hdir" ] || return 0
@@ -2640,6 +2640,31 @@ _wiki_verify_sdd_subcommands() { # <rel> <table-rows>
   return 0
 }
 
+# commands-list (spec-30-03): 표 첫 열의 `/hk`·`/hk-*` 토큰 집합 ↔ 설치본 .claude/commands/ 의 hk.md·hk-*.md 집합 (양방향)
+#   hk 접두가 아닌 커맨드(대상 프로젝트 자체 커맨드)는 대조하지 않는다.
+_wiki_verify_commands_list() { # <rel> <table-rows>
+  local rel="$1" table="$2" cdir="$SDD_ROOT/.claude/commands"
+  if [ ! -d "$cdir" ]; then
+    echo "$rel: commands-list 대조할 .claude/commands/ 없음 — 검증 불가"
+    return 0
+  fi
+  local code_set table_set name cf
+  code_set=$(for cf in "$cdir"/hk.md "$cdir"/hk-*.md; do
+      [ -f "$cf" ] && echo "/$(basename "$cf" .md)"
+    done | sort -u)
+  table_set=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { next }
+    /^\|[ \t]*:?-/ { next }
+    { c=$2; while (match(c, /\/hk(-[a-z0-9-]+)?/)) { print substr(c, RSTART, RLENGTH); c=substr(c, RSTART+RLENGTH) } }' | sort -u)
+  for name in $code_set; do
+    printf '%s\n' "$table_set" | grep -qxF -- "$name" || echo "$rel: 표에 없는 커맨드: $name"
+  done
+  for name in $table_set; do
+    printf '%s\n' "$code_set" | grep -qxF -- "$name" || echo "$rel: 코드에 없는 커맨드: $name"
+  done
+  return 0
+}
+
 _wiki_verify_page() { # <abs-file>
   local f="$1" rel="${1#$SDD_ROOT/}" line ln key table
   while IFS= read -r line; do
@@ -2654,6 +2679,7 @@ _wiki_verify_page() { # <abs-file>
     case "$key" in
       hooks-defaults)  _wiki_verify_hooks_defaults "$rel" "$table" ;;
       sdd-subcommands) _wiki_verify_sdd_subcommands "$rel" "$table" ;;
+      commands-list)   _wiki_verify_commands_list "$rel" "$table" ;;
       *) echo "$rel: 알 수 없는 verify 키: $key" ;;
     esac
   done < <(awk '/^```/ { fence = !fence; next } !fence && /^<!-- verify:/ { print NR ":" $0 }' "$f")
