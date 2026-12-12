@@ -2895,9 +2895,9 @@ cmd_doctor() {
     fi
     _doc_pass "docs/wiki/ 존재"
 
-    # W-2: orphan [[wikilinks]]
+    # W-2: orphan [[wikilinks]] — wiki 하위 전체 (spec-30-03: components/ 등 하위 디렉토리 포함)
     local orphan=0
-    for f in "$wiki_dir"/*.md; do
+    while IFS= read -r f; do
       [ -f "$f" ] || continue
       while IFS= read -r link; do
         # strip [[ and ]]
@@ -2926,7 +2926,7 @@ cmd_doctor() {
           orphan=$((orphan + 1))
         fi
       done < <(sed -E 's/`[^`]*`//g' "$f" 2>/dev/null | grep -oE '\[\[[^]]+\]\]' || true)  # 인라인 코드 안의 예시([[ADR-NNN]] 등)는 링크가 아님
-    done
+    done < <(find "$wiki_dir" -name '*.md' -type f | sort)
     if [ "$orphan" -gt 0 ]; then
       _doc_warn "${orphan}개 고아 wikilink 감지 (참조 대상 파일 없음)"
     else

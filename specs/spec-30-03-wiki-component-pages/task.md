@@ -55,8 +55,8 @@
 ## Task 8: 고아 wikilink 검사 범위 확장 (W-2, 요구사항 8 — 2026-12-13 추가)
 
 - [x] `test-doctor-wikilink-adr.sh` Case 8 (`components/` 하위 고아 링크 감지 / 해소되는 링크 침묵) → Fail → Commit: `test(spec-30-03): add failing test for orphan wikilinks in wiki subdirectories`
-- [ ] `_check_wiki_layer` W-2 를 wiki 하위 재귀(`find`)로 → 사본 `cp`
-- [ ] Pass → Commit: `fix(spec-30-03): scan wiki subdirectories for orphan wikilinks`
+- [x] `_check_wiki_layer` W-2 를 wiki 하위 재귀(`find`)로 → 사본 `cp`
+- [x] Pass → Commit: `fix(spec-30-03): scan wiki subdirectories for orphan wikilinks`
 
 ## Task 9: `threads.md` + 연결
 
