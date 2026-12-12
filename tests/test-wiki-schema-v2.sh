@@ -11,6 +11,7 @@ set -euo pipefail
 #   5. verify 마커
 #   6. decisions/patterns 격하 배너 + index 안내
 #   7. CLAUDE fragment 조회 순서
+#  11. 컴포넌트 페이지 5개 + threads.md 형식 (spec-30-03)
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -145,6 +146,62 @@ case "$marker_next" in
   "|"*) pass "hooks-defaults 마커 바로 아래가 표" ;;
   *)    fail "hooks-defaults 마커 없음 또는 표가 바로 아래에 없음" ;;
 esac
+
+# ─────────────────────────────────────────────
+echo ""
+echo "▶ Case 11: 컴포넌트 페이지 5개 + threads.md (spec-30-03)"
+# 섹션·크기는 Case 4 가 components/*.md 전부에 적용한다 — 여기서는 존재·covers·연결·threads 형식
+for name in sdd-cli governance-commands install-update state-config docs-wiki; do
+  page="$ROOT/docs/wiki/components/$name.md"
+  if [ ! -f "$page" ]; then fail "components/$name.md 없음"; continue; fi
+  pass "components/$name.md 존재"
+  # covers: 아래에 '  - <경로>' 가 하나 이상
+  ncov="$(awk 'NR==1&&/^---/{f=1;next} f&&/^---/{exit} f&&/^covers:/{c=1;next} f&&c&&/^  - /{n++;next} f&&c{c=0} END{print n+0}' "$page")"
+  if [ "$ncov" -ge 1 ]; then pass "components/$name.md covers: ${ncov}개"; else fail "components/$name.md covers: 비어 있음"; fi
+  if grep -qF "[[wiki/components/$name]]" "$INDEX"; then pass "index.md — [[wiki/components/$name]]"; else fail "index.md — [[wiki/components/$name]] 없음"; fi
+done
+
+THREADS="$ROOT/docs/wiki/threads.md"
+if [ ! -f "$THREADS" ]; then
+  fail "threads.md 없음"
+else
+  pass "threads.md 존재"
+  lines="$(wc -l < "$THREADS" | tr -d ' ')"
+  if [ "$lines" -le 300 ]; then pass "threads.md ${lines}줄 (<=300)"; else fail "threads.md ${lines}줄 (>300)"; fi
+
+  # 스레드 = '### ' 블록. 블록마다 상태·경과·관련 페이지, 상태는 어휘 이내
+  bad="$(awk '
+    function check() {
+      if (title == "") return
+      if (!st)  print title " — 상태 없음"
+      if (!ev)  print title " — 경과 없음"
+      if (!rel) print title " — 관련 페이지 없음"
+      if (st && !okst) print title " — 상태 어휘 밖: " stv
+    }
+    /^### /{ check(); title=$0; st=ev=rel=okst=0; stv=""; next }
+    /^## /{ check(); title=""; next }
+    title != "" && /^- \*\*상태\*\*:/ {
+      st=1; stv=$0; sub(/^- \*\*상태\*\*:[[:space:]]*/, "", stv)
+      if (stv ~ /^(해소|수용|미결|⚠ 충돌 대기)/) okst=1
+    }
+    title != "" && /^- \*\*경과\*\*:/ { ev=1 }
+    title != "" && /^- \*\*관련 페이지\*\*:/ { rel=1 }
+    END { check() }
+  ' "$THREADS")"
+  if [ -z "$bad" ]; then pass "threads.md — 스레드마다 상태·경과·관련 페이지, 상태 어휘 이내"; else
+    echo "$bad" | while IFS= read -r l; do echo "    · $l"; done
+    fail "threads.md — 스레드 형식 위반"
+  fi
+  n="$(grep -c '^### ' "$THREADS" || true)"
+  if [ "$n" -ge 11 ]; then pass "threads.md — 스레드 ${n}개 (>=11)"; else fail "threads.md — 스레드 ${n}개 (<11)"; fi
+
+  # 필수 스레드 (spec-30-03 요구사항 2) — 제목 줄에서 키워드로 확인
+  for kw in "경량화" "셸 정책" "단계론" "정책 불일치" "단어 상한" "append-only" "크로스 에이전트" "외부 검증" "Linux CI" "phase 파일 상태" "supersedes"; do
+    if grep '^### ' "$THREADS" | grep -qF -- "$kw"; then pass "threads.md 스레드 — '$kw'"; else fail "threads.md 스레드 — '$kw' 없음"; fi
+  done
+fi
+if grep -qF "[[wiki/threads]]" "$DIR"; then pass "direction.md → [[wiki/threads]]"; else fail "direction.md → [[wiki/threads]] 링크 없음"; fi
+if grep -qF "[[wiki/threads]]" "$INDEX"; then pass "index.md → [[wiki/threads]]"; else fail "index.md → [[wiki/threads]] 없음"; fi
 
 echo ""
 if [ "$FAIL" -eq 0 ]; then

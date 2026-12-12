@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-30** — wiki-as-knowledge — 2 spec — 다음: (spec 없음)
+- **phase-30** — wiki-as-knowledge — 3 spec — 다음: spec-30-03-wiki-component-pages
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기

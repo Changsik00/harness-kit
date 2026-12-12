@@ -49,6 +49,7 @@ wiki 를 "무엇이 정리됐나" 가 아니라 **"지금 입장이 무엇이고
 |---|---|:---:|---|---|
 | `spec-30-01` | wiki-three-layer-schema | P? | Merged | `specs/spec-30-01-wiki-three-layer-schema/` |
 | `spec-30-02` | wiki-knowledge-lint | P? | Merged | `specs/spec-30-02-wiki-knowledge-lint/` |
+| `spec-30-03` | wiki-component-pages | P? | Active | `specs/spec-30-03-wiki-component-pages/` |
 <!-- sdd:specs:end -->
 
 > 상태 허용값: `Backlog` / `In Progress` / `Merged`
