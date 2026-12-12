@@ -70,7 +70,7 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 
 | 검사 | 무엇을 재나 | 수준 | 2026-12-13 이 저장소 |
 |---|---|---|---|
-| W-2 고아 wikilink | `[[...]]` 대상 파일 존재 (ADR·RCA 접두, spec 디렉토리 해소) | 경고 | 0건 |
+| W-2 고아 wikilink | wiki 하위 전체(spec-30-03 부터 `components/` 포함)의 `[[...]]` 대상 파일 존재 (ADR·RCA 접두, spec 디렉토리 해소) | 경고 | 0건 |
 | W-3 stale 문서 | `docs/decisions`·`docs/rca` 파일의 **마지막 git 커밋**이 90일 초과 | 경고 | **11건 = 전부** |
 | W-4 wiki 신선도 (보조) | wiki 에 없는 ADR, 인제스트 이후 archive 된 spec ≥5 | 경고 | 통과 |
 | W-5 wiki 사실 검증 | `verify` 마커 표 ↔ 코드, frontmatter 경로 존재, 크기 상한 | 경고 | 통과 (키 4개: hooks-defaults·sdd-subcommands·commands-list·hooks-classification) |
@@ -90,7 +90,7 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 ## 반복·미결
 
 1. **검사기가 측정하는 것과 이름이 어긋난다.** phase-28 의 신선도는 "인제스트했나" 만 재서 phase-30 에서 보조로 격하됐다. W-3 은 메시지가 "90일+ 미참조" 지만 실제로는 *마지막 수정* 시각을 잰다. 그래서 본래 잘 고치지 않는 ADR 이 전부 걸린다(이 저장소 11/11). **상태: 미결** — W-3 은 잡음이 된 상태.
-2. **고아 링크 검사(W-2)가 `docs/wiki/*.md` 최상위만 보고 `components/` 는 보지 않는다.** spec-30-03 Task 2 중 발견, 같은 spec 의 요구사항 8 로 처리한다(2026-12-13 사용자 승인). **상태: 처리 중.**
+2. **고아 링크 검사(W-2)가 `docs/wiki/*.md` 최상위만 보고 `components/` 는 보지 않는다.** spec-30-03 Task 2 중 발견, 같은 spec 의 요구사항 8 로 처리했다(2026-12-13 사용자 승인, `find` 로 wiki 하위 전체 순회 + `test-doctor-wikilink-adr.sh` case 8). **상태: 해소.**
 3. **완료 phase 의 archive 가 밀린다.** phase-28·29 가 완료 후에도 `backlog/` 에 남아 doctor 가 경고한다. agent.md 는 archive 를 "의도적 체크포인트" 로 두어 자동화하지 않는다. **상태: 수용** (판단 — 경고가 이미 있고 정리 시점은 사람이 고른다).
 
 ## 기술 부채

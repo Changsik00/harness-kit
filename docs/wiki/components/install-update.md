@@ -77,6 +77,8 @@ updated: 2026-12-13
 
 키트 저장소에서만 동작한다(`sources/bin/sdd` 와 사본이 둘 다 있을 때). `_source_sync_report` 가 6쌍(bin, bin/lib, hooks, governance, templates, commands)을 `cmp` 로 비교해 `sdd doctor`·`status` 에 경고한다. `CLAUDE.fragment.md` 는 대상이 아니다. 판단: `sdd extend` 가 사본에 블록을 주입하므로(2026-12-13 실제로 serena 블록 차이 확인) 일부러 뺀 것으로 보인다. 다운스트림 프로젝트에서는 침묵한다.
 
+원본을 고친 뒤 사본에 반영하는 방법은 두 가지다(경고 문구 "update.sh 또는 cp 로 동기화"). 키트 저장소 작업 중에는 바꾼 파일만 해당 사본 경로로 `cp` 한다(예: `sources/bin/sdd` → `.harness-kit/bin/sdd`, spec-30-03 의 각 task). 릴리스 후나 대상 프로젝트에서는 `update.sh` 를 쓴다. 원본만 고치고 사본을 잊으면 hook·sdd 는 옛 사본으로 동작하므로, 테스트는 원본을(`tests/` 가 `sources/` 경로를 실행) 통과하는데 실제 세션은 옛 동작을 하는 어긋남이 생긴다(판단 — 0.15.x 의 사본 낙후가 이 경우).
+
 ## 변경 이력
 
 | 시점 | 이전 입장 → 현재 입장 | 이유 | 출처 |

@@ -75,7 +75,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 ### 설계 규칙
 
 - **bash 3.2 호환**: `declare -A`·`mapfile`·`${var,,}` 금지(`lib/common.sh`·`lib/extend.sh` 머리 주석, CLAUDE.md 원칙 3).
-- **단일 명령 원칙**: 에이전트는 Bash 호출 하나에 명령 하나, 여러 단계가 필요하면 sdd 로 위임한다(agent.md §6.4, align.md). sdd 가 늘어나는 이유 중 하나.
+- **단일 명령 원칙**: 에이전트는 Bash 호출 하나에 명령 하나, 여러 단계가 필요하면 sdd 로 위임한다(agent.md §6.4, align.md). 판단: sdd 서브커맨드가 늘어나는 이유 중 하나.
 - **활성 spec 가드**: `phase new`/`activate`, `spec new` 는 활성 spec 이 있으면 거부하고 `--force` 로만 우회(0.11.0).
 - **미리 쓴 phase 존중**: `backlog/` 에 미활성 phase 파일이 있으면 `phase new` 는 거부하고 `phase activate` 를 안내(0.6.2).
 
