@@ -18,7 +18,8 @@ sources:
 linked:
   - "[[wiki/direction]]"
   - "[[ADR-009]]"
-updated: 2026-10-22
+  - "[[wiki/components/install-update]]"
+updated: 2026-12-13
 ---
 
 # 컴포넌트 — hooks (안전 가드)
@@ -58,8 +59,9 @@ updated: 2026-10-22
 
 ### 강제 수준 분류 (2026-10-22 처분)
 
-기본 모드가 왜 그 값인지의 분류. "승격 후보"는 *지금 승격하지 않는다* — 조건이 충족되면 별도 결정.
+기본 모드가 왜 그 값인지의 분류. "승격 후보"는 *지금 승격하지 않는다* — 조건이 충족되면 별도 결정. "차단 (block)" 행은 선언 기본값이 `block` 이거나 모드별 변수인 hook 집합과 `hooks-classification` 키로 대조된다.
 
+<!-- verify: hooks-classification -->
 | 분류 | hook | 근거 |
 |---|---|---|
 | 차단 (block) | check-branch, check-secrets, check-askquestion-auto(auto), check-irreversible(auto) | 결정론적이거나 fail-safe 방향이 명확 |
@@ -104,9 +106,10 @@ updated: 2026-10-22
 - ~~`sdd hooks` 가 4개만 표시~~ → **해소 (phase-30)**: hook 파일의 `hook_resolve_mode` 선언에서 전체 11개를 읽는다(`tests/test-sdd-hooks-all.sh`). 모드별 차등 hook 은 "모드별" 로 표시.
 - ~~Plan Accept 판정 이중 구현~~ → **해소 (phase-30)**: 위 반복·미결 1번.
 - hook 은 에이전트의 의도를 읽지 못한다 — askquestion 에서 routine 과 정지규칙 ① 을 구분하려고 stderr 지침으로 우회(spec-25-01). 구조적 한계로 수용.
-- 설치 경로 3중: `sources/hooks/` → `.harness-kit/hooks/` → `settings.json` 참조. 사본 불일치는 phase-28 의 drift 검사가 감시하나, `settings.json` 머지 결과는 검사 대상이 아니다.
-- shellcheck 미설치로 hook 스크립트 lint 가 건너뛰어진다.
-- lefthook 네이티브 통합 미착수(Icebox): install 이 `.git/hooks/pre-commit` 에 append 하는 방식은 lefthook 이 디스패처를 재생성하면 덮인다.
+- 설치 경로 3중: `sources/hooks/` → `.harness-kit/hooks/` → `settings.json` 참조. 사본 불일치는 phase-28 의 drift 검사가 감시하나, `settings.json` 머지 결과는 검사 대상이 아니다 (install.sh 절 11·13, `_source_sync_report` 의 비교 6쌍 — spec-28-02).
+- update 가 키트의 `Stop`·`Notification` hook 변경을 되돌린다 — `post-commit-verify`·`notify-on-input-wait` 가 이 이벤트에 걸려 있어 직접 영향을 받는다. 상세·재현 → [[wiki/components/install-update]] §기술 부채 (2026-12-13).
+- shellcheck 미설치로 hook 스크립트 lint 가 건너뛰어진다 (`check-staged-lint` 가 커밋마다 "shellcheck 미설치 — Shell lint skip" 경고, 2026-12-13 확인).
+- lefthook 네이티브 통합 미착수: install 이 `.git/hooks/pre-commit` 에 append 하는 방식(install.sh 절 11b)은 lefthook 이 디스패처를 재생성하면 덮인다 (`backlog/queue.md` Icebox, GitHub #161 제안 #2).
 
 ## 관련 결정
 

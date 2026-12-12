@@ -73,7 +73,7 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 | W-2 고아 wikilink | `[[...]]` 대상 파일 존재 (ADR·RCA 접두, spec 디렉토리 해소) | 경고 | 0건 |
 | W-3 stale 문서 | `docs/decisions`·`docs/rca` 파일의 **마지막 git 커밋**이 90일 초과 | 경고 | **11건 = 전부** |
 | W-4 wiki 신선도 (보조) | wiki 에 없는 ADR, 인제스트 이후 archive 된 spec ≥5 | 경고 | 통과 |
-| W-5 wiki 사실 검증 | `verify` 마커 표 ↔ 코드, frontmatter 경로 존재, 크기 상한 | 경고 | 통과 (키 3개: hooks-defaults·sdd-subcommands·commands-list) |
+| W-5 wiki 사실 검증 | `verify` 마커 표 ↔ 코드, frontmatter 경로 존재, 크기 상한 | 경고 | 통과 (키 4개: hooks-defaults·sdd-subcommands·commands-list·hooks-classification) |
 | docs 무결성 | ADR id 중복·frontmatter 누락(FAIL), type 어휘·인덱스 drift·완료 phase 잔존(WARN) | FAIL/WARN | 완료 phase 2개 잔존 (phase-28·29) |
 
 ## 변경 이력

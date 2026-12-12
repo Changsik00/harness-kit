@@ -2565,7 +2565,7 @@ _wiki_freshness_report() {
 
 # wiki 사실 검증 (spec-30-02) — 코드에서 기계 확인 가능한 wiki 표를 코드와 대조한다.
 #   페이지의 `<!-- verify: <키> -->` 마커(줄 맨 앞, 코드 펜스 밖) 바로 아래 표가 대상. 불일치가 있을 때만 한 줄 출력, 없으면 침묵.
-#   키 레지스트리: hooks-defaults, sdd-subcommands, commands-list. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
+#   키 레지스트리: hooks-defaults, sdd-subcommands, commands-list, hooks-classification. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
 _wiki_verify_hooks_defaults() { # <rel> <table-rows>
   local rel="$1" table="$2" hdir="$SDD_ROOT/.harness-kit/hooks"
   [ -d "$hdir" ] || return 0
@@ -2665,6 +2665,42 @@ _wiki_verify_commands_list() { # <rel> <table-rows>
   return 0
 }
 
+# hooks-classification (spec-30-03): 분류표에서 첫 칸이 '차단' 으로 시작하는 행의 check-* 집합
+#   ↔ 설치본 hook 중 선언 기본값이 block 이거나 변수('$...', 모드별 차등)인 집합 (양방향).
+#   '다른 층이 차단' 처럼 '차단' 으로 시작하지 않는 행은 대상이 아니다. 차단 행이 없으면 검증 불가.
+_wiki_verify_hooks_classification() { # <rel> <table-rows>
+  local rel="$1" table="$2" hdir="$SDD_ROOT/.harness-kit/hooks"
+  [ -d "$hdir" ] || return 0
+  local row_set code_set="" hf hl hd name
+  row_set=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { next }
+    /^\|[ \t]*:?-/ { next }
+    { c=$2; gsub(/^[ \t]+|[ \t]+$/, "", c); if (index(c, "차단") == 1) { found=1; print $3 } }
+    END { if (!found) print "__NOROW__" }')
+  if [ "$row_set" = "__NOROW__" ]; then
+    echo "$rel: hooks-classification 표에 '차단' 행 없음 — 검증 불가"
+    return 0
+  fi
+  row_set=$(printf '%s\n' "$row_set" | grep -oE 'check-[a-z-]+' | sort -u || true)
+  for hf in "$hdir"/*.sh; do
+    [ -f "$hf" ] || continue
+    hl=$(grep -m1 '^[[:space:]]*hook_resolve_mode "' "$hf" 2>/dev/null || true)
+    [ -n "$hl" ] || continue
+    hd=$(printf '%s' "$hl" | sed -E 's/.*hook_resolve_mode "[A-Z_]+" "([^"]*)".*/\1/')
+    case "$hd" in block|'$'*) code_set="$code_set $(basename "$hf" .sh)" ;; esac
+  done
+  for name in $code_set; do
+    printf '%s\n' "$row_set" | grep -qxF -- "$name" || echo "$rel: 차단 행에 없는 block hook: $name"
+  done
+  for name in $row_set; do
+    case " $code_set " in
+      *" $name "*) ;;
+      *) echo "$rel: 차단 행에 있으나 선언이 block·모드별이 아님: $name" ;;
+    esac
+  done
+  return 0
+}
+
 _wiki_verify_page() { # <abs-file>
   local f="$1" rel="${1#$SDD_ROOT/}" line ln key table
   while IFS= read -r line; do
@@ -2680,6 +2716,7 @@ _wiki_verify_page() { # <abs-file>
       hooks-defaults)  _wiki_verify_hooks_defaults "$rel" "$table" ;;
       sdd-subcommands) _wiki_verify_sdd_subcommands "$rel" "$table" ;;
       commands-list)   _wiki_verify_commands_list "$rel" "$table" ;;
+      hooks-classification) _wiki_verify_hooks_classification "$rel" "$table" ;;
       *) echo "$rel: 알 수 없는 verify 키: $key" ;;
     esac
   done < <(awk '/^```/ { fence = !fence; next } !fence && /^<!-- verify:/ { print NR ":" $0 }' "$f")

@@ -48,9 +48,9 @@
 ## Task 7: `hooks-classification` 키 + `hooks.md` 보강
 
 - [x] `test-wiki-verify.sh` Case 14 추가 → Fail → Commit: `test(spec-30-03): add failing test for hooks-classification verification`
-- [ ] `_wiki_verify_hooks_classification` + 레지스트리 → 사본 `cp`
-- [ ] `hooks.md` 분류표 마커, §기술 부채 출처 표기 보강
-- [ ] Pass → Commit: `feat(spec-30-03): add hooks-classification verification and cite hooks debt sources`
+- [x] `_wiki_verify_hooks_classification` + 레지스트리 → 사본 `cp`
+- [x] `hooks.md` 분류표 마커, §기술 부채 출처 표기 보강
+- [x] Pass → Commit: `feat(spec-30-03): add hooks-classification verification and cite hooks debt sources`
 
 ## Task 8: 고아 wikilink 검사 범위 확장 (W-2, 요구사항 8 — 2026-12-13 추가)
 
