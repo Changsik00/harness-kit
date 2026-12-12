@@ -14,6 +14,7 @@
 #  11. 마커는 있는데 '기본' 열이 없음 → 검증 불가 보고 (침묵 금지)
 #  12. sdd-subcommands — 표 ↔ 설치본 sdd main() dispatch (spec-30-03)
 #  13. commands-list — 표 ↔ 설치본 .claude/commands/hk*.md (spec-30-03)
+#  14. hooks-classification — 분류표 '차단' 행 ↔ 선언 block·모드별 hook (spec-30-03)
 #   8. wiki 없음 / 마커·components 없음 → 침묵
 #
 # 임시 git repo 만 사용 (실제 repo 는 변경하지 않음). bash 3.2+ 호환.
@@ -285,6 +286,46 @@ write_commands "$d" ""
 rm -rf "$d/.claude/commands"
 out="$(run_doctor "$d")"
 case "$out" in *"wiki 사실 불일치"*"commands-list"*"검증 불가"*) pass "커맨드 디렉토리 없음 → 검증 불가 보고" ;; *) fail "조용히 통과함" "$out" ;; esac
+
+# write_classification <dir> <block-row-hooks>
+#   분류표 페이지. fixture hook 선언: check-branch=block, check-irreversible=모드별($var), check-diff-size=warn
+write_classification() {
+  cat > "$1/docs/wiki/components/klass.md" <<PAGE
+---
+kind: synthesis
+sources: []
+---
+# 분류
+
+<!-- verify: hooks-classification -->
+| 분류 | hook | 근거 |
+|---|---|---|
+| 차단 (block) | $2 | 결정론 |
+| 다른 층이 차단 | check-plan-accept | pre-commit |
+| 의도적 warn — 휴리스틱 | check-diff-size | 오탐 |
+PAGE
+}
+
+echo ""
+echo "▶ Case 14: hooks-classification — '차단' 행 ↔ 선언 block·모드별 hook (spec-30-03)"
+d="$(new_fixture cls-match)"
+write_classification "$d" "check-branch, check-irreversible(auto)"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*) fail "일치(모드별 포함, 다른 행 무시)인데 보고" "$out" ;; *) pass "일치 침묵 (모드별=차단, '다른 층이 차단' 행 무시)" ;; esac
+d="$(new_fixture cls-new-block)"
+write_classification "$d" "check-branch, check-irreversible(auto)"
+printf 'hook_resolve_mode "SECRETS" "block"\n' > "$d/.harness-kit/hooks/check-secrets.sh"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"차단 행에 없는 block hook"*"check-secrets"*) pass "새 block hook 이 차단 행에 없으면 보고" ;; *) fail "미보고" "$out" ;; esac
+d="$(new_fixture cls-demoted)"
+write_classification "$d" "check-branch, check-irreversible(auto)"
+printf 'hook_resolve_mode "BRANCH" "warn"\n' > "$d/.harness-kit/hooks/check-branch.sh"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"차단 행"*"선언이 block"*"check-branch"*) pass "차단 행 hook 이 warn 으로 바뀌면 보고" ;; *) fail "미보고" "$out" ;; esac
+d="$(new_fixture cls-no-row)"
+printf -- '---\nkind: synthesis\nsources: []\n---\n# x\n\n<!-- verify: hooks-classification -->\n| 분류 | hook |\n|---|---|\n| 의도적 warn | check-diff-size |\n' > "$d/docs/wiki/components/klass.md"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"차단"*"검증 불가"*) pass "차단 행 없음 → 검증 불가 보고" ;; *) fail "조용히 통과함" "$out" ;; esac
 
 echo ""
 echo "✓ wiki 사실 검증 PASS"
