@@ -61,7 +61,7 @@
 > 다음에 진행할 phase 를 자유롭게 메모합니다 (사람이 직접 편집).
 > 자동 갱신되지 않습니다 — Icebox 와 동일한 정책.
 
-없음 (phase-25 완료 — 0.20.0 릴리스. 다음 후보는 Icebox 참조: #212 칸1·turbo deprecate·W1/W2 등)
+- **phase-31** — 외부 하네스 벤치마킹 도입 (draft: [`phase-31.md`](phase-31.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-31-01) + 경량 prove 리서치(spec-31-02). phase-30 완료 후 `sdd phase activate phase-31`. (2026-12-13 사용자 결정)
 
 ## ✅ 완료
 
