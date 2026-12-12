@@ -32,8 +32,8 @@
 
 ## Task 4: `install-update.md`
 
-- [ ] `install.sh`·`update.sh`·`uninstall.sh`·`doctor.sh`·drift 검사·CHANGELOG(phase-09~15 이력)를 직접 읽고 작성 (키 없음, `path-exists`·계약 테스트가 보호)
-- [ ] Case 11 중 해당 페이지 Pass → Commit: `docs(spec-30-03): add install-update component page`
+- [x] `install.sh`·`update.sh`·`uninstall.sh`·`doctor.sh`·drift 검사·CHANGELOG(phase-09~15 이력)를 직접 읽고 작성 (키 없음, `path-exists`·계약 테스트가 보호)
+- [x] Case 11 중 해당 페이지 Pass → Commit: `docs(spec-30-03): add install-update component page`
 
 ## Task 5: `state-config.md`
 
