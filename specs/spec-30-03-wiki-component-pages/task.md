@@ -15,8 +15,8 @@
 ## Task 2: `sdd-subcommands` 키 + `sdd-cli.md`
 
 ### 2-1. 테스트 (Red)
-- [ ] `test-wiki-verify.sh` Case 12 (일치 침묵 / 서브커맨드 추가 시 보고 / 표에만 있는 항목 보고) → Fail
-- [ ] Commit: `test(spec-30-03): add failing test for sdd-subcommands verification`
+- [x] `test-wiki-verify.sh` Case 12 (일치 침묵 / 서브커맨드 추가 시 보고 / 표에만 있는 항목 보고) → Fail
+- [x] Commit: `test(spec-30-03): add failing test for sdd-subcommands verification`
 
 ### 2-2. 구현 (Green)
 - [ ] `_wiki_verify_sdd_subcommands` + 레지스트리 등록 → 사본 `cp`

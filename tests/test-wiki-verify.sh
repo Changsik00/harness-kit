@@ -12,6 +12,7 @@
 #   9. 본 저장소 실측 → 불일치 0건 / status 진단 노출
 #  10. /hk-wiki-lint 커맨드 계약 + schema Lint 절 역할 분담
 #  11. 마커는 있는데 '기본' 열이 없음 → 검증 불가 보고 (침묵 금지)
+#  12. sdd-subcommands — 표 ↔ 설치본 sdd main() dispatch (spec-30-03)
 #   8. wiki 없음 / 마커·components 없음 → 침묵
 #
 # 임시 git repo 만 사용 (실제 repo 는 변경하지 않음). bash 3.2+ 호환.
@@ -176,6 +177,69 @@ SCHEMA="$ROOT/docs/wiki/schema.md"
 for phrase in "사실 검증" "의미 lint" "/hk-wiki-lint" "보조 신호"; do
   if grep -qF -- "$phrase" "$SCHEMA"; then pass "schema.md Lint — '$phrase'"; else fail "schema.md Lint — '$phrase' 없음" ""; fi
 done
+
+# write_sdd_cli <dir> <extra-dispatch-line> <extra-table-row>
+#   설치본 sdd 의 main() dispatch 와, 그 서브커맨드 표를 가진 sdd-cli.md 를 만든다.
+#   별칭·플래그(help|-h|--help, version|-v|--version)와 기본값(*)은 대조에서 제외된다.
+write_sdd_cli() {
+  mkdir -p "$1/.harness-kit/bin"
+  cat > "$1/.harness-kit/bin/sdd" <<SDD
+#!/usr/bin/env bash
+cmd_status() { case "\$1" in
+    brief) : ;;
+  esac; }
+main() {
+  local cmd="\${1:-help}"; shift || true
+  case "\$cmd" in
+    help|-h|--help) cmd_help ;;
+    version|-v|--version) cmd_version ;;
+    status)  cmd_status "\$@" ;;
+    phase)   cmd_phase "\$@" ;;
+    adr-index) cmd_adr_index "\$@" ;;
+$2
+    *)         err "알 수 없는 명령: \$cmd"; exit 1 ;;
+  esac
+}
+main "\$@"
+SDD
+  cat > "$1/docs/wiki/components/sdd-cli.md" <<PAGE
+---
+kind: synthesis
+sources: []
+---
+# 컴포넌트 — sdd CLI
+
+<!-- verify: sdd-subcommands -->
+| 서브커맨드 | 하는 일 |
+|---|---|
+| \`help\` | 도움말 |
+| \`version\` | 버전 |
+| \`sdd status\` | 상태 |
+| \`phase new\` / \`phase done\` | phase |
+| \`adr-index\` | ADR 인덱스 |
+$3
+PAGE
+}
+
+echo ""
+echo "▶ Case 12: sdd-subcommands — 표 ↔ main() dispatch (spec-30-03)"
+d="$(new_fixture sdd-match)"
+write_sdd_cli "$d" "" ""
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*) fail "일치(별칭·플래그·하위 명령 포함)인데 보고" "$out" ;; *) pass "일치 침묵 (별칭·플래그·cmd_* 내부 case 제외)" ;; esac
+d="$(new_fixture sdd-code-added)"
+write_sdd_cli "$d" "    extend)   cmd_extend \"\$@\" ;;" ""
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"표에 없는 서브커맨드"*"extend"*) pass "코드에 추가된 서브커맨드 보고" ;; *) fail "미보고" "$out" ;; esac
+d="$(new_fixture sdd-table-only)"
+write_sdd_cli "$d" "" "| \`ghost\` | 없는 명령 |"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"코드에 없는 서브커맨드"*"ghost"*) pass "표에만 있는 항목 보고" ;; *) fail "미보고" "$out" ;; esac
+d="$(new_fixture sdd-no-bin)"
+write_sdd_cli "$d" "" ""
+rm "$d/.harness-kit/bin/sdd"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"sdd-subcommands"*"검증 불가"*) pass "sdd 본체 없음 → 검증 불가 보고" ;; *) fail "조용히 통과함" "$out" ;; esac
 
 echo ""
 echo "✓ wiki 사실 검증 PASS"
