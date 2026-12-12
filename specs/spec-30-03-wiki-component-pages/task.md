@@ -77,5 +77,5 @@
 - [x] Commit: `docs(spec-30-03): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
-- [ ] `git push -u origin spec-30-03-wiki-component-pages`
-- [ ] PR 생성 (`gh pr create --base phase-30-wiki-as-knowledge`)
+- [x] `git push -u origin spec-30-03-wiki-component-pages`
+- [x] PR 생성 (`gh pr create --base phase-30-wiki-as-knowledge`)
