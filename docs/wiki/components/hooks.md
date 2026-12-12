@@ -19,6 +19,7 @@ linked:
   - "[[wiki/direction]]"
   - "[[ADR-009]]"
   - "[[wiki/components/install-update]]"
+  - "[[wiki/threads]]"
 updated: 2026-12-13
 ---
 

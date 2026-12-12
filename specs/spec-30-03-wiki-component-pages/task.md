@@ -60,10 +60,10 @@
 
 ## Task 9: `threads.md` + 연결
 
-- [ ] 각 스레드의 경과를 `direction.md`·`hooks.md`·각 신규 페이지·CHANGELOG·ADR 에서 확인해 작성 (상태는 증거 근거, 해석은 "판단")
-- [ ] `direction.md` "반복되는 방향 이슈" → 요약 + `[[wiki/threads]]` 링크, `index.md` 표 갱신, `schema.md` Lint 지원 키 목록 갱신, 페이지 `linked:` 상호 참조
-- [ ] 전체 `bash tests/run.sh` PASS, `sdd doctor` 사실 검증 OK · 고아 링크 0
-- [ ] Commit: `docs(spec-30-03): add threads registry and link wiki layers`
+- [x] 각 스레드의 경과를 `direction.md`·`hooks.md`·각 신규 페이지·CHANGELOG·ADR 에서 확인해 작성 (상태는 증거 근거, 해석은 "판단")
+- [x] `direction.md` "반복되는 방향 이슈" → 요약 + `[[wiki/threads]]` 링크, `index.md` 표 갱신, `schema.md` Lint 지원 키 목록 갱신, 페이지 `linked:` 상호 참조
+- [x] 전체 `bash tests/run.sh` PASS, `sdd doctor` 사실 검증 OK · 고아 링크 0
+- [x] Commit: `docs(spec-30-03): add threads registry and link wiki layers`
 
 ## Task 10: Ship (필수)
 
