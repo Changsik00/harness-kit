@@ -72,9 +72,9 @@
 - [x] 수동 검증 1 (키 3개 임시 어긋남 → 보고 → 원복), 2 (`/hk-wiki-lint` 절차 수행), 3 (질의 3개) 결과 정리
 
 ### 📝 산출물 작성
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-30-03): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-30-03): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 - [ ] `git push -u origin spec-30-03-wiki-component-pages`
