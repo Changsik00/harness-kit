@@ -1,4 +1,4 @@
-# docs(spec-30-03): ship walkthrough and pr description
+# feat(spec-30-03): wiki 컴포넌트 페이지 5개와 이슈 스레드
 
 ## 📋 Summary
 
