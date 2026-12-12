@@ -52,7 +52,7 @@ SDD 작업의 상태 전이(phase·spec 생성과 완료, Plan Accept, 모드, s
 | `ship` | walkthrough·pr_description 검증 후 ship 커밋 | git 커밋, `phase-N.md` Merged, state 리셋 |
 | `archive` | 완료 phase 의 spec·backlog 를 `archive/` 로 | `git mv` |
 | `specx` | `new`/`done` | `specs/spec-x-*/`, `queue.md`, state |
-| `mode` | `governed`/`turbo`/`auto` 전환 | state `mode`, `settings.json` 권한(turbo) |
+| `mode` | `governed`/`turbo`/`auto` 전환 | state `mode` (settings.json 권한 토글은 0.21.0 에서 제거 — `cmd_mode` 주석) |
 | `intent` | turbo 의도 선언 | `.claude/state/intent.yaml` |
 | `decision` | `add`/`list [--phase]` | 활성 spec `walkthrough.md` |
 | `hooks` | hook 모드 현황. `block\|warn\|off <name>` 은 **전환 명령을 안내만** 한다 | |

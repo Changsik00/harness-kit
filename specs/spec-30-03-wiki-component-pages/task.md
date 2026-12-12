@@ -37,8 +37,8 @@
 
 ## Task 5: `state-config.md`
 
-- [ ] `.harness-kit/` 의 상태·설정 파일(`state.json`, `installed.json`, `harness.config.json` 등 실존하는 것만)과 읽고 쓰는 주체를 코드에서 grep 으로 확인해 작성
-- [ ] Pass → Commit: `docs(spec-30-03): add state-config component page`
+- [x] `.harness-kit/` 의 상태·설정 파일(`state.json`, `installed.json`, `harness.config.json` 등 실존하는 것만)과 읽고 쓰는 주체를 코드에서 grep 으로 확인해 작성
+- [x] Pass → Commit: `docs(spec-30-03): add state-config component page`
 
 ## Task 6: `docs-wiki.md`
 
