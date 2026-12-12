@@ -42,8 +42,8 @@
 
 ## Task 6: `docs-wiki.md`
 
-- [ ] ADR/RCA 체계, `adr-index`, wiki 3층, doctor W-* 검사기, archive 정책을 확인해 작성
-- [ ] Pass → Commit: `docs(spec-30-03): add docs-wiki component page`
+- [x] ADR/RCA 체계, `adr-index`, wiki 3층, doctor W-* 검사기, archive 정책을 확인해 작성
+- [x] Pass → Commit: `docs(spec-30-03): add docs-wiki component page`
 
 ## Task 7: `hooks-classification` 키 + `hooks.md` 보강
 
