@@ -25,7 +25,7 @@
 
 ## Task 3: `commands-list` 키 + `governance-commands.md`
 
-- [ ] `test-wiki-verify.sh` Case 13 추가 → Fail → Commit: `test(spec-30-03): add failing test for commands-list verification`
+- [x] `test-wiki-verify.sh` Case 13 추가 → Fail → Commit: `test(spec-30-03): add failing test for commands-list verification`
 - [ ] `_wiki_verify_commands_list` + 레지스트리 → 사본 `cp`
 - [ ] `docs/wiki/components/governance-commands.md` 작성 (단어 예산·상한 상향 이력, 커맨드 표에 마커)
 - [ ] Pass → Commit: `feat(spec-30-03): add commands-list verification and governance-commands page`
@@ -52,14 +52,20 @@
 - [ ] `hooks.md` 분류표 마커, §기술 부채 출처 표기 보강
 - [ ] Pass → Commit: `feat(spec-30-03): add hooks-classification verification and cite hooks debt sources`
 
-## Task 8: `threads.md` + 연결
+## Task 8: 고아 wikilink 검사 범위 확장 (W-2, 요구사항 8 — 2026-12-13 추가)
+
+- [ ] `test-doctor-wikilink-adr.sh` Case 8 (`components/` 하위 고아 링크 감지 / 해소되는 링크 침묵) → Fail → Commit: `test(spec-30-03): add failing test for orphan wikilinks in wiki subdirectories`
+- [ ] `_check_wiki_layer` W-2 를 wiki 하위 재귀(`find`)로 → 사본 `cp`
+- [ ] Pass → Commit: `fix(spec-30-03): scan wiki subdirectories for orphan wikilinks`
+
+## Task 9: `threads.md` + 연결
 
 - [ ] 각 스레드의 경과를 `direction.md`·`hooks.md`·각 신규 페이지·CHANGELOG·ADR 에서 확인해 작성 (상태는 증거 근거, 해석은 "판단")
 - [ ] `direction.md` "반복되는 방향 이슈" → 요약 + `[[wiki/threads]]` 링크, `index.md` 표 갱신, `schema.md` Lint 지원 키 목록 갱신, 페이지 `linked:` 상호 참조
 - [ ] 전체 `bash tests/run.sh` PASS, `sdd doctor` 사실 검증 OK · 고아 링크 0
 - [ ] Commit: `docs(spec-30-03): add threads registry and link wiki layers`
 
-## Task 9: Ship (필수)
+## Task 10: Ship (필수)
 
 ### 🚦 Pre-Push Quality Gate
 - [ ] **전체 테스트 실행** → 모두 PASS

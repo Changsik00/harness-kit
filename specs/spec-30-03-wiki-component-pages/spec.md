@@ -45,6 +45,7 @@
 5. **연결**: `index.md` 페이지 표 갱신(새 페이지 5 + threads), `direction.md` 의 "반복되는 방향 이슈" 는 요약 + `[[wiki/threads]]` 링크, 각 페이지 `linked:` 상호 참조. 고아 wikilink 0 유지.
 6. **사실 확인 절차 (페이지마다)**: 주장 → 현재 파일에서 직접 확인(grep/read) → 출처 병기. 확인 못한 것은 `(미확인)`, 해석은 "판단" 표시. 요약/기억에 의존한 서술 금지(시범에서 2건 오류 원인). 변경 이력은 CHANGELOG/ADR/archive walkthrough 에서 확인되는 *입장이 바뀐 지점*만(페이지당 5~10행).
 7. **수치는 기준일을 병기**하거나 검증 키로 보호한다 (30-02 lint 지적 ①).
+8. **고아 wikilink 검사(W-2) 범위 확장** (Task 2 중 발견, 2026-12-13 사용자 승인으로 추가): 현재 `docs/wiki/*.md` 최상위만 검사해 `components/` 하위 링크는 한 번도 검사되지 않았다. wiki 하위 전체를 재귀 검사하도록 고쳐 요구사항 5 의 "고아 wikilink 0" 이 새 페이지에도 의미를 갖게 한다.
 
 ## Out of Scope
 
@@ -92,6 +93,9 @@ Lint 절의 지원 키 목록 갱신.
 
 #### [MODIFY] `tests/test-wiki-verify.sh`, `tests/test-wiki-schema-v2.sh`
 키별 fixture 케이스, 페이지 존재·계약 케이스.
+
+#### [MODIFY] `sources/bin/sdd` `_check_wiki_layer` (W-2), `tests/test-doctor-wikilink-adr.sh`
+요구사항 8 — `components/` 하위 고아 링크 감지 케이스.
 
 ## 검증 계획
 

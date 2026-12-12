@@ -13,6 +13,7 @@
 #  10. /hk-wiki-lint 커맨드 계약 + schema Lint 절 역할 분담
 #  11. 마커는 있는데 '기본' 열이 없음 → 검증 불가 보고 (침묵 금지)
 #  12. sdd-subcommands — 표 ↔ 설치본 sdd main() dispatch (spec-30-03)
+#  13. commands-list — 표 ↔ 설치본 .claude/commands/hk*.md (spec-30-03)
 #   8. wiki 없음 / 마커·components 없음 → 침묵
 #
 # 임시 git repo 만 사용 (실제 repo 는 변경하지 않음). bash 3.2+ 호환.
@@ -240,6 +241,50 @@ write_sdd_cli "$d" "" ""
 rm "$d/.harness-kit/bin/sdd"
 out="$(run_doctor "$d")"
 case "$out" in *"wiki 사실 불일치"*"sdd-subcommands"*"검증 불가"*) pass "sdd 본체 없음 → 검증 불가 보고" ;; *) fail "조용히 통과함" "$out" ;; esac
+
+# write_commands <dir> <extra-row>
+#   설치본 .claude/commands/ (hk.md, hk-*.md + 사용자 커맨드 하나)와 커맨드 표를 가진 페이지
+write_commands() {
+  mkdir -p "$1/.claude/commands"
+  for c in hk hk-align hk-ship; do echo "# $c" > "$1/.claude/commands/$c.md"; done
+  echo "# 사용자 커맨드" > "$1/.claude/commands/my-own.md"
+  cat > "$1/docs/wiki/components/governance-commands.md" <<PAGE
+---
+kind: synthesis
+sources: []
+---
+# 컴포넌트 — 거버넌스·커맨드
+
+<!-- verify: commands-list -->
+| 커맨드 | 하는 일 |
+|---|---|
+| \`/hk\` | 다음 행동 |
+| \`/hk-align\` | 정렬 |
+| \`/hk-ship\` | ship |
+$2
+PAGE
+}
+
+echo ""
+echo "▶ Case 13: commands-list — 표 ↔ 설치본 .claude/commands/hk*.md (spec-30-03)"
+d="$(new_fixture cmd-match)"
+write_commands "$d" ""
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*) fail "일치(사용자 커맨드 제외)인데 보고" "$out" ;; *) pass "일치 침묵 (hk 외 사용자 커맨드 제외)" ;; esac
+d="$(new_fixture cmd-added)"
+write_commands "$d" ""
+echo "# new" > "$d/.claude/commands/hk-new.md"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"표에 없는 커맨드"*"/hk-new"*) pass "추가된 커맨드 보고" ;; *) fail "미보고" "$out" ;; esac
+d="$(new_fixture cmd-table-only)"
+write_commands "$d" "| \`/hk-ghost\` | 없음 |"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"코드에 없는 커맨드"*"/hk-ghost"*) pass "표에만 있는 커맨드 보고" ;; *) fail "미보고" "$out" ;; esac
+d="$(new_fixture cmd-no-dir)"
+write_commands "$d" ""
+rm -rf "$d/.claude/commands"
+out="$(run_doctor "$d")"
+case "$out" in *"wiki 사실 불일치"*"commands-list"*"검증 불가"*) pass "커맨드 디렉토리 없음 → 검증 불가 보고" ;; *) fail "조용히 통과함" "$out" ;; esac
 
 echo ""
 echo "✓ wiki 사실 검증 PASS"
