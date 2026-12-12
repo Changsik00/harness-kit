@@ -92,7 +92,7 @@ updated: 2026-12-13
 
 ## 반복·미결
 
-1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). **상태: 부분 해소** — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형(아래 기술 부채 첫 항목)이 하나 더 발견됐다.
+1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). **상태: 미결** (판단) — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형(아래 기술 부채 첫 항목)이 하나 더 발견됐다 → [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다".
 2. **경계 정책 문서가 없다.** phase-15 성공 기준 3 은 `docs/design/upgrade-policy.md` 였으나 작성되지 않았다. 분류표(OVERWRITE / MERGE / SKIP-IF-EXISTS / APPEND-IDEMPOTENT)는 archive 된 spec-15-01 §5 에만 있고 이 페이지의 표가 현재판이다. phase-15 의 "검증 결과" 절도 비어 있다. **상태: 미결.**
 3. **uninstall+install 모델 자체.** spec-15-01 은 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 in-place upgrade 리팩토링을 P2·별도 research 로 미뤘다. Icebox·후속 phase 어디에도 등록되지 않았다(2026-12-13 확인). **상태: 미결 (기록 누락)** → [[wiki/threads]].
 
