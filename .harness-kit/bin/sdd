@@ -2565,7 +2565,7 @@ _wiki_freshness_report() {
 
 # wiki 사실 검증 (spec-30-02) — 코드에서 기계 확인 가능한 wiki 표를 코드와 대조한다.
 #   페이지의 `<!-- verify: <키> -->` 마커(줄 맨 앞, 코드 펜스 밖) 바로 아래 표가 대상. 불일치가 있을 때만 한 줄 출력, 없으면 침묵.
-#   키 레지스트리: hooks-defaults. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
+#   키 레지스트리: hooks-defaults, sdd-subcommands. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
 _wiki_verify_hooks_defaults() { # <rel> <table-rows>
   local rel="$1" table="$2" hdir="$SDD_ROOT/.harness-kit/hooks"
   [ -d "$hdir" ] || return 0
@@ -2608,6 +2608,38 @@ _wiki_verify_hooks_defaults() { # <rel> <table-rows>
   return 0
 }
 
+# sdd-subcommands (spec-30-03): 표 첫 열의 첫 단어 집합 ↔ 설치본 sdd 의 main() dispatch case 라벨 집합 (양방향)
+#   라벨 규칙: 'a|b|c)' 는 '-' 로 시작하지 않는 첫 토큰만 정식 이름(나머지는 별칭·플래그), '*)' 제외.
+#   표 셀 규칙: 백틱·앞의 'sdd ' 를 떼고 첫 단어 ('phase new' → phase). 같은 서브커맨드가 여러 행이어도 된다.
+_wiki_verify_sdd_subcommands() { # <rel> <table-rows>
+  local rel="$1" table="$2" bin="$SDD_ROOT/.harness-kit/bin/sdd"
+  if [ ! -f "$bin" ]; then
+    echo "$rel: sdd-subcommands 대조할 .harness-kit/bin/sdd 없음 — 검증 불가"
+    return 0
+  fi
+  local code_set table_set name
+  code_set=$(awk '
+    /^main\(\)[[:space:]]*\{/ { m=1; next }
+    m && /^\}/ { exit }
+    m && /^[[:space:]]+[^[:space:]()*][^[:space:]()]*\)/ {
+      lab=$1; sub(/\).*/, "", lab)
+      n=split(lab, t, "|")
+      for (i=1;i<=n;i++) if (t[i] !~ /^-/) { print t[i]; break }
+    }' "$bin" | sort -u)
+  table_set=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { next }
+    /^\|[ \t]*:?-/ { next }
+    { c=$2; gsub(/`/, "", c); gsub(/^[ \t]+|[ \t]+$/, "", c); sub(/^sdd[ \t]+/, "", c)
+      split(c, w, /[ \t\/]+/); if (w[1] != "") print w[1] }' | sort -u)
+  for name in $code_set; do
+    printf '%s\n' "$table_set" | grep -qxF -- "$name" || echo "$rel: 표에 없는 서브커맨드: $name"
+  done
+  for name in $table_set; do
+    printf '%s\n' "$code_set" | grep -qxF -- "$name" || echo "$rel: 코드에 없는 서브커맨드: $name"
+  done
+  return 0
+}
+
 _wiki_verify_page() { # <abs-file>
   local f="$1" rel="${1#$SDD_ROOT/}" line ln key table
   while IFS= read -r line; do
@@ -2620,7 +2652,8 @@ _wiki_verify_page() { # <abs-file>
       continue
     fi
     case "$key" in
-      hooks-defaults) _wiki_verify_hooks_defaults "$rel" "$table" ;;
+      hooks-defaults)  _wiki_verify_hooks_defaults "$rel" "$table" ;;
+      sdd-subcommands) _wiki_verify_sdd_subcommands "$rel" "$table" ;;
       *) echo "$rel: 알 수 없는 verify 키: $key" ;;
     esac
   done < <(awk '/^```/ { fence = !fence; next } !fence && /^<!-- verify:/ { print NR ":" $0 }' "$f")

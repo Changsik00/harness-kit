@@ -19,9 +19,9 @@
 - [x] Commit: `test(spec-30-03): add failing test for sdd-subcommands verification`
 
 ### 2-2. 구현 (Green)
-- [ ] `_wiki_verify_sdd_subcommands` + 레지스트리 등록 → 사본 `cp`
-- [ ] `docs/wiki/components/sdd-cli.md` 작성 (서브커맨드 표에 마커)
-- [ ] Pass → Commit: `feat(spec-30-03): add sdd-subcommands verification and sdd-cli page`
+- [x] `_wiki_verify_sdd_subcommands` + 레지스트리 등록 → 사본 `cp`
+- [x] `docs/wiki/components/sdd-cli.md` 작성 (서브커맨드 표에 마커)
+- [x] Pass → Commit: `feat(spec-30-03): add sdd-subcommands verification and sdd-cli page`
 
 ## Task 3: `commands-list` 키 + `governance-commands.md`
 
