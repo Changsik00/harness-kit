@@ -16,7 +16,7 @@
 | **시작일** | 2026-12-14 |
 | **목표 종료일** | - |
 | **소유자** | changsik |
-| **Base Branch** | `phase-31-update-by-overwrite` |
+| **Base Branch** | phase-31-update-by-overwrite |
 
 ## 🎯 배경 및 목표
 
