@@ -148,9 +148,32 @@ bash tests/run.sh
 ## 🏁 Phase Done 조건
 
 - [ ] 모든 SPEC 이 merge (`phase-30-wiki-as-knowledge` → main)
-- [ ] phase-FF 6건 완료, F1~F8 처분 기록
-- [ ] 통합 테스트 시나리오 PASS
-- [ ] 성공 기준 측정 결과 기록
+- [x] phase-FF 6건 완료, F1~F8 처분 기록
+- [x] 통합 테스트 시나리오 PASS
+- [x] 성공 기준 측정 결과 기록
 - [ ] 사용자 최종 승인
 
 ## 📊 검증 결과 (phase 완료 시 작성)
+
+측정일 2026-12-13, 브랜치 `phase-30-wiki-as-knowledge` (spec 3개 머지 + phase-28 인제스트 후).
+
+### 성공 기준
+
+| # | 기준 | 결과 | 증거 |
+|---|---|---|---|
+| 1 | direction + 컴포넌트 5~6 + threads, 사실 주장에 출처 | ✅ | 컴포넌트 6(hooks + 5), threads 스레드 16. spec-30-03 `/hk-wiki-lint` 에서 출처 누락 1건 수정 후 0 |
+| 2 | 틀린 fixture 감지, 본 저장소 불일치 0 | ✅ | `test-wiki-verify.sh` Case 1~14(hook 기본값 변경 포함), `sdd doctor` "wiki 사실 검증 OK". 실제 페이지 임시 변조 3건도 정확히 보고(spec-30-03 수동 검증 1) |
+| 3 | 발견 8건 처분 기록 | ✅ | 위 triage 표 F1~F8. F7 보류 → threads "단어 상한" 미결, F8 사용자 입력 대기 유지 |
+| 4 | 인제스트 이력 보존 · 충돌 시 먼저 확인 | ✅ (한계 있음) | 정적 계약: `test-wiki-schema-v2.sh` Case 2·3. 행동: 2026-12-13 phase-28 실제 인제스트 — 매핑대로 갱신, 매핑 불가 3경로·내용 소관 페이지는 사용자에게 질문, W-4 신호 A 번복을 변경 이력에 보존, 충돌 후보(5 vs 6쌍)는 코드 확인으로 기각. 충돌 확인 경로는 실제로 발생하지 않아 fixture 로 재현(아래 시나리오 2). **한계**: 인제스트는 LLM 절차라 행동을 결정론적으로 고정할 수 없다 — 증거는 이번 실행 기록이다 |
+| 5 | 전체 테스트 회귀 0 | ✅ | 머지 후 base 브랜치 `tests/run.sh` PASS 89 / FAIL 0 |
+
+### 통합 테스트 시나리오
+
+- **시나리오 1 (코드와 어긋난 wiki 감지)**: ✅ `test-wiki-verify.sh` — hooks-defaults 변조 fixture 불일치 보고, 일치 fixture·본 저장소 침묵. spec-30-03 키 3개도 같은 방식.
+- **시나리오 2 (번복이 이력과 함께 반영)**: ✅ fixture — hooks.md 사본에 "우회 경로 = 수용" 을 뒤집는 가상 결정을 적용. 확인 전: 현재 설계 그대로 + `⚠ 충돌 대기` 한 줄만. 확인 후(모의): 제자리 갱신 + 변경 이력에 이전 입장 보존 + 대기 표시 제거. 실제 저장소 무변경.
+
+### phase 중 발견 · 이월
+
+- 인제스트 `covers:` 매핑이 내용 소관 페이지를 놓친다(구현이 `sdd` 한 파일에 몰림, 사본·tests 경로는 매번 매핑 불가) → `docs/wiki/components/docs-wiki.md` 기술 부채, `/hk-wiki-ingest` 규칙 보강 후보
+- update.sh 가 키트 Stop·Notification hook 변경과 `installed.json` 사용자 설정을 되돌림 → `backlog/queue.md` Icebox (spec-x 예정)
+- W-3 이 "미참조" 가 아니라 마지막 커밋 시각을 잼 → threads 미결
