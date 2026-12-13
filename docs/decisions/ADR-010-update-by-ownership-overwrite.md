@@ -8,11 +8,14 @@ sources:
   - archive/specs/spec-15-01-upgrade-danger-audit/spec.md
   - archive/specs/spec-15-05-dedupe-hardcoded-lists/walkthrough.md
   - archive/specs/spec-15-06-user-hook-preserve/walkthrough.md
+  - install.sh
+  - get.sh
+  - CHANGELOG.md
 linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 <!-- type: decision | invariant | convention | tradeoff · status: proposed | accepted | superseded | deprecated -->
 
@@ -20,63 +23,82 @@ updated: 2026-12-13
 
 > **Note — 경로 표기와 stale ADR 검사 대상**: 본 ADR 의 inline backtick 경로(예: src/foo.ts 를 backtick 으로 감싼 것)는 `sdd status` 의 stale ADR 검사 대상입니다.
 > 검사 패턴은 *inline backtick + 슬래시 + 확장자* 만. ` ``` ` code fence 안 경로, 슬래시 없는 토큰, URL 은 무시됩니다.
-> 코드 경로가 이동/삭제되면 stale 라인이 떠 ADR 갱신 신호가 됩니다.
+> 코드 경로가 이동/삭제되면 stale 라인이 떠 ADR 갱신 신호가 됩니다. 아직 없는 파일(새 설정 파일 이름 등)은 backtick 없이 적는다.
 
 ## 📚 Context
 
 update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05). install 은 사용자 값이 섞인 파일(`.harness-kit/installed.json`, `.harness-kit/harness.config.json`, `.claude/settings.json` 의 hooks)까지 덮어쓰고, update 가 그 뒤에 *복원 목록*으로 일부를 되살린다. 목록에 없는 값은 조용히 사라진다.
 
-- spec-09-05 는 탄생 시점부터 땜질이 필요했다: `harness.config.json` 이 `.harness-kit/` 와 함께 지워져 prefix 를 install 인자로 다시 넘겼다.
+- spec-09-05 는 "state 는 `--keep-state` 로 자동 보존" 을 전제로 uninstall 을 재사용했지만 install 이 state 를 덮어써 10일 뒤 state 소실(#82)이 터졌다. 같은 spec 이 처음부터 prefix 를 install 인자로 다시 넘기는 땜질을 갖고 태어났다(`harness.config.json` 이 `.harness-kit/` 와 함께 지워짐).
 - 이후 state 복원(spec-15-05), 사용자 hook 복원(spec-15-06)이 차례로 추가됐다.
-- 2026-12-13 재현: update 후 `uxMode`·`precheck` 초기화, 키트의 Stop·Notification hook 변경이 *복원 단계 때문에* 옛 값으로 되돌아감. 코드상 `directorMode`·`extensions`·`models`, PreToolUse 안의 사용자 hook, serena 의 fragment 블록도 같은 경로로 사라진다. uninstall 은 `del(.hooks)` 로 사용자 hook 까지 지운다.
+- 2026-12-13 재현: update 후 `uxMode`·`precheck` 초기화, 키트의 Stop·Notification hook 변경이 *복원 단계 때문에* 옛 값으로 되돌아감(install 머지 자체는 키트 이벤트를 새 값으로 바꾼다 — 되돌린 것은 update 의 hook 복원이다). 코드상 `directorMode`·`extensions`·`models`, PreToolUse 안의 사용자 hook, serena 의 fragment 블록도 같은 경로로 사라진다. uninstall 은 `del(.hooks)` 로 사용자 hook 까지 지운다.
 - spec-15-01 audit 이 근본 원인을 "사용자 영역과 키트 영역의 명시적 경계 정책 부재" 로, update 모델 자체를 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천"(P2)으로 지목했으나 정책 문서는 작성되지 않았다.
+
+**2026-12-14 전제 재검토** — 초안(2026-12-13)이 놓친 사실:
+
+- **대상 프로젝트에서 `.harness-kit/` 는 기본적으로 gitignore 된다.** install 절 5b 의 기본값("권장")이자 `--yes` 동작이다. 이 저장소는 self-host 라 `.harness-kit/` 를 추적해 드러나지 않았다. 따라서 `.harness-kit/` 안에 둔 설정은 새 clone·다른 머신·팀원에게 없다. 기존 결정 일부도 추적 모드를 가정했다 — 0.9.0 "kitVersion 기준은 `installed.json`(state 는 gitignore 라)", 0.13.1 "rootDir 절대경로가 커밋됨", spec-17-03 "추적 파일이라 매 세션 drift".
+- **설정은 범위가 다르다.** 프로젝트 설정(`backlogDir`·`specsDir` prefix, `precheck`, `models` — 팀이 같은 값이어야 함), 개인 설정(`uxMode`·`directorMode`), 기기 설정(serena 확장 — local 스코프로 등록). 한 파일에 모으면 추적 모드에선 개인 설정이 팀에 커밋되고, 무시 모드에선 프로젝트 설정이 공유되지 않는다.
+- **키트 파일이 버전 분열을 일으킨다.** 기본 모드에서 키트가 쓰는 파일 중 `.claude/commands/`, `.claude/settings.json` 의 hook 등록, `CLAUDE.md` 블록은 추적되고 `.harness-kit/` 는 무시된다. 한 머신에서 update 후 커밋하면 다른 머신은 새 등록 + 옛 스크립트(또는 스크립트 없음) 조합이 된다. 새 clone 의 `settings.json` 은 없는 hook 스크립트를 가리킨다(명령이 상대 경로 `.harness-kit/hooks/…`).
+- **`.harness-kit/` 는 통째 키트 소유가 아니다.** 사용자 설정(`harness.config.json`), 버전 확인 캐시(cache.json, 따로 gitignore), 사용자 설정에서 파생된 serena 블록(`CLAUDE.fragment.md` 안)이 섞여 있다.
+- **데이터 이전 시점.** 버전별 migration(`cleanup.sh` → `sources/migrations/`)은 install 뒤에 돈다. 지금까지는 파일 정리용(0.4.0 하나)이라 문제가 없었지만, 설정 이전은 `installed.json` 이 덮이기 전에만 가능하다.
+- **update 가 받는 코드.** `get.sh`·`/hk-update` 는 버전 지정 없이 `main` 압축본을 받는다. 릴리스 절차상 phase 머지 뒤 릴리스 전의 `main` 은 미출시 코드에 옛 `version.json` 이다 — 같은 버전 번호에 다른 내용 (부수적, 이 ADR 범위 밖으로 기록만).
+- **배포 방식 자체는 검토된 적이 없다.** 키트 코드를 프로젝트 안에 복사(vendoring)하는 방식이 모든 설계의 전제인데, Claude Code plugin 배포를 검토한 기록이 archive·ADR 에 없다.
 
 ## 🎯 Decision
 
-설치 산출물마다 **소유자**를 정한다. **키트 소유는 update 때 통째로 덮어쓰고, 사용자 소유는 키트가 쓰지 않는다.** 섞인 파일은 키트 몫을 표식으로 찾아 그 부분만 교체한다. 그러면 복원 단계가 필요 없고, update 는 install 재실행과 같아진다.
+설치 산출물마다 **소유자**와 **git 추적 여부**를 정한다. **키트 소유는 update 때 통째로 덮어쓰고, 사용자 소유는 키트가 쓰지 않는다.** 섞인 파일은 키트 몫을 표식으로 찾아 그 부분만 교체한다. 그러면 복원 단계가 필요 없다.
 
 | 구분 | 대상 | update 동작 |
 |---|---|---|
-| 키트 소유 | `.harness-kit/` 의 agent·hooks·bin·`CLAUDE.fragment.md`, `installed.json`(설치 메타: kitVersion·kitOrigin·installedAt·설치 명단만), `.claude/commands/` 중 설치 명단에 있는 파일 | 통째 덮어쓰기. 이전 명단에 있었는데 새 키트에 없는 파일은 삭제 |
-| 사용자 소유 | `harness.config.json`(사용자 설정 전부 — 경로 prefix·gitignore·models + 지금 installed.json 에 있는 uxMode·directorMode·precheck·extensions), `.claude/state/`, backlog·specs·docs·archive | 쓰지 않음. 없을 때만 생성. 설정 기본값은 파일이 아니라 코드에 둔다 |
+| 키트 소유 | `.harness-kit/` 의 agent·hooks·bin·`CLAUDE.fragment.md`, `installed.json`(설치 메타: kitVersion·kitOrigin·installedAt·설치 명단만), 버전 확인 캐시, `.claude/commands/` 중 설치 명단에 있는 파일 | 통째 덮어쓰기. 이전 명단에 있었는데 새 키트에 없는 파일은 삭제 |
+| 사용자 소유 — 프로젝트 설정 (git 추적) | prefix·gitignore 선택·`precheck`·`models` — 위치 잠정: .claude/harness.json | 쓰지 않음. 없을 때만 생성. 기본값은 파일이 아니라 코드에 |
+| 사용자 소유 — 개인·기기 설정 (gitignore) | `uxMode`·`directorMode`·확장 설치 기록 — 위치 잠정: .claude/harness.local.json | 쓰지 않음. 없을 때만 생성 |
+| 사용자 소유 — 작업 상태·산출물 | `.claude/state/`(gitignore), backlog·specs·docs·archive | 쓰지 않음. state 는 없으면 sdd 가 기본값으로 생성 |
 | 섞인 파일 | `.claude/settings.json` hooks | 이벤트 이름이 아니라 **명령 경로(`.harness-kit/hooks/`)** 로 키트 항목을 식별해 그 항목만 교체. 다른 항목은 어느 이벤트에 있든 보존 |
 | | `CLAUDE.md`, `.gitignore`, git `pre-commit` | 지금처럼 마커 블록 안만 교체 |
 
-**예외 1개**: 사용자 설정에서 *파생된* 키트 파일 내용(예: `/hk-extend` 가 `CLAUDE.fragment.md` 에 넣는 serena 블록)은 덮어쓴 뒤 사용자 설정(`extensions`)에서 다시 생성한다. 파생 내용을 키트 파일에 직접 보존하지 않는다.
-
-**규칙**: 키트 소유 파일은 손으로 고치지 않는다. 바꾸고 싶은 값은 `harness.config.json` 또는 sdd 명령으로.
+- **파생 내용**: 사용자 설정에서 만들어지는 키트 쪽 내용(예: serena 블록)은 덮어쓴 뒤 설정에서 다시 생성한다. 키트 fragment 와 분리된 별도 파일로 두는 안을 검토한다(spec-31-04) — 그러면 키트 소유 파일에 예외가 없다.
+- **데이터 이전 시점**: 기존 설치의 값을 옮기는 이전은 키트 소유 파일을 덮어쓰기 *전* 에 돈다.
+- **규칙**: 키트 소유 파일은 손으로 고치지 않는다. 바꾸고 싶은 값은 설정 파일 또는 sdd 명령으로.
+- **보류 — 배포 방식**: 키트 코드를 프로젝트 안에 두는 한 위 표가 update 를 정의한다(update = install 재실행). Claude Code plugin 배포가 가능하면 키트 소유 행 대부분이 프로젝트 밖으로 나가고 update 는 plugin 갱신이 된다. 어느 쪽인지는 spec-31-01 리서치로 정하고, 이 ADR 을 그 결과로 다시 개정한다. 사용자 소유 행(설정 범위 분리)은 어느 쪽이든 유지된다.
 
 ## 📊 Consequences
 
 - **긍정**:
   - "복원 목록에서 빠진 값이 사라진다" 는 버그 유형이 사라진다. 새 설정 키를 추가해도 update 를 고칠 필요가 없다.
-  - update 의 백업·복원 블록(사용자 hook 백업/복원, state 백업/복원, prefix 재전달)과 uninstall 단계가 없어진다.
+  - 프로젝트 설정이 git 으로 공유되어 새 clone·팀원도 같은 prefix·precheck·models 를 쓴다. 개인 설정은 커밋되지 않는다.
+  - update 의 백업·복원 블록과 uninstall 단계, 백업 디렉토리 정리가 없어진다.
   - 키트의 hook 변경이 어느 이벤트든 기존 사용자에게 전달되고, 사용자 hook 은 어느 이벤트든 보존된다.
   - state 의 kitVersion 사본이 없어져 `sdd status --json` 과 `installed.json` 이 어긋나지 않는다.
-  - uninstall 이 사용자 설정을 기본 보존할 수 있다.
 - **부정**:
-  - 기존 설치는 1회 이전이 필요하다. `installed.json` 이 덮이기 *전에* 사용자 키를 `harness.config.json` 으로 옮겨야 해 순서가 중요하다.
-  - `harness.config.json` 이 키트 디렉토리 안의 유일한 사용자 파일이 된다 (디렉토리 통째 소유 규칙의 예외).
+  - 기존 설치는 1회 이전이 필요하다. 값이 `installed.json`·`harness.config.json` 두 곳에서 두 파일로 흩어져 옮겨진다.
+  - 설정 파일이 `.claude/` 로 옮겨간다 — Claude Code 가 쓰는 이름과 충돌하지 않는지 확인이 필요하다(spec-31-01).
+  - 버전 분열(추적되는 등록 + 무시되는 스크립트)은 소유권 표만으로는 풀리지 않는다 — 배포 방식 또는 추적 방식 결정이 따로 필요하다(spec-31-01).
   - permissions 는 지금 합집합이라 키트가 뺀 권한이 남는다. 설치 명단으로 관리할지 별도 결정이 필요하다.
-  - 설정을 읽는 곳(sdd config·extend, post-commit-verify, `/hk-ship`·`/hk-extend`, agent.md uxMode 안내)이 함께 바뀐다. 거버넌스 문구 변경은 단어 예산(hard 까지 98w) 안에서.
+  - 설정을 읽는 곳(sdd config·extend·status, post-commit-verify, `/hk-ship`·`/hk-extend`, agent.md uxMode 안내)이 함께 바뀐다. 거버넌스 문구 변경은 단어 예산 안에서.
 - **중립**:
   - 키트 파일을 손으로 고친 사용자가 update 때 수정을 잃는 것은 지금도 같다(uninstall 이 `.harness-kit/` 를 통째 삭제). 바뀌는 것은 이를 규칙으로 명시하는 것.
-  - 자기 설치(이 저장소)는 `.harness-kit/` 를 추적하므로 동작이 같다.
 
 ## 🔀 Alternatives
 
-- **복원 목록 보완** (Icebox spec-x 의 원래 방향 — 키트 이벤트 키를 fragment 에서 읽어 판정 + installed.json 사용자 키 복원 추가): 이번 버그는 고친다 — 비채택 이유: 목록을 또 늘리는 방식이라 다음 새 키·새 이벤트에서 같은 버그가 재발한다. spec-09-05 이후 네 번째 땜질이 된다.
+- **복원 목록 보완** (Icebox spec-x 의 원래 방향): 이번 버그는 고친다 — 비채택 이유: 목록을 또 늘리는 방식이라 다음 새 키·새 이벤트에서 같은 버그가 재발한다. spec-09-05 이후 네 번째 땜질이 된다.
 - **전부 덮어쓰기** (사용자 설정 손실을 설계로 수용): 가장 단순하다 — 비채택 이유: `sdd config`·`/hk-extend` 가 저장하는 값이 update 마다 무효가 되어 기능과 모순되고, README "사용자 보존" 약속과 phase-15 목표에 어긋난다.
-- **사용자 설정을 `.harness-kit/` 밖 새 파일로 이동**: 디렉토리 통째 소유가 예외 없이 성립한다 — 비채택 이유(잠정): 대상 프로젝트 루트에 키트 파일을 하나 더 만드는 것은 phase-09 의 충돌 방어 방향과 반대이고, 이전 비용도 크다. 기존 `harness.config.json` 을 사용자 소유로 바꾸는 쪽이 작다.
+- **사용자 설정을 `.harness-kit/harness.config.json` 하나에 모으기** (2026-12-13 초안): 이전이 가장 작다 — 비채택 이유(2026-12-14): 기본 모드에서 그 파일은 git 에 없어 새 clone·팀원에게 설정이 없고, 개인·프로젝트 설정이 섞인다.
+- **사용자 설정을 프로젝트 루트 새 파일로**: 초안에서 "phase-09 충돌 방어 방향과 반대" 로 기각. 2026-12-14 재평가 — 루트가 아니라 `.claude/` 아래에 두면 그 이유가 해당하지 않으므로, 범위 분리와 함께 `.claude/` 위치로 채택(이름 잠정).
+- **Claude Code plugin 배포**: 키트 코드가 프로젝트 밖에 있어 덮어쓸 키트 파일·버전 분열·자기 저장소 복사가 원리적으로 사라질 수 있다 — **미검토**. sdd 호출 경로, hook, 거버넌스 상시 로드, 템플릿을 plugin 이 감당하는지 확인 전이라 채택도 기각도 하지 않는다 → spec-31-01.
 
 ## 📌 Status
 
-Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기"). phase-31 첫 spec 머지 시 Accepted 로 갱신.
+Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기").
 
-번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
+- 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 `.harness-kit/harness.config.json` 하나에" 는 대안으로 내렸다.
+- spec-31-01 리서치 결과로 다시 개정하고, 첫 구현 spec 머지 시 Accepted 로 갱신.
+
+번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었고, 그 보존 로직이 불완전했음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
 
 ## 🔗 Related
 
 - spec-09-05-update-rewrite, spec-15-01-upgrade-danger-audit (§5 4분류, P2), spec-15-05, spec-15-06
+- `backlog/phase-31.md` — 결정 기록 "update 설계의 전제"·"설정 위치·범위"·"배포 모델·버전 분열"
 - `backlog/queue.md` Icebox: update 의 Stop·Notification 되돌림 / 사용자 설정 초기화, in-place 리팩토링(P2) → phase-31 로 흡수
 - [[wiki/components/install-update]], [[wiki/components/state-config]], [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다"

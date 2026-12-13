@@ -24,6 +24,11 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-14 — phase-31 전제 재검토 반영 (인제스트 아님)
+- **대상**: ADR-010 개정, `backlog/phase-31.md` 재구성 (사용자 요청 "가설·제약 전면 검토")
+- **갱신된 wiki 페이지**: direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다"), components/install-update.md(설치 표 `.gitignore` 기본값, 반복·미결 4 신설), components/state-config.md(설계 규칙 판단, 반복·미결 1·부채)
+- **변경 요약**: 사용자 설정 위치 "`.harness-kit/harness.config.json` 하나" → "범위 분리(프로젝트 = 추적 파일, 개인 = 로컬 파일, 이름 잠정)". 근거: 대상 프로젝트 기본 모드에서 `.harness-kit/` 는 gitignore. 버전 분열·배포 방식은 리서치 spec-31-01 로 보류. phase-31 spec 번호 31-01~03 → 31-02~04 (위키 참조 갱신).
+
 ### 2026-12-13 — phase-30 아카이브 인제스트 + 문서 정리
 - **대상**: archive/specs/spec-30-01-wiki-three-layer-schema, spec-30-02-wiki-knowledge-lint, spec-30-03-wiki-component-pages (phase-30 머지 #243 직후)
 - **갱신된 wiki 페이지**: direction.md, threads.md, components/governance-commands.md, components/docs-wiki.md, components/sdd-cli.md, components/hooks.md(머리말), components/install-update.md(부채 해소)

@@ -22,7 +22,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/components/docs-wiki]]"
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # 이슈 스레드 — 무엇이 번복·반복·미결인가
@@ -45,7 +45,7 @@ updated: 2026-12-13
 
 ### update 가 사용자 영역을 덮어쓴다 (반복)
 - **상태**: 미결
-- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-31.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. 2026-12-14 순서 결정: 이 작업을 벤치마킹보다 먼저 하고, 번호도 실행 순서대로 맞바꿈(update 재설계 = phase-31, 벤치마킹 = phase-32 — 2026-12-13 커밋·PR #244 에는 옛 번호). phase-31 활성화.
+- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-31.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. 2026-12-14 순서 결정: 이 작업을 벤치마킹보다 먼저 하고, 번호도 실행 순서대로 맞바꿈(update 재설계 = phase-31, 벤치마킹 = phase-32 — 2026-12-13 커밋·PR #244 에는 옛 번호). phase-31 활성화. 2026-12-14 **전제 재검토**: 착수 직후 사용자 요청으로 ADR-010 의 전제를 다시 점검 — 대상 프로젝트는 기본적으로 `.harness-kit/` 를 gitignore 해(이 저장소만 self-host 추적) 그 안의 설정이 새 clone·팀원에게 없고, 설정 범위(프로젝트·개인·기기)가 섞였으며, 추적되는 등록과 무시되는 스크립트가 머신 간 버전 분열을 만든다는 것을 놓쳤다. ADR-010 개정(설정 범위 분리 — 사용자 결정), 배포 방식(Claude Code plugin 포함)은 리서치 spec-31-01 을 먼저 하고 기존 spec 을 31-02~04 로 밀었다.
 - **관련 페이지**: [[wiki/components/install-update]], [[wiki/components/state-config]], [[ADR-010]]
 
 ### 검사기가 이름과 다른 것을 잰다

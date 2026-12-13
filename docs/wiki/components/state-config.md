@@ -22,7 +22,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
   - "[[ADR-010]]"
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # 컴포넌트 — 상태·설정 (SSOT)
@@ -52,7 +52,7 @@ SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기�
 ### 설계 규칙
 
 - **추적 파일에는 자주 바뀌는 값을 두지 않는다**: 버전 확인 캐시를 tracked 인 `installed.json` 에서 `cache.json` 으로 옮겼다. 매 SessionStart 마다 drift 가 생겼기 때문이다(spec-17-03, `check-kit-version.sh` 머리 주석).
-- **kitVersion 의 SSOT 는 `installed.json`**: `current.json` 은 gitignore 라 다른 머신에서 없을 수 있다(0.9.0).
+- **kitVersion 의 SSOT 는 `installed.json`**: `current.json` 은 gitignore 라 다른 머신에서 없을 수 있다(0.9.0). 판단(2026-12-14): 이 근거는 `.harness-kit/` 를 추적하는 모드에서만 성립한다 — 대상 프로젝트 기본 모드에선 `installed.json` 도 gitignore 다(위 목록 첫 항목). → [[wiki/components/install-update]] 반복·미결 4
 - **설정 변경은 sdd 로**: 사람이 손으로 고치는 것은 `harness.config.json` 의 `models` 뿐이다(`_config_models` 주석 "조회 전용 — 변경은 … 직접 편집 (SSOT)").
 
 ## 변경 이력
@@ -68,14 +68,14 @@ SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기�
 
 ## 반복·미결
 
-1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. **상태: 미결** — 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] proposed, `backlog/phase-31.md` spec-31-01). → [[wiki/components/install-update]], [[wiki/threads]]
+1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. **상태: 미결** — 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] proposed, `backlog/phase-31.md` spec-31-02). 2026-12-14 개정: 한 파일이 아니라 **범위 분리** — 기본 모드에서 `.harness-kit/` 는 gitignore 라 그 안의 설정은 새 clone·팀원에게 없고, 설정마다 범위(프로젝트·개인·기기)가 다르다. 프로젝트 설정(prefix·precheck·models)은 추적 파일, 개인 설정(uxMode·directorMode)은 로컬 파일 — 위치 잠정 .claude/harness.json·.claude/harness.local.json, spec-31-01 리서치에서 확정(사용자 결정). → [[wiki/components/install-update]], [[wiki/threads]]
 
 ## 기술 부채
 
-- **state 에 kitVersion·installedAt 사본이 남아 있다**: install 이 `current.json` 에도 두 필드를 쓴다(절 17). `sdd version` 은 `installed.json` 을 읽지만 `sdd status --json` 은 state 를 그대로 내보낸다. 이 저장소 2026-12-13 실측: `status --json` kitVersion `0.15.0`, `installed.json` `0.22.0`. 0.9.0 의 SSOT 결정이 출력 한 곳에 반영되지 않았다. → phase-31 spec-31-01 에서 state 사본 제거.
-- **`installed.json` 이 설치 메타와 사용자 설정을 함께 담는다**: 키트가 덮어쓰는 값과 사용자가 정한 값이 한 파일에 섞여 있어, 위 반복·미결 1 의 직접 원인이 된다. 2026-12-13 결정 방향: 분리 — `installed.json` 은 설치 메타만(키트 소유), 사용자 설정은 `harness.config.json`(사용자 소유) ([[ADR-010]] proposed). 기각안: update 가 사용자 키를 복원(목록 보완).
+- **state 에 kitVersion·installedAt 사본이 남아 있다**: install 이 `current.json` 에도 두 필드를 쓴다(절 17). `sdd version` 은 `installed.json` 을 읽지만 `sdd status --json` 은 state 를 그대로 내보낸다. 이 저장소 2026-12-13 실측: `status --json` kitVersion `0.15.0`, `installed.json` `0.22.0`. 0.9.0 의 SSOT 결정이 출력 한 곳에 반영되지 않았다. → phase-31 spec-31-02 에서 state 사본 제거.
+- **`installed.json` 이 설치 메타와 사용자 설정을 함께 담는다**: 키트가 덮어쓰는 값과 사용자가 정한 값이 한 파일에 섞여 있어, 위 반복·미결 1 의 직접 원인이 된다. 2026-12-13 결정 방향: 분리 — `installed.json` 은 설치 메타만(키트 소유), 사용자 설정은 `harness.config.json`(사용자 소유) ([[ADR-010]] proposed). 기각안: update 가 사용자 키를 복원(목록 보완). 2026-12-14 개정: 사용자 설정은 범위별 두 파일로(위 반복·미결 1).
 - **빈 `.harness-kit/lib/`**: install 절 8 이 만들지만 무엇도 쓰지 않는다(이 저장소 2026-12-13 빈 디렉토리). 용도 기록 미확인.
-- **state 파일이 없으면 `sdd phase done` 이 부분 실패한다** (Icebox, 2026-06-01). → [[wiki/components/sdd-cli]]
+- **state 파일이 없으면 `sdd phase done` 이 부분 실패한다** (Icebox, 2026-06-01). → [[wiki/components/sdd-cli]]. 2026-12-14: state 를 사용자 소유("부재 = 기본값, 쓸 때 없으면 생성")로 바꾸는 phase-31 spec-31-02 에 흡수 예정.
 
 ## 관련 결정
 
