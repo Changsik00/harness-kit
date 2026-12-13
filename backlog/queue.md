@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-29** — doctor-accuracy — 0/0 spec — (다음: 첫 spec 생성 대기)
+- **phase-30** — wiki-as-knowledge — 3 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -19,6 +19,9 @@
 ## 🧊 Icebox
 
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
+
+- **[spec-x 예정 — spec-30-03 후] update 가 키트 Stop·Notification hook 변경을 되돌림** — `update.sh` 1a 가 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 사용자 hook 으로 백업 → `.hooks + $saved` 로 새 키트 위에 덮음. fragment 도 `Stop`·`Notification` 을 쓰므로 업데이트 전 배열이 이김(2026-12-13 scratch 설치로 재현). 영향: 키트가 이 이벤트에 hook 추가·변경 시 기존 사용자에 미전달(예: 0.17.0 `post-commit-verify`). 수정 방향: 키트 이벤트 키를 fragment 에서 읽어 판정 + stateful 회귀 테스트. **같은 원인 2건째**: update 가 `installed.json` 사용자 설정(`uxMode`·`precheck`, 코드상 `directorMode`·`extensions` 도)을 초기화 — install 이 덮어쓰고 update 가 복원하지 않음(2026-12-13 재현: uxMode text→interactive, precheck 소실). `harness.config.json` `models` 사용자 값도 같은 경로(코드 확인). 같이 묶을 것: `sources/CLAUDE.md`·`docs/project-guide.md` 의 옛 hook 경로(`.claude/scripts/harness/hooks/` → 실제 `.harness-kit/hooks/`). 상세 → `docs/wiki/components/install-update.md` §기술 부채. (2026-12-13 사용자 결정: spec-30-03 후 spec-x)
+- **update uninstall+install 모델의 in-place 리팩토링 (spec-15-01 P2, 기록 누락분)** — "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 별도 research 로 미뤄졌으나 어디에도 등록되지 않았던 항목. 2026-12-13 wiki 작성 중 발견해 등록
 
 - ~~`sdd doctor` wikilink 검사기가 `[[ADR-NNN]]` 을 못 찾음~~ → ✓ **phase-28** phase-FF `wikilink-adr-prefix` 로 해소 (접두 매칭, 고아 65→30. 잔여는 archive 된 spec 참조·예시 플레이스홀더). 2026-10-20
 - **turbo 모드 deprecate 검토** — auto 도입 후 turbo 와 메커니즘이 겹침(둘 다 Plan Accept 생략 + post-commit-verify). 차이는 attended/unattended 단 하나라 `auto ≈ turbo + 무인 안전망`. turbo 의 고유 니치(사람 옆 + 질문받기 + 비가역 경고)가 *별도 모드*까지 가치 있는지 재검토. ADR-009 는 "attended vs unattended 는 질적으로 다른 축"이라 남겼으나 거버넌스 단순화 방향과 충돌. deprecate 시 ADR-009 갱신 + `sdd mode` 정리 필요. (2026-06-22 0.20.0 릴리스 중 사용자 제기)
@@ -61,7 +64,7 @@
 > 다음에 진행할 phase 를 자유롭게 메모합니다 (사람이 직접 편집).
 > 자동 갱신되지 않습니다 — Icebox 와 동일한 정책.
 
-없음 (phase-25 완료 — 0.20.0 릴리스. 다음 후보는 Icebox 참조: #212 칸1·turbo deprecate·W1/W2 등)
+- **phase-31** — 외부 하네스 벤치마킹 도입 (draft: [`phase-31.md`](phase-31.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-31-01) + 경량 prove 리서치(spec-31-02). phase-30 완료 후 `sdd phase activate phase-31`. (2026-12-13 사용자 결정)
 
 ## ✅ 완료
 
@@ -137,6 +140,7 @@
 - **phase-26** — auto-safety-residue (auto 안전망 잔여) — completed 2026-06-30
 - **phase-27** — docs-integrity — completed 2026-07-05
 - **phase-28** — docs-freshness — completed 2026-10-20
+- **phase-29** — doctor-accuracy — completed 2026-10-22
 <!-- sdd:done:end -->
 
 ---

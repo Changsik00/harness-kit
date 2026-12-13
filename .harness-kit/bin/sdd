@@ -631,6 +631,13 @@ _status_diagnose() {
     warnings="${warnings}  💡 ${wiki_fresh}\n"
   fi
 
+  # 3.65 wiki 사실 검증 (spec-30-02 — doctor 와 헬퍼 공유)
+  local wiki_verify
+  wiki_verify=$(_wiki_verify_report || true)
+  if [ -n "$wiki_verify" ]; then
+    warnings="${warnings}  💡 ${wiki_verify}\n"
+  fi
+
   # 3.7 원본↔사본 drift (spec-28-02 — doctor 와 헬퍼 공유)
   local src_drift
   src_drift=$(_source_sync_report || true)
@@ -1996,8 +2003,19 @@ _check_phase_all_merged() {
 cmd_hooks() {
   local sub="${1:-status}"; shift || true
 
-  # hook 목록과 기본 모드 (공백 구분 문자열)
-  local hook_data="BRANCH:block:check-branch.sh PLAN_ACCEPT:warn:check-plan-accept.sh TEST_PASSED:warn:check-test-passed.sh STAGED_LINT:warn:check-staged-lint.sh"
+  # hook 목록과 기본 모드 — 하드코딩하지 않고 hook 파일의 `hook_resolve_mode "NAME" "default"` 선언에서 읽는다
+  # (phase-30 F4: 목록이 hook 추가를 따라가지 못해 11개 중 4개만 보이던 문제). 형식: NAME:default:file
+  # default 가 변수(`$...`)인 hook(모드별 차등)은 default 를 '모드별' 로 표시.
+  local hook_data="" _hf _hl _hn _hd
+  for _hf in "$SDD_ROOT"/.harness-kit/hooks/*.sh; do
+    [ -f "$_hf" ] || continue
+    _hl=$(grep -m1 '^[[:space:]]*hook_resolve_mode "' "$_hf" 2>/dev/null || true)
+    [ -n "$_hl" ] || continue
+    _hn=$(printf '%s' "$_hl" | sed -E 's/.*hook_resolve_mode "([A-Z_]+)".*/\1/')
+    _hd=$(printf '%s' "$_hl" | sed -E 's/.*hook_resolve_mode "[A-Z_]+" "([^"]*)".*/\1/')
+    case "$_hd" in '$'*) _hd="모드별" ;; esac
+    hook_data="${hook_data:+$hook_data }${_hn}:${_hd}:$(basename "$_hf")"
+  done
 
   case "$sub" in
     status|"")
@@ -2033,7 +2051,7 @@ cmd_hooks() {
       local target="${1:-}"
       if [ -z "$target" ]; then
         echo "사용법: sdd hooks $sub <hook-name>"
-        echo "  hook-name: BRANCH, PLAN_ACCEPT, TEST_PASSED, STAGED_LINT"
+        echo "  hook-name: sdd hooks 목록의 환경변수 이름 (예: BRANCH, PLAN_ACCEPT, TEST_PASSED)"
         exit 1
       fi
       local TARGET
@@ -2499,7 +2517,7 @@ _source_sync_report() {
 }
 
 # wiki 신선도 (spec-28-01) — 낡았을 때만 한 줄 출력, 최신이거나 전제(wiki/decisions/archive/git) 부재면 침묵.
-#   A: docs/decisions 의 ADR-NNN 이 wiki decisions.md / patterns.md 어디에도 없음 (index.md 는 인벤토리라 제외)
+#   A: docs/decisions 의 ADR-NNN 이 wiki 어디에도 없음 (운영 파일 index/log/schema 제외 — spec-30-02: 인제스트 단위가 컴포넌트 페이지로 바뀜)
 #   B: log.md 마지막 인제스트 날짜 이후(당일 제외) archive/specs/*/walkthrough.md 가 git 에 추가/이동된 spec 수 >= 5
 _wiki_freshness_report() {
   local wiki_dir="$SDD_ROOT/docs/wiki" dec_dir="$SDD_ROOT/docs/decisions"
@@ -2513,7 +2531,8 @@ _wiki_freshness_report() {
       [ -f "$f" ] || continue
       id=$(basename "$f" | grep -oE '^ADR-[0-9]+' || true)
       [ -n "$id" ] || continue
-      if ! grep -qE "${id}([^0-9]|$)" "$wiki_dir/decisions.md" "$wiki_dir/patterns.md" 2>/dev/null; then
+      # spec-30-02: 인제스트가 로그(decisions/patterns)를 더 이상 편집하지 않으므로 운영 파일(index/log/schema) 외 wiki 전체에서 찾는다
+      if ! grep -rqE --exclude=index.md --exclude=log.md --exclude=schema.md "${id}([^0-9]|$)" "$wiki_dir" 2>/dev/null; then
         n_missing=$((n_missing + 1))
         if [ "$shown" -lt 5 ]; then
           missing="${missing:+$missing, }$id"
@@ -2540,7 +2559,215 @@ _wiki_freshness_report() {
     fi
   fi
 
-  [ -n "$parts" ] && echo "wiki 낡음: ${parts} — /hk-wiki-ingest 로 갱신"
+  [ -n "$parts" ] && echo "wiki 낡음(보조): ${parts} — /hk-wiki-ingest 로 갱신"
+  return 0
+}
+
+# wiki 사실 검증 (spec-30-02) — 코드에서 기계 확인 가능한 wiki 표를 코드와 대조한다.
+#   페이지의 `<!-- verify: <키> -->` 마커(줄 맨 앞, 코드 펜스 밖) 바로 아래 표가 대상. 불일치가 있을 때만 한 줄 출력, 없으면 침묵.
+#   키 레지스트리: hooks-defaults, sdd-subcommands, commands-list, hooks-classification. 사실의 출처는 코드이므로 불일치는 wiki 가 틀린 것으로 본다.
+_wiki_verify_hooks_defaults() { # <rel> <table-rows>
+  local rel="$1" table="$2" hdir="$SDD_ROOT/.harness-kit/hooks"
+  [ -d "$hdir" ] || return 0
+  local rows hf hn hl hd cell
+  # 표 → "첫칸<TAB>기본칸" (헤더의 '기본' 열 위치로 기본칸 선택, 구분선 제외)
+  rows=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { for (i=2;i<NF;i++) { c=$i; gsub(/^[ \t]+|[ \t]+$/,"",c); if (c=="기본") col=i } next }
+    /^\|[ \t]*:?-/ { next }
+    col { a=$2; b=$col; gsub(/^[ \t]+|[ \t]+$/,"",a); gsub(/^[ \t]+|[ \t]+$/,"",b); print a "\t" b }
+    END { if (!col) print "__NOCOL__" }')
+  if [ "$rows" = "__NOCOL__" ]; then
+    echo "$rel: hooks-defaults 표에 '기본' 열 없음 — 검증 불가"
+    return 0
+  fi
+  local decl_names=""
+  for hf in "$hdir"/*.sh; do
+    [ -f "$hf" ] || continue
+    hl=$(grep -m1 '^[[:space:]]*hook_resolve_mode "' "$hf" 2>/dev/null || true)
+    [ -n "$hl" ] || continue
+    hn=$(basename "$hf" .sh)
+    hd=$(printf '%s' "$hl" | sed -E 's/.*hook_resolve_mode "[A-Z_]+" "([^"]*)".*/\1/')
+    decl_names="$decl_names $hn"
+    cell=$(printf '%s\n' "$rows" | awk -F'\t' -v n="$hn" 'index($1,n) { print $2; exit }')
+    if ! printf '%s\n' "$rows" | awk -F'\t' -v n="$hn" 'index($1,n) { f=1 } END { exit !f }'; then
+      echo "$rel: 표에 없는 hook: $hn"
+      continue
+    fi
+    case "$hd" in
+      '$'*) printf '%s' "$cell" | grep -qE 'auto=|attended=|모드별' \
+              || echo "$rel: $hn 기본 '$cell' ≠ 선언(모드별)" ;;
+      *)    printf '%s' "$cell" | grep -qw -- "$hd" \
+              || echo "$rel: $hn 기본 '$cell' ≠ 선언 '$hd'" ;;
+    esac
+  done
+  # 표에는 있는데 코드에 없는 check-* hook
+  local tok
+  for tok in $(printf '%s\n' "$rows" | cut -f1 | grep -oE 'check-[a-z-]+' | sort -u || true); do
+    [ -f "$hdir/$tok.sh" ] || echo "$rel: 코드에 없는 hook: $tok"
+  done
+  return 0
+}
+
+# sdd-subcommands (spec-30-03): 표 첫 열의 첫 단어 집합 ↔ 설치본 sdd 의 main() dispatch case 라벨 집합 (양방향)
+#   라벨 규칙: 'a|b|c)' 는 '-' 로 시작하지 않는 첫 토큰만 정식 이름(나머지는 별칭·플래그), '*)' 제외.
+#   표 셀 규칙: 백틱·앞의 'sdd ' 를 떼고 첫 단어 ('phase new' → phase). 같은 서브커맨드가 여러 행이어도 된다.
+_wiki_verify_sdd_subcommands() { # <rel> <table-rows>
+  local rel="$1" table="$2" bin="$SDD_ROOT/.harness-kit/bin/sdd"
+  if [ ! -f "$bin" ]; then
+    echo "$rel: sdd-subcommands 대조할 .harness-kit/bin/sdd 없음 — 검증 불가"
+    return 0
+  fi
+  local code_set table_set name
+  code_set=$(awk '
+    /^main\(\)[[:space:]]*\{/ { m=1; next }
+    m && /^\}/ { exit }
+    m && /^[[:space:]]+[^[:space:]()*][^[:space:]()]*\)/ {
+      lab=$1; sub(/\).*/, "", lab)
+      n=split(lab, t, "|")
+      for (i=1;i<=n;i++) if (t[i] !~ /^-/) { print t[i]; break }
+    }' "$bin" | sort -u)
+  table_set=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { next }
+    /^\|[ \t]*:?-/ { next }
+    { c=$2; gsub(/`/, "", c); gsub(/^[ \t]+|[ \t]+$/, "", c); sub(/^sdd[ \t]+/, "", c)
+      split(c, w, /[ \t\/]+/); if (w[1] != "") print w[1] }' | sort -u)
+  for name in $code_set; do
+    printf '%s\n' "$table_set" | grep -qxF -- "$name" || echo "$rel: 표에 없는 서브커맨드: $name"
+  done
+  for name in $table_set; do
+    printf '%s\n' "$code_set" | grep -qxF -- "$name" || echo "$rel: 코드에 없는 서브커맨드: $name"
+  done
+  return 0
+}
+
+# commands-list (spec-30-03): 표 첫 열의 `/hk`·`/hk-*` 토큰 집합 ↔ 설치본 .claude/commands/ 의 hk.md·hk-*.md 집합 (양방향)
+#   hk 접두가 아닌 커맨드(대상 프로젝트 자체 커맨드)는 대조하지 않는다.
+_wiki_verify_commands_list() { # <rel> <table-rows>
+  local rel="$1" table="$2" cdir="$SDD_ROOT/.claude/commands"
+  if [ ! -d "$cdir" ]; then
+    echo "$rel: commands-list 대조할 .claude/commands/ 없음 — 검증 불가"
+    return 0
+  fi
+  local code_set table_set name cf
+  code_set=$(for cf in "$cdir"/hk.md "$cdir"/hk-*.md; do
+      [ -f "$cf" ] && echo "/$(basename "$cf" .md)"
+    done | sort -u)
+  table_set=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { next }
+    /^\|[ \t]*:?-/ { next }
+    { c=$2; while (match(c, /\/hk(-[a-z0-9-]+)?/)) { print substr(c, RSTART, RLENGTH); c=substr(c, RSTART+RLENGTH) } }' | sort -u)
+  for name in $code_set; do
+    printf '%s\n' "$table_set" | grep -qxF -- "$name" || echo "$rel: 표에 없는 커맨드: $name"
+  done
+  for name in $table_set; do
+    printf '%s\n' "$code_set" | grep -qxF -- "$name" || echo "$rel: 코드에 없는 커맨드: $name"
+  done
+  return 0
+}
+
+# hooks-classification (spec-30-03): 분류표에서 첫 칸이 '차단' 으로 시작하는 행의 check-* 집합
+#   ↔ 설치본 hook 중 선언 기본값이 block 이거나 변수('$...', 모드별 차등)인 집합 (양방향).
+#   '다른 층이 차단' 처럼 '차단' 으로 시작하지 않는 행은 대상이 아니다. 차단 행이 없으면 검증 불가.
+_wiki_verify_hooks_classification() { # <rel> <table-rows>
+  local rel="$1" table="$2" hdir="$SDD_ROOT/.harness-kit/hooks"
+  [ -d "$hdir" ] || return 0
+  local row_set code_set="" hf hl hd name
+  row_set=$(printf '%s\n' "$table" | awk -F'|' '
+    NR==1 { next }
+    /^\|[ \t]*:?-/ { next }
+    { c=$2; gsub(/^[ \t]+|[ \t]+$/, "", c); if (index(c, "차단") == 1) { found=1; print $3 } }
+    END { if (!found) print "__NOROW__" }')
+  if [ "$row_set" = "__NOROW__" ]; then
+    echo "$rel: hooks-classification 표에 '차단' 행 없음 — 검증 불가"
+    return 0
+  fi
+  row_set=$(printf '%s\n' "$row_set" | grep -oE 'check-[a-z-]+' | sort -u || true)
+  for hf in "$hdir"/*.sh; do
+    [ -f "$hf" ] || continue
+    hl=$(grep -m1 '^[[:space:]]*hook_resolve_mode "' "$hf" 2>/dev/null || true)
+    [ -n "$hl" ] || continue
+    hd=$(printf '%s' "$hl" | sed -E 's/.*hook_resolve_mode "[A-Z_]+" "([^"]*)".*/\1/')
+    case "$hd" in block|'$'*) code_set="$code_set $(basename "$hf" .sh)" ;; esac
+  done
+  for name in $code_set; do
+    printf '%s\n' "$row_set" | grep -qxF -- "$name" || echo "$rel: 차단 행에 없는 block hook: $name"
+  done
+  for name in $row_set; do
+    case " $code_set " in
+      *" $name "*) ;;
+      *) echo "$rel: 차단 행에 있으나 선언이 block·모드별이 아님: $name" ;;
+    esac
+  done
+  return 0
+}
+
+_wiki_verify_page() { # <abs-file>
+  local f="$1" rel="${1#$SDD_ROOT/}" line ln key table
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    ln="${line%%:*}"
+    key=$(printf '%s' "${line#*:}" | sed -E 's/^<!-- verify:[[:space:]]*([^[:space:]]+)[[:space:]]*-->.*/\1/')
+    table=$(awk -v s="$ln" 'NR>s { if ($0 ~ /^\|/) { print; next } exit }' "$f")
+    if [ -z "$table" ]; then
+      echo "$rel: verify 마커($key) 아래에 표 없음"
+      continue
+    fi
+    case "$key" in
+      hooks-defaults)  _wiki_verify_hooks_defaults "$rel" "$table" ;;
+      sdd-subcommands) _wiki_verify_sdd_subcommands "$rel" "$table" ;;
+      commands-list)   _wiki_verify_commands_list "$rel" "$table" ;;
+      hooks-classification) _wiki_verify_hooks_classification "$rel" "$table" ;;
+      *) echo "$rel: 알 수 없는 verify 키: $key" ;;
+    esac
+  done < <(awk '/^```/ { fence = !fence; next } !fence && /^<!-- verify:/ { print NR ":" $0 }' "$f")
+  return 0
+}
+
+# frontmatter sources:/covers: 경로 존재 + 페이지 크기 상한 (spec-30-02)
+_wiki_verify_meta() { # <abs-file>
+  local f="$1" rel="${1#$SDD_ROOT/}" wrel="${1#$SDD_ROOT/docs/wiki/}" item missing="" n=0 cap lines
+  while IFS= read -r item; do
+    [ -n "$item" ] || continue
+    case "$item" in *://*|"["*|*"<"*) continue ;; esac
+    if [ ! -e "$SDD_ROOT/$item" ]; then
+      n=$((n + 1))
+      [ "$n" -le 3 ] && missing="${missing:+$missing, }$item"
+    fi
+  done < <(awk '
+    NR==1 && /^---/ { fm=1; next }
+    fm && /^---/ { exit }
+    fm && /^[A-Za-z_]+:/ { cur = ($1=="sources:" || $1=="covers:") ? 1 : 0; next }
+    fm && cur && /^[[:space:]]+-[[:space:]]/ { sub(/^[[:space:]]+-[[:space:]]+/, ""); gsub(/["'"'"']/, ""); sub(/[[:space:]]+$/, ""); print }
+  ' "$f")
+  [ "$n" -gt 0 ] && echo "$rel: 존재하지 않는 경로 ${n}개: ${missing}"
+  case "$wrel" in
+    components/*.md) cap=200 ;;
+    direction.md)    cap=150 ;;
+    threads.md)      cap=300 ;;
+    *)               cap="" ;;
+  esac
+  if [ -n "$cap" ]; then
+    lines=$(wc -l < "$f" | tr -d ' ')
+    [ "$lines" -gt "$cap" ] && echo "$rel: 크기 상한 초과 ${lines}줄 (>${cap})"
+  fi
+  return 0
+}
+
+_wiki_verify_report() {
+  local wiki_dir="$SDD_ROOT/docs/wiki"
+  [ -d "$wiki_dir" ] || return 0
+  local f all="" out
+  while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    out=$( { _wiki_verify_page "$f"; _wiki_verify_meta "$f"; } || true)
+    [ -n "$out" ] && all="${all:+$all
+}$out"
+  done < <(find "$wiki_dir" -name '*.md' | sort)
+  [ -n "$all" ] || return 0
+  local n shown
+  n=$(printf '%s\n' "$all" | wc -l | tr -d ' ')
+  shown=$(printf '%s\n' "$all" | head -5 | paste -sd';' - | sed 's/;/; /g')
+  echo "wiki 사실 불일치 ${n}건: ${shown} — 코드가 사실의 출처, wiki 페이지를 정정"
   return 0
 }
 
@@ -2668,9 +2895,9 @@ cmd_doctor() {
     fi
     _doc_pass "docs/wiki/ 존재"
 
-    # W-2: orphan [[wikilinks]]
+    # W-2: orphan [[wikilinks]] — wiki 하위 전체 (spec-30-03: components/ 등 하위 디렉토리 포함)
     local orphan=0
-    for f in "$wiki_dir"/*.md; do
+    while IFS= read -r f; do
       [ -f "$f" ] || continue
       while IFS= read -r link; do
         # strip [[ and ]]
@@ -2689,12 +2916,17 @@ cmd_doctor() {
              compgen -G "$SDD_ROOT/docs/rca/${name}-*.md" >/dev/null 2>&1; then
           # [[ADR-NNN]] / [[RCA-NNN]] → slug 파일명 (ADR-NNN-slug.md) 접두 해소
           found=1
+        elif [ -d "$SDD_ROOT/archive/specs/${name}" ] || [ -d "$SDD_ROOT/specs/${name}" ] || \
+             compgen -G "$SDD_ROOT/archive/specs/${name}-*" >/dev/null 2>&1 || \
+             compgen -G "$SDD_ROOT/specs/${name}-*" >/dev/null 2>&1; then
+          # [[spec-NN-NN]] → spec 디렉토리 (spec-NN-NN-<slug>/), spec-x 는 정확한 디렉토리명 (phase-30 F6)
+          found=1
         fi
         if [ "$found" -eq 0 ]; then
           orphan=$((orphan + 1))
         fi
-      done < <(grep -oE '\[\[[^]]+\]\]' "$f" 2>/dev/null || true)
-    done
+      done < <(sed -E 's/`[^`]*`//g' "$f" 2>/dev/null | grep -oE '\[\[[^]]+\]\]' || true)  # 인라인 코드 안의 예시([[ADR-NNN]] 등)는 링크가 아님
+    done < <(find "$wiki_dir" -name '*.md' -type f | sort)
     if [ "$orphan" -gt 0 ]; then
       _doc_warn "${orphan}개 고아 wikilink 감지 (참조 대상 파일 없음)"
     else
@@ -2733,6 +2965,15 @@ cmd_doctor() {
       _doc_warn "$fresh"
     else
       _doc_pass "wiki 최신 (미반영 ADR 없음, 인제스트 이후 archive 5개 미만)"
+    fi
+
+    # W-5: wiki 사실 검증 (spec-30-02)
+    local verify
+    verify=$(_wiki_verify_report)
+    if [ -n "$verify" ]; then
+      _doc_warn "$verify"
+    else
+      _doc_pass "wiki 사실 검증 OK"
     fi
   }
 

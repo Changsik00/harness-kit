@@ -5,7 +5,7 @@ sources:
   - docs/decisions/ADR-002-planning-economy.md
   - docs/decisions/ADR-003-wiki-frontmatter-schema.md
   - docs/rca/RCA-001-sdd-ship-spec-add-missing.md
-  - specs/spec-19-01-wiki-layer-bootstrap/walkthrough.md
+  - archive/specs/spec-19-01-wiki-layer-bootstrap/walkthrough.md
   - archive/specs/spec-08-02-phase-base-branch/walkthrough.md
   - archive/specs/spec-13-02-pr-merge-detect/walkthrough.md
   - archive/specs/spec-15-05-dedupe-hardcoded-lists/walkthrough.md
@@ -40,6 +40,8 @@ updated: 2026-10-20
 ---
 
 # 핵심 결정 증류
+
+> **출처별 로그 (격하).** 이 페이지는 결정을 출처 단위로 쌓은 기록이다. 삭제하지 않지만 *현재 입장*은 여기가 아니라 `direction.md`·`components/<name>.md` 에서 읽는다 (규약 → [[wiki/schema]]).
 
 > raw ADR/RCA에서 추출한 의사결정 요약. 세부 근거는 원본 참조.
 

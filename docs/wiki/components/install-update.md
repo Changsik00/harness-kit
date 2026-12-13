@@ -1,0 +1,113 @@
+---
+kind: synthesis
+sources:
+  - install.sh
+  - update.sh
+  - uninstall.sh
+  - doctor.sh
+  - get.sh
+  - sources/claude-fragments/settings.json.fragment
+  - sources/bin/sdd
+  - archive/backlog/phase-09.md
+  - archive/backlog/phase-15.md
+  - archive/specs/spec-09-05-update-rewrite/walkthrough.md
+  - archive/specs/spec-15-01-upgrade-danger-audit/spec.md
+  - archive/specs/spec-15-01-upgrade-danger-audit/walkthrough.md
+  - archive/specs/spec-28-02-source-sync-drift/spec.md
+  - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
+  - CHANGELOG.md
+covers:
+  - install.sh
+  - update.sh
+  - uninstall.sh
+  - doctor.sh
+  - get.sh
+  - sources/claude-fragments/settings.json.fragment
+linked:
+  - "[[wiki/direction]]"
+  - "[[wiki/components/hooks]]"
+  - "[[wiki/components/sdd-cli]]"
+  - "[[wiki/components/state-config]]"
+  - "[[wiki/threads]]"
+updated: 2026-12-13
+---
+
+# 컴포넌트 — 설치·업데이트·원본↔사본
+
+> 구현 층 페이지. 2026-12-13 에 각 스크립트를 직접 읽고 확인했다. 줄 번호는 낡기 쉬워 적지 않고 스크립트의 절 번호(`# 13.` 등)로 가리킨다.
+
+## 책임
+
+키트 원본(`sources/`)을 대상 프로젝트에 **설치·갱신·제거**한다. 이때 사용자 영역(사용자 설정·state·작성물)은 보존한다. 키트 저장소 자신도 대상이다(도그푸딩). 설치된 파일이 하는 일은 각 컴포넌트 페이지에서 다룬다.
+
+## 현재 설계
+
+### 진입점
+
+| 스크립트 | 하는 일 |
+|---|---|
+| `get.sh` | curl 한 줄 원격 설치 (`--update`, `--uninstall` 위임) — 0.7.0 |
+| `install.sh` | 설치. `--dry-run`·`--no-hooks`·`--yes`·`--[no-]gitignore`·`--prefix`·`--export-format=cursor\|copilot` |
+| `update.sh` | 갱신 = **uninstall(`--keep-state`) → install → state·사용자 hook 복원 → cleanup → doctor** (머리 주석) |
+| `uninstall.sh` | 키트 영역 제거, 실제 토큰 파일·사용자 권한은 보존 |
+| `doctor.sh` | 설치 결과 점검 (install/update 말미). `sdd doctor` 와 별개 |
+
+### 무엇을 어디에, 어떻게 쓰나 (install.sh)
+
+| 원본 → 설치 위치 | 정책 | install.sh 절 |
+|---|---|---|
+| `sources/governance/*.md` → `.harness-kit/agent/` | 덮어쓰기 (디렉토리 glob) | 9 |
+| `sources/templates/*.md` → `.harness-kit/agent/templates/` | 덮어쓰기 (glob) | 9 |
+| `sources/commands/*.md` → `.claude/commands/` | 덮어쓰기 (glob), 명단은 `installed.json.installedCommands` | 10 |
+| `sources/hooks/*.sh` → `.harness-kit/hooks/` (+x) | 덮어쓰기 (glob) | 11 |
+| git `.git/hooks/pre-commit` | `# harness-kit:start/end` 블록 멱등 추가 | 11b |
+| `sources/bin/` → `.harness-kit/bin/` | 덮어쓰기 (재귀) | 12 |
+| `.claude/settings.json` | **머지**: permissions 는 합집합, hooks 는 키트가 권위(키트 이벤트 키는 덮어쓰고, 사용자 전용 이벤트 키는 보존), 그 밖의 사용자 키는 보존 | 13 |
+| `CLAUDE.md` | `<!-- HARNESS-KIT:BEGIN/END -->` 사이에 `@.harness-kit/CLAUDE.fragment.md` 한 줄 (멱등 교체) | 15 |
+| `.gitignore` | 라인별 멱등 추가 (self-host 면 `.harness-kit/` 추가 생략) | 16 |
+| `installed.json`, `harness.config.json`, `.claude/state/current.json` | 덮어쓰기 (update 가 복원) | 17 |
+
+### update 의 보존 장치 (update.sh)
+
+| 보존 대상 | 방법 |
+|---|---|
+| 이전 kitVersion, `backlogDir` prefix, gitignore 옵션 | uninstall 전에 읽어 install 인자로 다시 넘김 |
+| state (`current.json`) | `kitVersion`·`installedAt` 를 뺀 **모든 키**를 백업해 `jq '. * $saved'` 로 복원 (화이트리스트 아님, phase-15 #91 이후) |
+| 사용자 hook | `PreToolUse`·`SessionStart` 를 **뺀** 이벤트 키를 백업해 `.hooks + $saved` 로 복원 (spec-15-06) — **결함 있음** (→ 기술 부채) |
+
+### 원본↔사본 drift (phase-28)
+
+키트 저장소에서만 동작한다(`sources/bin/sdd` 와 사본이 둘 다 있을 때). `_source_sync_report` 가 6쌍(bin, bin/lib, hooks, governance, templates, commands)을 `cmp` 로 비교해 `sdd doctor`·`status` 에 경고한다. 비교는 원본 기준이다 — 원본에 있는데 사본에 없거나 다르면 drift, 사본에만 있는 파일은 설치 부산물·캐시라 무시한다. 의도된 차이 제외 목록은 두지 않았다: 설정(`harness.config.json`)·머지 산출물(`settings.json`, `CLAUDE.md`)은 애초에 매핑 대상이 아니다(spec-28-02 착수 시 실측 drift 0). 기존 원본↔사본 sync 테스트는 그대로 둔다 — 테스트는 CI 고정, 이 검사는 운영 중 조기 경보로 역할이 다르다(spec-28-02). `CLAUDE.fragment.md` 는 대상이 아니다. 판단: `sdd extend` 가 사본에 블록을 주입하므로(2026-12-13 실제로 serena 블록 차이 확인) 일부러 뺀 것으로 보인다. 다운스트림 프로젝트에서는 침묵한다.
+
+원본을 고친 뒤 사본에 반영하는 방법은 두 가지다(경고 문구 "update.sh 또는 cp 로 동기화"). 키트 저장소 작업 중에는 바꾼 파일만 해당 사본 경로로 `cp` 한다(예: `sources/bin/sdd` → `.harness-kit/bin/sdd`, spec-30-03 의 각 task). 릴리스 후나 대상 프로젝트에서는 `update.sh` 를 쓴다. 원본만 고치고 사본을 잊으면 hook·sdd 는 옛 사본으로 동작하므로, 테스트는 원본을(`tests/` 가 `sources/` 경로를 실행) 통과하는데 실제 세션은 옛 동작을 하는 어긋남이 생긴다(판단 — 0.15.x 의 사본 낙후가 이 경우).
+
+## 변경 이력
+
+| 시점 | 이전 입장 → 현재 입장 | 이유 | 출처 |
+|---|---|---|---|
+| 2026-04-11 (0.4.0) | (없음) → `update.sh` 버전 인식 마이그레이션 | 버전 간 이동 | CHANGELOG 0.4.0 |
+| 2026-04-16~17 (phase-09) | 루트 `agent/`·`scripts/harness/` → 숨김 `.harness-kit/` + CLAUDE.md `@import` + 충돌 감지, update 를 uninstall+install 로 재작성 | 대상 프로젝트와의 충돌 방어 | phase-09, spec-09-05 |
+| 2026-04-29~30 (phase-15, #91) | "빈 fixture 에서 시작하는 테스트" → stateful upgrade fixture + 과거 버그 회귀 고정, 하드코딩 목록 → 디렉토리 glob, state 화이트리스트 → 전체 키 백업, 커맨드 제거 → `installedCommands` 명단 | update 후 기존 사용자 환경이 조용히 깨지는 버그 4건 반복 | phase-15, spec-15-01 audit |
+| 2026-05-09 (0.7.0) | 로컬 clone 필요 → `get.sh` curl 한 줄 설치, `kitOrigin` 기록 | 접근성 | CHANGELOG 0.7.0 |
+| 2026-06-01 (0.14.0) | (없음) → 시크릿 안전 불변식: 키트는 실제 토큰을 보유·덮어쓰지 않고 `.env.*.example` 만 생성 | 알림 채널 도입 | CHANGELOG 0.14.0 (#169) |
+| 2026-10-21 (0.22.0, phase-28) | 원본↔사본 일치는 사람이 기억 → `cmp` drift 검사 | 0.15.x 에서 자기 설치본이 원본보다 낡은 일이 실제로 발생 | CHANGELOG 0.15.1·0.22.0 |
+
+## 반복·미결
+
+1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). **상태: 미결** (판단) — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형(아래 기술 부채 첫 항목)이 하나 더 발견됐다 → [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다".
+2. **경계 정책 문서가 없다.** phase-15 성공 기준 3 은 `docs/design/upgrade-policy.md` 였으나 작성되지 않았다. 분류표(OVERWRITE / MERGE / SKIP-IF-EXISTS / APPEND-IDEMPOTENT)는 archive 된 spec-15-01 §5 에만 있고 이 페이지의 표가 현재판이다. phase-15 의 "검증 결과" 절도 비어 있다. **상태: 미결.**
+3. **uninstall+install 모델 자체.** spec-15-01 은 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 in-place upgrade 리팩토링을 P2·별도 research 로 미뤘다. Icebox·후속 phase 어디에도 등록되지 않았다(2026-12-13 확인). **상태: 미결 (기록 누락)** → [[wiki/threads]].
+
+## 기술 부채
+
+- **update 가 키트의 Stop·Notification hook 변경을 되돌린다** (2026-12-13 재현). update.sh 는 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 "사용자 hook" 으로 백업했다가 `.hooks + $saved` 로 덮는다. 그런데 키트 fragment 도 `Stop`·`Notification` 을 쓴다. 그래서 업데이트 전의 Stop·Notification 배열이 새 키트 것을 이긴다. 재현: 설치 → settings 의 키트 Stop hook 명령을 바꿈 → `update.sh --yes` → 바뀐 값이 그대로 남음. 영향: 키트가 이 두 이벤트에 hook 을 추가·변경하면(예: 0.17.0 의 `post-commit-verify`) 기존 사용자에게 update 로 전달되지 않는다. 미처리.
+- **문서가 옛 hook 설치 경로를 가리킨다**: `sources/CLAUDE.md` 표와 `docs/project-guide.md` 는 `.claude/scripts/harness/hooks/` 라고 쓰지만 실제 설치·참조 경로는 `.harness-kit/hooks/` 다(install.sh 절 11, settings.json). CHANGELOG 0.21.0 의 "실제 경로로 수정" 항목도 같은 옛 경로를 적었다.
+- **settings 의 같은 이벤트 안 사용자 hook**: 키트 이벤트 키(예: PreToolUse)에 사용자가 넣은 hook 은 install 머지에서 사라진다(audit P2 "Pattern B"). 문서화된 정책이지만 보존되지 않는다.
+- **`harness.config.json` 덮어쓰기**: prefix·gitignore 외 사용자 수정은 update 에서 사라진다(audit P2).
+- **Linux 는 best-effort·미검증** (install.sh 머리 주석). → [[wiki/threads]]
+
+## 관련 결정
+
+- spec-15-01 — upgrade 위험 audit (정책 분류표, P0~P2)
+- phase-09 — 숨김 디렉토리 + `@import` 레이아웃
+- spec-28-02 — 원본↔사본 drift 검사
