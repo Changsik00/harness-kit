@@ -112,7 +112,7 @@ sdd — harness-kit 메타 명령
 
 환경변수:
   HARNESS_HOOK_MODE               글로벌 모드: warn (기본) / block / off
-  HARNESS_HOOK_MODE_{NAME}        per-hook 모드 (BRANCH, PLAN_ACCEPT, TEST_PASSED)
+  HARNESS_HOOK_MODE_{NAME}        per-hook 모드 (BRANCH, SECRETS, PLAN_ACCEPT 등 — 전체는 sdd hooks)
   HARNESS_TEST_WINDOW_MIN         기본 30 (test passed 만료 분)
   HARNESS_DRIFT_FETCH             drift 검사 시 git fetch 여부 (1=on, 0=off; 기본 1)
 

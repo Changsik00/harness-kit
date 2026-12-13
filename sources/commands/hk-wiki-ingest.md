@@ -8,10 +8,10 @@ description: wiki 레이어 증분 갱신 — archive된 spec이 바꾼 컴포�
 
 ## 1. 인제스트 범위 결정
 
-먼저 `docs/wiki/log.md` 의 마지막 항목 날짜를 확인합니다.
+먼저 `docs/wiki/log.md` 의 마지막 인제스트 날짜(가장 최근 날짜)를 확인합니다. 로그는 최신 항목이 위에 오므로 파일 순서가 아니라 날짜로 고릅니다(`sdd doctor` W-4 와 같은 방식).
 
 ```bash
-grep "^### " docs/wiki/log.md | tail -1
+grep -oE '^### [0-9]{4}-[0-9]{2}-[0-9]{2}' docs/wiki/log.md | sort | tail -1
 ```
 
 - **기본 모드**: 마지막 인제스트 날짜 이후에 archive된 spec만 처리
