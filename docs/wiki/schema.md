@@ -3,7 +3,7 @@ kind: catalog
 sources: []
 linked:
   - "[[wiki/index]]"
-updated: 2026-10-23
+updated: 2026-12-13
 ---
 
 # docs/wiki/ — 스키마 (에이전트·사람 공용 운영 규약)

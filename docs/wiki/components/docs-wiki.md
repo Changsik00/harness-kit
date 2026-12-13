@@ -12,6 +12,9 @@ sources:
   - sources/bin/sdd
   - specs/CLAUDE.md
   - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
+  - archive/specs/spec-30-01-wiki-three-layer-schema/walkthrough.md
+  - archive/specs/spec-30-02-wiki-knowledge-lint/walkthrough.md
+  - archive/specs/spec-30-03-wiki-component-pages/walkthrough.md
   - CHANGELOG.md
 covers:
   - docs/
@@ -50,7 +53,7 @@ updated: 2026-12-13
 | `docs/wiki/` | 합성 지식 — 3층 + 출처별 로그 | `schema.md` 가 규약 | [[wiki/schema]] |
 | `docs/design/`, `docs/` 루트 | 설계 스냅샷, 살아 있는 운영 문서 | `docs/README.md` 판단 순서 | `docs/README.md` |
 
-실측(2026-12-13): `archive/specs/` 152개, `archive/backlog/` 26개, ADR 9개, RCA 1개.
+실측(2026-12-13, phase-30 archive 후): `archive/specs/` 157개, `archive/backlog/` 29개, ADR 9개, RCA 1개.
 
 ### 지식 유형 어휘 (closure)
 
@@ -75,7 +78,7 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 | W-3 stale 문서 | `docs/decisions`·`docs/rca` 파일의 **마지막 git 커밋**이 90일 초과 | 경고 | **11건 = 전부** |
 | W-4 wiki 신선도 (보조) | wiki(index·log·schema 제외)에 없는 ADR, 마지막 인제스트(`log.md` 의 마지막 `### 날짜`, 당일 제외) 이후 archive 된 spec ≥5 | 경고 | 통과 |
 | W-5 wiki 사실 검증 | `verify` 마커 표 ↔ 코드, frontmatter 경로 존재, 크기 상한 | 경고 | 통과 (키 4개: hooks-defaults·sdd-subcommands·commands-list·hooks-classification) |
-| docs 무결성 | ADR id 중복·frontmatter 누락(FAIL), type 어휘·인덱스 drift·완료 phase 잔존(WARN) | FAIL/WARN | 잔존 없음 (2026-12-13 phase-28·29 archive) |
+| docs 무결성 | ADR id 중복·frontmatter 누락(FAIL), type 어휘·인덱스 drift·완료 phase 잔존(WARN) | FAIL/WARN | 잔존 없음 (2026-12-13 phase-28·29·30 archive) |
 
 ## 변경 이력
 
@@ -88,6 +91,7 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 | 2026-10-21 (0.22.0, phase-28) | (없음) → 신선도 검사 W-4. 신호 A 는 ADR 이 `decisions.md`·`patterns.md` 에 있는지 봄(`index.md` 는 ADR 인벤토리가 전부 나열해 오판하므로 제외) | "인제스트를 잊음" 감지 | spec-28-01 walkthrough |
 | 2026-10-23 (phase-30) | W-4 신호 A 대상: `decisions.md`·`patterns.md` → wiki 전체(index·log·schema 제외) | 인제스트가 격하된 로그를 더 이상 편집하지 않는다 | spec-30-02, `sources/bin/sdd` `_wiki_freshness_report` 주석 |
 | 2026-10-23 (phase-30) | append-only 출처별 로그 → 3층(방향·구현·스레드) 제자리 갱신, decisions/patterns 는 격하 보존, 신선도는 보조로 격하하고 사실 검증 W-5 가 주 신호 | 출처 단위로는 "지금 입장·번복·미결" 에 답하지 못함 | spec-30-01·02 |
+| 2026-12-13 (phase-30) | 구현 층은 시범 1개(hooks) → 컴포넌트 페이지 6개 + `threads.md`. W-2 고아 링크 범위 wiki 최상위 → 하위 전체 | 3층이 질의에 답하려면 컴포넌트 전체가 필요, `components/` 링크가 검사 밖이었음 | spec-30-03 (#242) |
 
 ## 반복·미결
 
@@ -97,7 +101,8 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 
 ## 기술 부채
 
-- **`docs/README.md` 의 wiki 설명이 낡았다**: "`decisions.md` `patterns.md` 등, 수기 편집 지양" — 3층 구조(spec-30-01) 이전 설명이다.
+- ~~`docs/README.md` 의 wiki 설명이 낡았다~~ → **해소 (2026-12-13 문서 정리)**: 3층 + 출처별 로그로 고쳤다. 같은 정리에서 `docs/project-guide.md`·`sources/CLAUDE.md`·루트 README 의 낡은 경로·목록도 고쳤다.
+- **`sdd archive` 가 wiki 의 `sources:` 경로를 고치지 않는다**: phase-30 archive 직후 `threads.md` 의 `backlog/phase-30.md`·`specs/spec-30-01-…` 가 깨졌고 W-5 가 잡았다(2026-12-13, 수동 정정). 경고가 잡아 주므로 **수용** (판단) — archive 후 `sdd doctor` 를 한 번 보면 된다.
 - **W-3 은 decisions·rca 만 보고 wiki 는 보지 않는다**: wiki 의 정확성은 W-5 와 `/hk-wiki-lint` 가 맡는다.
 - ~~`log.md` 마지막 인제스트가 2026-10-20~~ → **해소 (2026-12-13)**: 새 규약으로 첫 인제스트(phase-28). phase-30 산출물 자체는 인제스트가 아니라 직접 작성으로 들어왔다.
 - **인제스트의 `covers:` 매핑이 내용 소관 페이지를 놓친다** (2026-12-13 첫 실사용에서 발견): 매핑은 spec 의 Proposed Changes *파일 경로* 기준인데, 검사기(W-*)·원본↔사본 drift 같은 여러 컴포넌트의 구현이 `sources/bin/sdd` 한 파일에 있어 전부 sdd-cli 로만 간다. phase-28 인제스트에서 실제 대상(docs-wiki·install-update·hooks)은 사용자 확인으로 추가했다. 사본 경로(`.harness-kit/bin/sdd` 등)와 `tests/` 는 어느 `covers:` 에도 맞지 않아 거의 모든 spec 에서 "매핑 불가" 질문이 생긴다. **미결** — `/hk-wiki-ingest` 규칙 보강 후보(사본 = 원본 컴포넌트, walkthrough 발견 사항의 소관 페이지 판단).

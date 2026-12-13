@@ -12,6 +12,7 @@ sources:
   - archive/specs/spec-17-01-sdd-marker-bugs-fix/walkthrough.md
   - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
   - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
+  - archive/specs/spec-30-02-wiki-knowledge-lint/walkthrough.md
   - backlog/queue.md
   - CHANGELOG.md
 covers:
@@ -93,7 +94,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 | 2026-06-13 (0.17.0) | 모드 하나(governed) → `mode turbo` + `intent` | Plan Accept 없이 진행하되 커밋 후 자동 검증 | CHANGELOG 0.17.0 |
 | 2026-06-22 (0.20.0) | → `mode auto` + `decision add/list` | unattended 자율 실행, 결정은 기본값+로그 | CHANGELOG 0.20.0, [[ADR-009]] |
 | 2026-07-05 ~ 10-21 (0.21.0·0.22.0) | doctor = 환경 진단 → 문서 무결성(ADR·인덱스)·신선도·원본↔사본 drift 까지 | 문서 계층을 도구로 검사 (phase-27·28) | CHANGELOG 0.21.0, 0.22.0 |
-| 2026-10~12 (phase-30, 미릴리스) | 신선도(인제스트했나) → wiki **사실 검증**(코드와 일치하나)이 주 신호 | 신선도는 정확성을 재지 못함 | spec-30-02, 본 spec |
+| 2026-10~12 (phase-30, 미릴리스) | 신선도(인제스트했나) → wiki **사실 검증**(코드와 일치하나)이 주 신호 | 신선도는 정확성을 재지 못함 | spec-30-02 (W-5), spec-30-03 (W-2 하위 전체) |
 
 ## 반복·미결
 

@@ -101,7 +101,7 @@ updated: 2026-12-13
 ## 기술 부채
 
 - **update 가 키트의 Stop·Notification hook 변경을 되돌린다** (2026-12-13 재현). update.sh 는 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 "사용자 hook" 으로 백업했다가 `.hooks + $saved` 로 덮는다. 그런데 키트 fragment 도 `Stop`·`Notification` 을 쓴다. 그래서 업데이트 전의 Stop·Notification 배열이 새 키트 것을 이긴다. 재현: 설치 → settings 의 키트 Stop hook 명령을 바꿈 → `update.sh --yes` → 바뀐 값이 그대로 남음. 영향: 키트가 이 두 이벤트에 hook 을 추가·변경하면(예: 0.17.0 의 `post-commit-verify`) 기존 사용자에게 update 로 전달되지 않는다. 미처리.
-- **문서가 옛 hook 설치 경로를 가리킨다**: `sources/CLAUDE.md` 표와 `docs/project-guide.md` 는 `.claude/scripts/harness/hooks/` 라고 쓰지만 실제 설치·참조 경로는 `.harness-kit/hooks/` 다(install.sh 절 11, settings.json). CHANGELOG 0.21.0 의 "실제 경로로 수정" 항목도 같은 옛 경로를 적었다.
+- ~~문서가 옛 hook 설치 경로를 가리킨다~~ → **해소 (2026-12-13 문서 정리)**: `sources/CLAUDE.md`·`docs/project-guide.md` 를 실제 경로 `.harness-kit/hooks/` 로 고쳤다(install.sh 절 11, settings.json). CHANGELOG 0.21.0 항목은 릴리스 기록이라 고치지 않는다.
 - **settings 의 같은 이벤트 안 사용자 hook**: 키트 이벤트 키(예: PreToolUse)에 사용자가 넣은 hook 은 install 머지에서 사라진다(audit P2 "Pattern B"). 문서화된 정책이지만 보존되지 않는다.
 - **`harness.config.json` 덮어쓰기**: prefix·gitignore 외 사용자 수정은 update 에서 사라진다(audit P2).
 - **Linux 는 best-effort·미검증** (install.sh 머리 주석). → [[wiki/threads]]
