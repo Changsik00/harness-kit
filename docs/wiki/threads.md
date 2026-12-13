@@ -45,8 +45,8 @@ updated: 2026-12-13
 
 ### update 가 사용자 영역을 덮어쓴다 (반복)
 - **상태**: 미결
-- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록.
-- **관련 페이지**: [[wiki/components/install-update]], [[wiki/components/state-config]]
+- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-32.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. phase-31 과의 순서는 미정.
+- **관련 페이지**: [[wiki/components/install-update]], [[wiki/components/state-config]], [[ADR-010]]
 
 ### 검사기가 이름과 다른 것을 잰다
 - **상태**: 미결

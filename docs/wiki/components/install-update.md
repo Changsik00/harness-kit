@@ -29,6 +29,7 @@ linked:
   - "[[wiki/components/sdd-cli]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
+  - "[[ADR-010]]"
 updated: 2026-12-13
 ---
 
@@ -65,7 +66,7 @@ updated: 2026-12-13
 | `.claude/settings.json` | **머지**: permissions 는 합집합, hooks 는 키트가 권위(키트 이벤트 키는 덮어쓰고, 사용자 전용 이벤트 키는 보존), 그 밖의 사용자 키는 보존 | 13 |
 | `CLAUDE.md` | `<!-- HARNESS-KIT:BEGIN/END -->` 사이에 `@.harness-kit/CLAUDE.fragment.md` 한 줄 (멱등 교체) | 15 |
 | `.gitignore` | 라인별 멱등 추가 (self-host 면 `.harness-kit/` 추가 생략) | 16 |
-| `installed.json`, `harness.config.json`, `.claude/state/current.json` | 덮어쓰기 (update 가 복원) | 17 |
+| `installed.json`, `harness.config.json`, `.claude/state/current.json` | 덮어쓰기. update 는 state 만 복원하고, `installed.json` 의 사용자 설정과 `harness.config.json` 의 사용자 값(`models` 등)은 복원하지 않는다(prefix·gitignore 만 install 인자로 재전달) → 반복·미결 1, [[wiki/components/state-config]] | 17 |
 
 ### update 의 보존 장치 (update.sh)
 
@@ -94,20 +95,21 @@ updated: 2026-12-13
 
 ## 반복·미결
 
-1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). **상태: 미결** (판단) — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형(아래 기술 부채 첫 항목)이 하나 더 발견됐다 → [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다".
-2. **경계 정책 문서가 없다.** phase-15 성공 기준 3 은 `docs/design/upgrade-policy.md` 였으나 작성되지 않았다. 분류표(OVERWRITE / MERGE / SKIP-IF-EXISTS / APPEND-IDEMPOTENT)는 archive 된 spec-15-01 §5 에만 있고 이 페이지의 표가 현재판이다. phase-15 의 "검증 결과" 절도 비어 있다. **상태: 미결.**
-3. **uninstall+install 모델 자체.** spec-15-01 은 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 in-place upgrade 리팩토링을 P2·별도 research 로 미뤘다. Icebox·후속 phase 어디에도 등록되지 않았다(2026-12-13 확인). **상태: 미결 (기록 누락)** → [[wiki/threads]].
+1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). **상태: 미결** (판단) — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형이 2건 더 재현됐다(아래 기술 부채 첫 항목 Stop·Notification 되돌림, [[wiki/components/state-config]] 반복·미결 1 사용자 설정 초기화) → [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다". 2026-12-13 방향 결정: [[ADR-010]](proposed) — 소유권 경계로 복원 단계를 없앤다, `backlog/phase-32.md` 초안.
+2. **경계 정책 문서가 없다.** phase-15 성공 기준 3 은 `docs/design/upgrade-policy.md` 였으나 작성되지 않았다. 분류표(OVERWRITE / MERGE / SKIP-IF-EXISTS / APPEND-IDEMPOTENT)는 archive 된 spec-15-01 §5 에만 있고 이 페이지의 표가 현재판이다. phase-15 의 "검증 결과" 절도 비어 있다. **상태: 미결** — [[ADR-010]](proposed) 의 소유권 표(키트 소유 / 사용자 소유 / 섞인 파일)가 정책 문서를 대신할 예정(phase-32 spec-32-01).
+3. **uninstall+install 모델 자체.** spec-15-01 은 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 in-place upgrade 리팩토링을 P2·별도 research 로 미뤘다. 이후 Icebox·후속 phase 어디에도 등록되지 않은 것을 2026-12-13 wiki 작성 중 발견해 Icebox 에 등록했고, 같은 날 [[ADR-010]](proposed)·`backlog/phase-32.md` 초안(spec-32-03 "update = install 재실행")으로 흡수했다. **상태: 미결** (방향 결정, 미착수) → [[wiki/threads]].
 
 ## 기술 부채
 
-- **update 가 키트의 Stop·Notification hook 변경을 되돌린다** (2026-12-13 재현). update.sh 는 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 "사용자 hook" 으로 백업했다가 `.hooks + $saved` 로 덮는다. 그런데 키트 fragment 도 `Stop`·`Notification` 을 쓴다. 그래서 업데이트 전의 Stop·Notification 배열이 새 키트 것을 이긴다. 재현: 설치 → settings 의 키트 Stop hook 명령을 바꿈 → `update.sh --yes` → 바뀐 값이 그대로 남음. 영향: 키트가 이 두 이벤트에 hook 을 추가·변경하면(예: 0.17.0 의 `post-commit-verify`) 기존 사용자에게 update 로 전달되지 않는다. 미처리.
+- **update 가 키트의 Stop·Notification hook 변경을 되돌린다** (2026-12-13 재현). update.sh 는 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 "사용자 hook" 으로 백업했다가 `.hooks + $saved` 로 덮는다. 그런데 키트 fragment 도 `Stop`·`Notification` 을 쓴다. 그래서 업데이트 전의 Stop·Notification 배열이 새 키트 것을 이긴다. 재현: 설치 → settings 의 키트 Stop hook 명령을 바꿈 → `update.sh --yes` → 바뀐 값이 그대로 남음. 영향: 키트가 이 두 이벤트에 hook 을 추가·변경하면(예: 0.17.0 의 `post-commit-verify`) 기존 사용자에게 update 로 전달되지 않는다. 미처리 → phase-32 spec-32-02 (키트 항목을 명령 경로로 식별).
 - ~~문서가 옛 hook 설치 경로를 가리킨다~~ → **해소 (2026-12-13 문서 정리)**: `sources/CLAUDE.md`·`docs/project-guide.md` 를 실제 경로 `.harness-kit/hooks/` 로 고쳤다(install.sh 절 11, settings.json). CHANGELOG 0.21.0 항목은 릴리스 기록이라 고치지 않는다.
-- **settings 의 같은 이벤트 안 사용자 hook**: 키트 이벤트 키(예: PreToolUse)에 사용자가 넣은 hook 은 install 머지에서 사라진다(audit P2 "Pattern B"). 문서화된 정책이지만 보존되지 않는다.
-- **`harness.config.json` 덮어쓰기**: prefix·gitignore 외 사용자 수정은 update 에서 사라진다(audit P2).
+- **settings 의 같은 이벤트 안 사용자 hook**: 키트 이벤트 키(예: PreToolUse)에 사용자가 넣은 hook 은 install 머지에서 사라진다(audit P2 "Pattern B"). 문서화된 정책이지만 보존되지 않는다. uninstall 은 `del(.hooks)` 로 사용자 hook 까지 지운다. → phase-32 spec-32-02.
+- **`harness.config.json` 덮어쓰기**: prefix·gitignore 외 사용자 수정은 update 에서 사라진다(audit P2). → phase-32 spec-32-01 (사용자 소유로 전환).
 - **Linux 는 best-effort·미검증** (install.sh 머리 주석). → [[wiki/threads]]
 
 ## 관련 결정
 
+- [[ADR-010]] (proposed) — update = 키트 소유 영역 덮어쓰기. 확정되면 spec-09-05(uninstall+install)·spec-15-05(state 복원)·spec-15-06(사용자 hook 복원) 을 대체
 - spec-15-01 — upgrade 위험 audit (정책 분류표, P0~P2)
 - phase-09 — 숨김 디렉토리 + `@import` 레이아웃
 - spec-28-02 — 원본↔사본 drift 검사
