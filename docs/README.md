@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 아키텍처 결정 (ADR) | `docs/decisions/` | `ADR-NNN-slug.md` | 인덱스는 `sdd adr-index` 가 `README.md` 에 자동 생성 |
 | 장애 원인 분석 (RCA) | `docs/rca/` | `RCA-NNN-slug.md` | 재발 방지 규칙으로 이어질 때 |
-| 합성 지식 (wiki) | `docs/wiki/` | `decisions.md` `patterns.md` 등 | `/hk-wiki-ingest` 로 갱신. 수기 편집 지양 |
+| 합성 지식 (wiki) | `docs/wiki/` | `direction.md` · `components/<name>.md` · `threads.md` (3층), `decisions.md` · `patterns.md` (출처별 로그) | 갱신은 `/hk-wiki-ingest`, 손으로 고칠 때도 `schema.md` 규약(제자리 갱신 + 변경 이력, 충돌은 확인, 출처 필수)을 따른다 |
 | 설계 문서 (장문 기획·리뷰) | `docs/design/` | `Title_YYYY-MM-DD.md` | 일회성 설계 스냅샷 |
 | 운영·가이드 (현행 기준 문서) | `docs/` 루트 | `kebab-case.md` | `project-guide.md`, `release-strategy.md`, `assumption-registry.md` 처럼 *살아 있는* 문서만 |
 | 회고·버그 리포트 | `docs/` 루트 (레거시) → 신규는 아래 참조 | | |

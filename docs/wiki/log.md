@@ -24,6 +24,12 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-13 — phase-30 아카이브 인제스트 + 문서 정리
+- **대상**: archive/specs/spec-30-01-wiki-three-layer-schema, spec-30-02-wiki-knowledge-lint, spec-30-03-wiki-component-pages (phase-30 머지 #243 직후)
+- **갱신된 wiki 페이지**: direction.md, threads.md, components/governance-commands.md, components/docs-wiki.md, components/sdd-cli.md, components/hooks.md(머리말), components/install-update.md(부채 해소)
+- **변경 요약**: phase-30 산출물은 이미 페이지에 직접 작성돼 있어 새 주장보다 *시점 정리*가 중심 — 연혁에 phase-30 행, "시범 페이지" 표기 제거, 쏠림 점검을 "지적 해소 → 순서 균형(판단)" 으로 제자리 갱신(이전 진단은 본문에 보존). governance-commands·docs-wiki 변경 이력에 fragment 조회 순서·컴포넌트 6개·W-2 범위 행 추가. `covers:` 매핑: docs/wiki → docs-wiki, sources/commands·templates·fragment → governance-commands, sources/bin → sdd-cli, doctor.sh 템플릿 목록 1줄(install-update)은 일회성이라 버림. 사본(`.harness-kit/`·`.claude/`)·`tests/` 는 phase-28 인제스트의 사용자 결정(버림)을 따름.
+- **같은 날 문서 정리**: archive 로 깨진 `threads.md` `sources:` 2개(W-5 가 검출), 옛 hook 경로(`sources/CLAUDE.md`·`docs/project-guide.md`), `docs/README.md` wiki 설명, 루트 README 의 Hook 모드 표(3개 → 모드 있는 11개, check-branch 역할 오기 정정)·커맨드 표(`/hk-wiki-*`)·sdd 표(`intent`·`extend`·`config director-mode`·`config models`), `/hk-wiki-ingest` 의 마지막 인제스트 날짜 명령(최신순 로그에 `tail -1` → 날짜 정렬).
+
 ### 2026-12-13 — phase-28 아카이브 인제스트 (3층 규약 첫 실사용)
 - **대상**: archive/specs/spec-28-01-wiki-freshness-check, spec-28-02-source-sync-drift (phase-29 는 phase-FF 만이라 walkthrough 없음)
 - **갱신된 wiki 페이지**: components/docs-wiki.md, components/install-update.md, components/hooks.md, components/sdd-cli.md(출처만)

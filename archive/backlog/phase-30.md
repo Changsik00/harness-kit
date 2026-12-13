@@ -147,11 +147,11 @@ bash tests/run.sh
 
 ## 🏁 Phase Done 조건
 
-- [ ] 모든 SPEC 이 merge (`phase-30-wiki-as-knowledge` → main)
+- [x] 모든 SPEC 이 merge (`phase-30-wiki-as-knowledge` → main, #243 2026-12-13)
 - [x] phase-FF 6건 완료, F1~F8 처분 기록
 - [x] 통합 테스트 시나리오 PASS
 - [x] 성공 기준 측정 결과 기록
-- [ ] 사용자 최종 승인
+- [x] 사용자 최종 승인 (#243 머지, 2026-12-13)
 
 ## 📊 검증 결과 (phase 완료 시 작성)
 

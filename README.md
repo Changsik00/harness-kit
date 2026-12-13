@@ -356,34 +356,22 @@ sdd archive --keep=2
 │   │   ├── constitution.md         #     헌법 (불변 규칙)
 │   │   ├── agent.md                #     에이전트 작업 절차
 │   │   ├── align.md                #     /hk-align 부트스트랩
-│   │   └── templates/              #     산출물 양식 (spec, plan, task, walkthrough 등)
+│   │   └── templates/              #     산출물 양식 10개 (spec, task, walkthrough, phase, adr, wiki-component 등)
 │   ├── bin/                        #   에이전트 전용 메타 명령
 │   │   ├── sdd                     #     메인 메타 명령
-│   │   └── lib/{common,state}.sh
-│   ├── hooks/                      #   PreToolUse 후크
+│   │   └── lib/{common,state,extend}.sh
+│   ├── hooks/                      #   안전 가드 hook 16개 + 공유 헬퍼 (→ 🔒 Hook 모드)
 │   │   ├── check-branch.sh         #     main 보호
 │   │   ├── check-plan-accept.sh    #     PLANNING 모드 가드
-│   │   └── check-test-passed.sh    #     No Test, No Commit
+│   │   ├── check-secrets.sh        #     시크릿 커밋 차단
+│   │   └── ...                     #     check-*.sh, pre-commit.sh, post-commit-verify.sh 등
+│   ├── installed.json              #   설치 버전 + 사용자 설정 (uxMode 등)
+│   ├── harness.config.json         #   모델 매핑 (director / worker / scout)
 │   └── CLAUDE.fragment.md          #   CLAUDE.md @import 대상
 │
 ├── .claude/                        # Claude Code 통합
 │   ├── settings.json               #   permissions + hooks (jq 머지)
-│   ├── commands/                   #   슬래시 커맨드 (hk- prefix)
-│   │   ├── hk.md
-│   │   ├── hk-align.md
-│   │   ├── hk-plan-accept.md
-│   │   ├── hk-ship.md
-│   │   ├── hk-phase-ship.md
-│   │   ├── hk-phase-review.md
-│   │   ├── hk-pr-gh.md
-│   │   ├── hk-pr-bb.md
-│   │   ├── hk-code-review.md
-│   │   ├── hk-spec-critique.md
-│   │   ├── hk-cleanup.md
-│   │   ├── hk-archive.md
-│   │   ├── hk-ask-mode.md
-│   │   ├── hk-doctor.md
-│   │   └── hk-update.md
+│   ├── commands/                   #   슬래시 커맨드 23개 (hk.md, hk-*.md → ⌨ 명령 요약)
 │   └── state/current.json          #   런타임 state (gitignore)
 │
 ├── backlog/                        # phase 정의 (평면 파일)
@@ -450,6 +438,8 @@ sdd archive --keep=2
 | `/hk-director` | 디렉터 모드 토글 — 구현을 worker sub-agent로 위임, 디렉터는 게이트·검증만 보유 |
 | `/hk-cleanup` | 프로젝트 정리 — 동기화 불일치, 잔여 파일, stale 요소 감지 및 정리 |
 | `/hk-archive` | 완료된 phase의 spec/backlog를 `archive/`로 정리 |
+| `/hk-wiki-ingest` | archive 된 spec 이 바꾼 `docs/wiki/` 컴포넌트 페이지만 제자리 갱신 (변경 이력 보존, 충돌은 사용자 확인) |
+| `/hk-wiki-lint` | wiki 의미 lint — 모순·대체됐는데 현재형인 주장·장기 미결·출처 없는 주장 보고 (수정하지 않음) |
 | `/hk-ask-mode` | AskUserQuestion UX 모드 토글 — `interactive` ↔ `text` |
 | `/hk-extend` | 외부 도구 opt-in 통합 — Serena(LSP) 설치/제거 (default-off) |
 
@@ -460,7 +450,7 @@ sdd archive --keep=2
 | 명령 | 설명 |
 |---|---|
 | `sdd status [--brief\|--verbose\|--json]` | 현재 상태 출력 |
-| `sdd doctor` | 설치 환경 진단 — 필수 도구, 파일 구조, hook 실행 권한 + docs 무결성(ADR 번호 중복·frontmatter·인덱스 drift·backlog 잔존) PASS/FAIL 출력 |
+| `sdd doctor` | 설치 환경 진단 — 필수 도구, 파일 구조, hook 실행 권한 + wiki 점검(고아 링크·신선도·사실 검증·원본↔사본 drift) + docs 무결성(ADR 번호 중복·frontmatter·인덱스 drift·backlog 잔존) PASS/WARN/FAIL 출력 |
 | `sdd adr-index [--check]` | `docs/decisions/README.md` ADR 인덱스를 frontmatter 로부터 (재)생성. `--check`: drift 시 exit 1 (변경 없음, CI/doctor 게이트용) |
 | `sdd queue` | `backlog/queue.md` 대시보드 출력 |
 | `sdd phase new <slug> [--base]` | 새 Phase 생성 |
@@ -472,9 +462,12 @@ sdd archive --keep=2
 | `sdd spec show [spec-NN-NN-slug]` | Spec 상세 (생략 시 active) |
 | `sdd plan accept` | 현재 Spec의 실행 계획(spec.md) 승인 → Strict Loop 진입 |
 | `sdd mode [governed\|turbo\|auto\|status]` | 실행 모드 전환/조회 (governed↔turbo↔auto) |
+| `sdd intent "<goal>" [--test <cmd>] [--files <list>]` | turbo 모드 의도 선언 (`.claude/state/intent.yaml`). `intent show` / `intent clear` |
 | `sdd decision add "<이슈>" "<선택>" "<근거>"` | auto 논블로킹 결정을 결정 로그(walkthrough)에 기록 |
 | `sdd decision list [--phase]` | 결정 로그 조회 (`--phase`: phase 전체 spec rollup — phase-ship 검토용) |
 | `sdd config ux-mode [interactive\|text\|toggle\|effective]` | AskUserQuestion 모드 설정 (`effective`: auto→text 해석값) |
+| `sdd config director-mode [on\|off\|toggle]` | 디렉터 모드 설정 조회/변경 |
+| `sdd config models` | director / worker / scout 모델 매핑 조회 (`.harness-kit/harness.config.json`) |
 | `sdd config precheck list` | 등록된 precheck 명령 목록 출력 |
 | `sdd config precheck add <command>` | precheck 명령 추가 (중복 시 warn + skip). 활성 spec task.md 마커 자동 동기화 |
 | `sdd config precheck remove <index>` | precheck 명령 제거 (1-기반 인덱스). 마커 자동 동기화 |
@@ -490,6 +483,7 @@ sdd archive --keep=2
 | `sdd phase activate <phase-NN> [--base]` | 비활성 Phase를 active로 전환 |
 | `sdd hooks [status]` | hook 모드 현황 출력 |
 | `sdd hooks block\|warn\|off <name>` | 특정 hook 모드 전환 안내 |
+| `sdd extend serena [--scope local\|user] [--dry-run] \| --remove` | 외부 도구 opt-in 통합 (Serena/LSP, default-off) |
 | `sdd help` | 도움말 |
 | `sdd version` | 키트 버전 |
 
@@ -512,13 +506,21 @@ sdd archive --keep=2
 
 ## 🔒 Hook 모드
 
-세 개의 hook이 각각 독립적으로 모드를 가집니다:
+아래 hook 은 각각 독립적으로 모드를 가집니다. 현재값은 `sdd hooks` 로 확인합니다.
 
-| Hook | 기본 모드 | 역할 |
-|---|:---:|---|
-| `check-branch.sh` | `block` | main 브랜치에서 Edit/Write 차단 |
-| `check-plan-accept.sh` | `warn` | Plan Accept 전 Edit/Write 차단 |
-| `check-test-passed.sh` | `warn` | 테스트 미통과 상태에서 커밋 차단 |
+| Hook | 걸리는 곳 | 기본 모드 | 역할 |
+|---|---|:---:|---|
+| `check-branch.sh` | Bash | `block` | main 브랜치에서 `git commit` / `git push` 차단 |
+| `check-secrets.sh` | Bash + git pre-commit | `block` | staged 추가 라인의 시크릿 차단 |
+| `check-askquestion-auto.sh` | AskUserQuestion | `block` | auto 모드에서 차단형 질문을 막음 (기본값 + 결정 로그로 유도) |
+| `check-irreversible.sh` | Bash | auto `block` / attended `warn` | force push · history rewrite · 광범위 삭제 · 외부 발행 같은 비가역 행동 |
+| `check-plan-accept.sh` | Edit · Write | `warn` | Plan Accept 전 편집 경고 (turbo·auto 는 통과) |
+| `check-scope.sh` | Edit · Write + git pre-commit | `warn` | spec.md Proposed Changes 범위 밖 파일 경고 |
+| `check-test-passed.sh` | Bash | `warn` | 최근 테스트 통과 기록 없이 커밋 |
+| `check-commit-msg.sh` · `check-diff-size.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식 · 커밋 크기 · push 전 미완 체크박스 |
+| `check-staged-lint.sh` | git pre-commit | `warn` | staged 파일 선택적 lint |
+
+모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류.
 
 | 모드 | 동작 | 사용 시점 |
 |:---:|---|---|

@@ -15,7 +15,8 @@
 | `governance/` | `.harness-kit/agent/` | constitution / agent.md / align.md (행동 규약) |
 | `templates/` | `.harness-kit/agent/templates/` | spec/task 등 산출물 양식 |
 | `commands/` | `.claude/commands/` | 슬래시 커맨드 (`/hk-*`) |
-| `hooks/` | `.claude/scripts/harness/hooks/` | 후크 스크립트 |
+| `hooks/` | `.harness-kit/hooks/` | 후크 스크립트 (`settings.json` 이 이 경로를 등록, git `pre-commit` 도 여기 호출) |
 | `bin/` | `.harness-kit/bin/` | `sdd` 메타 명령 |
 | `claude-fragments/` | `.claude/settings.json` / `CLAUDE.md` 머지 | fragment 조각 |
 | `root/` | 프로젝트 루트 (`$TARGET/`) | telegram/discord 알림 런처(`*.sh`). `.env.*.example` 은 install 이 heredoc 생성 (키트엔 `.env*` 파일 없음 — 시크릿 안전) |
+| `migrations/` | (설치 안 함) | 버전별 정리 스크립트 — 키트 루트의 `cleanup.sh --from --to` 가 읽어 실행 |

@@ -8,6 +8,8 @@ sources:
   - sources/templates/
   - sources/claude-fragments/CLAUDE.fragment.md
   - sources/bin/sdd
+  - archive/specs/spec-30-01-wiki-three-layer-schema/walkthrough.md
+  - archive/specs/spec-30-02-wiki-knowledge-lint/walkthrough.md
   - tests/test-governance-dedup.sh
   - tests/test-two-tier-loading.sh
   - CHANGELOG.md
@@ -110,6 +112,7 @@ fragment 와 CLAUDE.md 에는 `@agent/` import 를 두지 않는다(Check 1·2).
 | 2026-06-13 (0.17.0) | spec.md + plan.md → spec.md 하나 | 항상 같은 세션에서 연속 작성됨 | #187 |
 | 2026-06-19 (0.19.0) | 통합이 템플릿·sdd 에만 반영 → 커맨드·가이드·훅 메시지까지 정리 | `plan.md` 를 안내하는 오안내 | #199 |
 | 2026-06-22 (0.20.0) | 사전 게이트 중심 → 신뢰도·blast-radius 비례 재배분(사후 검증) | auto 모드 | [[ADR-009]] |
+| 2026-10~12 (phase-30, 미릴리스) | fragment 의 wiki 조회 = `decisions.md`·`patterns.md` → 방향·구현·스레드 3층 먼저(로그는 상세 근거). `/hk-wiki-ingest` append → 컴포넌트 단위 제자리 갱신·충돌 시 사용자 확인. `/hk-wiki-lint`·템플릿 `wiki-component.md` 신설(커맨드 23개·템플릿 10개) | 출처별 로그로는 "지금 입장·번복·미결" 에 답하지 못함 | spec-30-01, spec-30-02 |
 
 ## 반복·미결
 
