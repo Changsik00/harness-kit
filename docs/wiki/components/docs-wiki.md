@@ -11,6 +11,7 @@ sources:
   - sources/governance/agent.md
   - sources/bin/sdd
   - specs/CLAUDE.md
+  - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
   - CHANGELOG.md
 covers:
   - docs/
@@ -72,9 +73,9 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 |---|---|---|---|
 | W-2 고아 wikilink | wiki 하위 전체(spec-30-03 부터 `components/` 포함)의 `[[...]]` 대상 파일 존재 (ADR·RCA 접두, spec 디렉토리 해소) | 경고 | 0건 |
 | W-3 stale 문서 | `docs/decisions`·`docs/rca` 파일의 **마지막 git 커밋**이 90일 초과 | 경고 | **11건 = 전부** |
-| W-4 wiki 신선도 (보조) | wiki 에 없는 ADR, 인제스트 이후 archive 된 spec ≥5 | 경고 | 통과 |
+| W-4 wiki 신선도 (보조) | wiki(index·log·schema 제외)에 없는 ADR, 마지막 인제스트(`log.md` 의 마지막 `### 날짜`, 당일 제외) 이후 archive 된 spec ≥5 | 경고 | 통과 |
 | W-5 wiki 사실 검증 | `verify` 마커 표 ↔ 코드, frontmatter 경로 존재, 크기 상한 | 경고 | 통과 (키 4개: hooks-defaults·sdd-subcommands·commands-list·hooks-classification) |
-| docs 무결성 | ADR id 중복·frontmatter 누락(FAIL), type 어휘·인덱스 drift·완료 phase 잔존(WARN) | FAIL/WARN | 완료 phase 2개 잔존 (phase-28·29) |
+| docs 무결성 | ADR id 중복·frontmatter 누락(FAIL), type 어휘·인덱스 drift·완료 phase 잔존(WARN) | FAIL/WARN | 잔존 없음 (2026-12-13 phase-28·29 archive) |
 
 ## 변경 이력
 
@@ -84,20 +85,22 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 | 2026-05-16 | type 값 자유 → 5 어휘 closure | grep 도구가 닫힌 집합에 의존 | [[ADR-001]] |
 | 2026-05-27~28 (phase-19) | (없음) → wiki 레이어(decisions·patterns 합성, log, index, schema) + doctor W-2·W-3. wiki 는 `kind:` | 흩어진 결정을 한곳에서 | [[ADR-003]], #154 |
 | 2026-07-05 (0.21.0, phase-27) | ADR 인덱스 수기 → `sdd adr-index` 생성 + docs 무결성 검사 | 인덱스 drift, 중복 id | CHANGELOG 0.21.0 (#226~228) |
-| 2026-10-21 (0.22.0, phase-28) | (없음) → 신선도 검사 W-4 | "인제스트를 잊음" 감지 | spec-28-01 |
+| 2026-10-21 (0.22.0, phase-28) | (없음) → 신선도 검사 W-4. 신호 A 는 ADR 이 `decisions.md`·`patterns.md` 에 있는지 봄(`index.md` 는 ADR 인벤토리가 전부 나열해 오판하므로 제외) | "인제스트를 잊음" 감지 | spec-28-01 walkthrough |
+| 2026-10-23 (phase-30) | W-4 신호 A 대상: `decisions.md`·`patterns.md` → wiki 전체(index·log·schema 제외) | 인제스트가 격하된 로그를 더 이상 편집하지 않는다 | spec-30-02, `sources/bin/sdd` `_wiki_freshness_report` 주석 |
 | 2026-10-23 (phase-30) | append-only 출처별 로그 → 3층(방향·구현·스레드) 제자리 갱신, decisions/patterns 는 격하 보존, 신선도는 보조로 격하하고 사실 검증 W-5 가 주 신호 | 출처 단위로는 "지금 입장·번복·미결" 에 답하지 못함 | spec-30-01·02 |
 
 ## 반복·미결
 
 1. **검사기가 측정하는 것과 이름이 어긋난다.** phase-28 의 신선도는 "인제스트했나" 만 재서 phase-30 에서 보조로 격하됐다. W-3 은 메시지가 "90일+ 미참조" 지만 실제로는 *마지막 수정* 시각을 잰다. 그래서 본래 잘 고치지 않는 ADR 이 전부 걸린다(이 저장소 `docs/decisions/`·`docs/rca/` 11/11 — ADR 9 · RCA 1 · README, 2026-12-13). **상태: 미결** — W-3 은 잡음이 된 상태.
 2. **고아 링크 검사(W-2)가 `docs/wiki/*.md` 최상위만 보고 `components/` 는 보지 않는다.** spec-30-03 Task 2 중 발견, 같은 spec 의 요구사항 8 로 처리했다(2026-12-13 사용자 승인, `find` 로 wiki 하위 전체 순회 + `test-doctor-wikilink-adr.sh` case 8). **상태: 해소.**
-3. **완료 phase 의 archive 가 밀린다.** phase-28·29 가 완료 후에도 `backlog/` 에 남아 doctor 가 경고한다. agent.md 는 archive 를 "의도적 체크포인트" 로 두어 자동화하지 않는다. **상태: 수용** (판단 — 경고가 이미 있고 정리 시점은 사람이 고른다).
+3. **완료 phase 의 archive 가 밀린다.** phase-28·29 가 main 머지(2026-10-21·22, #235·#238) 후 2026-12-13 까지 `backlog/` 에 남아 doctor 가 경고했다(phase-30 ship 전에 archive). agent.md 는 archive 를 "의도적 체크포인트" 로 두어 자동화하지 않는다. **상태: 수용** (판단 — 경고가 이미 있고 정리 시점은 사람이 고른다).
 
 ## 기술 부채
 
 - **`docs/README.md` 의 wiki 설명이 낡았다**: "`decisions.md` `patterns.md` 등, 수기 편집 지양" — 3층 구조(spec-30-01) 이전 설명이다.
 - **W-3 은 decisions·rca 만 보고 wiki 는 보지 않는다**: wiki 의 정확성은 W-5 와 `/hk-wiki-lint` 가 맡는다.
-- **`log.md` 마지막 인제스트가 2026-10-20 이다**: phase-30 이 구조를 바꾼 뒤의 인제스트 기록이 없다. phase-30 산출물은 인제스트가 아니라 직접 작성으로 들어왔다.
+- ~~`log.md` 마지막 인제스트가 2026-10-20~~ → **해소 (2026-12-13)**: 새 규약으로 첫 인제스트(phase-28). phase-30 산출물 자체는 인제스트가 아니라 직접 작성으로 들어왔다.
+- **인제스트의 `covers:` 매핑이 내용 소관 페이지를 놓친다** (2026-12-13 첫 실사용에서 발견): 매핑은 spec 의 Proposed Changes *파일 경로* 기준인데, 검사기(W-*)·원본↔사본 drift 같은 여러 컴포넌트의 구현이 `sources/bin/sdd` 한 파일에 있어 전부 sdd-cli 로만 간다. phase-28 인제스트에서 실제 대상(docs-wiki·install-update·hooks)은 사용자 확인으로 추가했다. 사본 경로(`.harness-kit/bin/sdd` 등)와 `tests/` 는 어느 `covers:` 에도 맞지 않아 거의 모든 spec 에서 "매핑 불가" 질문이 생긴다. **미결** — `/hk-wiki-ingest` 규칙 보강 후보(사본 = 원본 컴포넌트, walkthrough 발견 사항의 소관 페이지 판단).
 - **docs 루트의 레거시 문서**: `harness-kit-bug-*.md`, `retrospective-*.md` 는 `docs/README.md` 가 "레거시" 라 부르는 위치에 남아 있다.
 
 ## 관련 결정

@@ -3,7 +3,7 @@ kind: catalog
 sources: []
 linked:
   - "[[wiki/index]]"
-updated: 2026-10-20
+updated: 2026-12-13
 ---
 
 # Wiki Ingest Log
@@ -14,12 +14,21 @@ updated: 2026-10-20
 
 ```
 ### YYYY-MM-DD — <이벤트 제목>
-- **대상**: <archive된 phase 또는 spec>
-- **갱신된 wiki 페이지**: decisions.md, patterns.md, ...
-- **추가된 내용 요약**: <1~3줄>
+- **대상**: <처리한 spec 목록>
+- **갱신된 wiki 페이지**: components/<name>.md, direction.md, threads.md (갱신 없으면 생략)
+- **변경 요약**: <1~3줄 — 바뀐 입장은 "이전 → 현재" 로>
+- **충돌 대기**: <있으면 목록, 없으면 생략>
 ```
 
+> 2026-10-20 이전 항목은 append-only 시절 형식(`추가된 내용 요약`, decisions·patterns 대상)이다. spec-30-01 부터 위 형식.
+
 ---
+
+### 2026-12-13 — phase-28 아카이브 인제스트 (3층 규약 첫 실사용)
+- **대상**: archive/specs/spec-28-01-wiki-freshness-check, spec-28-02-source-sync-drift (phase-29 는 phase-FF 만이라 walkthrough 없음)
+- **갱신된 wiki 페이지**: components/docs-wiki.md, components/install-update.md, components/hooks.md, components/sdd-cli.md(출처만)
+- **변경 요약**: W-4 신호 A 대상 "decisions·patterns → wiki 전체(index·log·schema 제외)" 번복을 docs-wiki 변경 이력에 보존. drift 검사 결정(원본 기준·제외 목록 없음·sync 테스트와 역할 분리)을 install-update 에, test-trust 의 TDD green 커밋 경고 반복(4회)을 hooks 반복·미결(수용)에. `covers:` 매핑은 sdd-cli 만 잡아 내용 소관 3페이지는 사용자 확인으로 추가, 매핑 불가 3경로(tests 2·사본 sdd)는 버림(사용자 선택) → 매핑 공백을 docs-wiki 기술 부채로.
+- **충돌 후보 1건 → 충돌 아님**: spec-28-02 walkthrough "매핑 5개" ↔ install-update "6쌍" — 현재 코드 확인 결과 6쌍(`bin`·`bin/lib` 을 spec 은 1종으로 셈, #235 부터 6쌍). 페이지 유지.
 
 ### 2026-10-20 — ADR-004 보강 + spec-x 중복 검증 증분 인제스트
 - **대상**: ADR-004, spec-x walkthrough 27건 검토 (5월 일괄 인제스트가 인용한 7건 제외, 이름 미인용 33건 중 발견 사항이 있는 것)

@@ -13,6 +13,8 @@ sources:
   - archive/specs/spec-24-03-stop-rules/walkthrough.md
   - archive/specs/spec-25-01-askquestion-redirect-hook/walkthrough.md
   - archive/specs/spec-25-04-stop-rule-layering/walkthrough.md
+  - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
+  - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
   - docs/decisions/ADR-009-governance-by-reliability-and-blast-radius.md
   - CHANGELOG.md
 linked:
@@ -101,6 +103,7 @@ updated: 2026-12-13
 3. **"경고로 시작해 승격"이 대부분 이행되지 않았다.** CLAUDE.md #5 는 휴리스틱 hook 을 1주 운영 후 차단으로 승격한다고 하나, 현재 기본 `block` 은 check-branch·check-secrets·askquestion(auto)·irreversible(auto) 뿐이고 나머지는 도입(2026-04~05) 후에도 warn. 승격 *결정/기록*을 찾지 못했다(승격이 언급된 곳은 신규 hook 인 24~25 계열과, "차단 승격 없음"을 명시한 spec-x-harness-footguns 뿐). **처분 (phase-30, 2026-10-22): 문서화.** 각 hook 이 왜 warn 인지를 위 §강제 수준 분류에 기록했다. 일괄 승격은 하지 않는다. 승격 후보는 check-commit-msg(엄격화 선행)·check-task-checkbox 두 개뿐.
 4. **README 주장과 기본값이 어긋났다.** README 는 hook 이 "테스트 미실행 커밋을 물리적으로 차단"한다고 썼으나 `check-test-passed` 는 기본 warn. **처분 (phase-30, 2026-10-22): 문서 수정.** block 으로 올리지 않는다 — TDD red 커밋과 구조적으로 충돌하고 시각 기록만으로는 보장이 안 된다. README 문구를 "차단(main·시크릿·Plan Accept 우회) / 경고(휴리스틱)" 로 정정했다.
 5. **`warn→block` 방침 번복의 영향 범위.** "승격" 대신 "모드 차등"을 택한 결정(spec-25-04 후속)이 attended 모드 hook 들에는 적용되지 않았다 — attended 에서 irreversible 은 계속 warn. 이 결정이 위 3번의 미승격을 *정당화*하는지는 기록돼 있지 않다.
+6. **test-trust 가 TDD 의 green 커밋마다 경고한다 (4회 기록).** One Task = One Commit 으로 테스트를 red 커밋에 먼저 넣으면, 구현(green) 커밋에는 동반 테스트가 없어 "구현-무테스트" 경고가 뜬다. spec-25-04 walkthrough 가 "칸0 의 알려진 coarseness" 로 처음 기록했고 spec-28-01·28-02·30-03 walkthrough 에 같은 기록이 반복된다. **상태: 수용** (판단 — 경고 전용이고 red/green 분리가 규약이라 구조적이다. 직전 커밋의 테스트를 인정하는 식의 완화를 검토한 기록은 찾지 못했다).
 
 ## 기술 부채
 

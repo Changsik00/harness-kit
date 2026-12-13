@@ -87,7 +87,7 @@ updated: 2026-12-13
 
 ### 규약 변경이 다른 자산으로 전파되지 않음
 - **상태**: 수용 (판단 — 사례마다 테스트로 봉인, 일반 대응은 drift·사실 검증)
-- **경과**: plan→spec 통합(0.17.0)이 커맨드·가이드·훅 메시지에 미전파 → 0.19.0 #199 정리. 루트 `doctor.sh` 가 폐기된 `plan.md` 검사 → 0.20.1 #204 목록 정합 테스트. pre-push gate 하드코딩 역류 → 0.15.0 #171. 일반 대응으로 phase-28 원본↔사본 drift, phase-30 사실 검증이 생겼다. 2026-12-13 에도 같은 유형 확인: 문서의 옛 hook 경로, `docs/README.md` 의 wiki 설명.
+- **경과**: plan→spec 통합(0.17.0)이 커맨드·가이드·훅 메시지에 미전파 → 0.19.0 #199 정리. 루트 `doctor.sh` 가 폐기된 `plan.md` 검사 → 0.20.1 #204 목록 정합 테스트. pre-push gate 하드코딩 역류 → 0.15.0 #171. 일반 대응으로 phase-28 원본↔사본 drift, phase-30 사실 검증이 생겼다. 2026-12-13 에도 같은 유형 확인: 문서의 옛 hook 경로, `docs/README.md` 의 wiki 설명, `log.md` 형식 블록(append-only 시절 그대로 — 인제스트 중 정정).
 - **관련 페이지**: [[wiki/components/governance-commands]], [[wiki/components/install-update]], [[wiki/components/docs-wiki]]
 
 ### hook 우회 경로가 계속 발견됨
@@ -113,6 +113,6 @@ updated: 2026-12-13
 - **관련 페이지**: [[wiki/components/sdd-cli]] (반복·미결 1)
 
 ### wiki 구조 개편 (append-only 출처별 로그 → 3층)
-- **상태**: 해소 (phase-30 안에서 — 구조·도구·페이지 완료, 새 규약으로의 인제스트 실사용은 아직)
-- **경과**: phase-19(2026-05-28) wiki 레이어를 append-only 출처별 로그로 시작 → phase-28 신선도 검사 → 2026-10-22 "요약 색인에 머문다" 는 지적 → spec-30-01 3층 구조·제자리 갱신 규약, spec-30-02 사실 검증·의미 lint, spec-30-03 컴포넌트 페이지 6개와 이 페이지. `decisions.md`·`patterns.md` 는 삭제하지 않고 격하 보존.
+- **상태**: 해소 (phase-30 안에서 — 구조·도구·페이지 완료, 2026-12-13 새 규약 첫 인제스트)
+- **경과**: phase-19(2026-05-28) wiki 레이어를 append-only 출처별 로그로 시작 → phase-28 신선도 검사 → 2026-10-22 "요약 색인에 머문다" 는 지적 → spec-30-01 3층 구조·제자리 갱신 규약, spec-30-02 사실 검증·의미 lint, spec-30-03 컴포넌트 페이지 6개와 이 페이지. `decisions.md`·`patterns.md` 는 삭제하지 않고 격하 보존. 2026-12-13 phase-28 인제스트가 새 규약 첫 실사용 — 이력 보존·매핑 불가 질문은 동작, `covers:` 매핑이 내용 소관 페이지를 놓치는 공백 발견([[wiki/components/docs-wiki]] 기술 부채).
 - **관련 페이지**: [[wiki/components/docs-wiki]], [[wiki/schema]]

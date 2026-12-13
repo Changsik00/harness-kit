@@ -10,6 +10,8 @@ sources:
   - docs/design/Harness_Buildout_Plan_2026-04-09.md
   - docs/rca/RCA-001-sdd-ship-spec-add-missing.md
   - archive/specs/spec-17-01-sdd-marker-bugs-fix/walkthrough.md
+  - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
+  - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
   - backlog/queue.md
   - CHANGELOG.md
 covers:
