@@ -5,7 +5,9 @@ linked:
   - "[[wiki/schema]]"
   - "[[wiki/decisions]]"
   - "[[wiki/patterns]]"
-updated: 2026-10-22
+  - "[[wiki/direction]]"
+  - "[[wiki/threads]]"
+updated: 2026-12-13
 ---
 
 # Wiki Index
@@ -23,8 +25,14 @@ updated: 2026-10-22
 | [[wiki/patterns]] | synthesis | 패턴 **출처별 로그(격하)** — good pattern + anti-pattern |
 | [[wiki/direction]] | synthesis | 방향 층 — 원칙 대비 현황·연혁·반복 이슈 |
 | [[wiki/components/hooks]] | synthesis | 구현 층 — hooks 현재 설계·변경 이력·반복·미결 |
+| [[wiki/components/sdd-cli]] | synthesis | 구현 층 — sdd 서브커맨드와 각자 쓰는 파일, 구조·설계 규칙 |
+| [[wiki/components/governance-commands]] | synthesis | 구현 층 — 거버넌스·슬래시 커맨드·템플릿, 두 단계 로딩, 단어 예산 |
+| [[wiki/components/install-update]] | synthesis | 구현 층 — install/update/uninstall 쓰기 정책, 보존 장치, 원본↔사본 drift |
+| [[wiki/components/state-config]] | synthesis | 구현 층 — 상태·설정 파일별 SSOT·쓰는 주체·읽는 주체 |
+| [[wiki/components/docs-wiki]] | synthesis | 구현 층 — 문서 위치 규칙, 지식 유형 어휘, wiki 3층, doctor 검사기 |
+| [[wiki/threads]] | synthesis | 이슈 스레드 층 — 번복·반복·미결 레지스트리 (상태·경과·관련 페이지) |
 
-> **3층 구조**: 방향(`direction.md`) / 구현(`components/<name>.md`) / 이슈 스레드(`threads.md`, 작성 예정). 현재 입장은 이 3층에서 읽고, `decisions.md`·`patterns.md` 는 출처별 로그로 쓴다. 양식·규약 → [[wiki/schema]].
+> **3층 구조**: 방향(`direction.md`) / 구현(`components/<name>.md`) / 이슈 스레드(`threads.md`). 현재 입장은 이 3층에서 읽고, `decisions.md`·`patterns.md` 는 출처별 로그로 쓴다. 양식·규약 → [[wiki/schema]].
 
 ## ADR 인벤토리
 
@@ -49,6 +57,7 @@ updated: 2026-10-22
 ## 빠른 참조
 
 - 지금 입장·방향 → [[wiki/direction]], 컴포넌트별 → `components/`
+- 무엇이 번복·반복·미결인가 → [[wiki/threads]]
 - 결정의 상세 근거(출처별 로그) → [[wiki/decisions]]
 - 반복 패턴 / 함정 로그 → [[wiki/patterns]]
 - wiki 작동 방식 → [[wiki/schema]]

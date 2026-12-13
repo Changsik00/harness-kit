@@ -1,0 +1,83 @@
+---
+kind: synthesis
+sources:
+  - install.sh
+  - update.sh
+  - sources/bin/sdd
+  - sources/bin/lib/common.sh
+  - sources/bin/lib/state.sh
+  - sources/bin/lib/extend.sh
+  - sources/hooks/_lib.sh
+  - sources/hooks/post-commit-verify.sh
+  - sources/hooks/check-kit-version.sh
+  - .gitignore
+  - CHANGELOG.md
+covers:
+  - .harness-kit/installed.json
+  - .harness-kit/harness.config.json
+  - sources/bin/lib/state.sh
+linked:
+  - "[[wiki/components/sdd-cli]]"
+  - "[[wiki/components/hooks]]"
+  - "[[wiki/components/install-update]]"
+  - "[[wiki/threads]]"
+updated: 2026-12-13
+---
+
+# 컴포넌트 — 상태·설정 (SSOT)
+
+> 구현 층 페이지. 각 파일을 쓰고 읽는 주체는 2026-12-13 에 코드를 grep 해 확인했다. 런타임 파일(`current.json` 등)은 이 저장소에서도 gitignore 라 `covers:` 에는 추적되는 파일과 헬퍼만 둔다.
+
+## 책임
+
+SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기록)와 설치·사용자 설정을 **파일 하나씩에 소유권을 정해** 저장한다. 같은 값을 두 곳에 두지 않는 것이 목표다(SSOT). 상태 전이 로직은 sdd(→ [[wiki/components/sdd-cli]]), 상태를 읽어 막는 것은 hooks(→ [[wiki/components/hooks]]).
+
+## 현재 설계
+
+### 파일별 소유·쓰기·읽기
+
+| 파일 | 무엇의 SSOT | 쓰는 주체 | 읽는 주체 | git (이 저장소) |
+|---|---|---|---|---|
+| `.claude/state/current.json` | 런타임 SDD 상태: `phase`·`spec`·`branch`·`baseBranch`·`planAccepted`·`lastTestPass`·`mode`, auto 의 `autoFailCount` | install(초기화, 절 17), sdd `state_set`(`lib/state.sh`), update(복원), `post-commit-verify`(`autoFailCount`) | hooks `hook_state`(`_lib.sh`), sdd | 무시 (`.claude/state/`) |
+| `.claude/state/intent.yaml` | turbo 의도 선언(목표·검증 명령·파일) | `sdd intent` (`clear` 는 삭제) | `post-commit-verify` | 무시 |
+| `.harness-kit/installed.json` | 설치 메타 + 사용자 설정: `kitVersion`·`kitOrigin`·`installedAt`·`installedCommands`, `uxMode`·`directorMode`·`precheck`·`extensions` | install(덮어쓰기), `sdd config`(ux-mode·director-mode·precheck), `sdd extend`(extensions) | sdd(status·version·doctor), `check-kit-version`, `post-commit-verify`(precheck), uninstall(백업본의 installedCommands) | 추적 |
+| `.harness-kit/harness.config.json` | 프로젝트 설정: `backlogDir`·`specsDir` prefix, `gitignore`, `models`(director/worker/scout) | install(덮어쓰기), 사람(`models` 는 직접 편집 — `sdd config models` 는 조회 전용) | sdd(`config models`, 경로), update(prefix·gitignore 재전달) | 추적 |
+| `.harness-kit/cache.json` | kit 새 버전 확인 24h 캐시 | `check-kit-version`(SessionStart), `sdd status`(`_drift_kit_version`) | 같은 둘 | 무시 |
+| `.claude/settings.json` | Claude Code 권한·hook 배선 | install(머지), update(사용자 hook 복원) | Claude Code | 추적 |
+
+- `.harness-kit/` 은 대상 프로젝트에서는 기본적으로 통째로 gitignore 된다(install `--gitignore` 기본값). 이 저장소처럼 이미 추적 중이면(self-host) 무시 줄을 넣지 않는다(install 절 16).
+- `models` 를 지정하지 않으면 sdd 안의 기본값(director=opus, worker=sonnet, scout=haiku)을 쓴다(`_config_models`).
+
+### 설계 규칙
+
+- **추적 파일에는 자주 바뀌는 값을 두지 않는다**: 버전 확인 캐시를 tracked 인 `installed.json` 에서 `cache.json` 으로 옮겼다. 매 SessionStart 마다 drift 가 생겼기 때문이다(spec-17-03, `check-kit-version.sh` 머리 주석).
+- **kitVersion 의 SSOT 는 `installed.json`**: `current.json` 은 gitignore 라 다른 머신에서 없을 수 있다(0.9.0).
+- **설정 변경은 sdd 로**: 사람이 손으로 고치는 것은 `harness.config.json` 의 `models` 뿐이다(`_config_models` 주석 "조회 전용 — 변경은 … 직접 편집 (SSOT)").
+
+## 변경 이력
+
+| 시점 | 이전 입장 → 현재 입장 | 이유 | 출처 |
+|---|---|---|---|
+| 2026-05-12 (0.9.0) | kitVersion 을 `current.json` 에서 → `installed.json` | current.json 은 gitignore | CHANGELOG 0.9.0 (#107) |
+| 2026-05-12~19 (0.9.0·0.13.0) | (없음) → `installed.json` 에 사용자 설정(`uxMode` 0.9.0, `precheck` 0.13.0) 추가 | `sdd config` 도입 | CHANGELOG (#108, #141) |
+| 2026-05-17 (0.10.0, phase-17 spec-17-03) | 버전 캐시를 `installed.json` → `cache.json` | tracked 파일이 매 세션 drift | `check-kit-version.sh` 주석, CHANGELOG (#126) |
+| 2026-05-19 (0.13.1) | `harness.config.json` 에 절대경로 `rootDir` → 제거 | 머신마다 다른 값이 커밋됨 | CHANGELOG (#143) |
+| 2026-06-04 (0.16.0) | 모델명을 거버넌스에 하드코딩 → `harness.config.json` `models` 역할 매핑 | 모델 세대 교체에 거버넌스 불변 | CHANGELOG 0.16.0 (#179) |
+| 2026-06-19~22 (phase-24) | state 에 auto 용 `autoFailCount` 추가 | 정지규칙 ③ (연속 검증 실패 hard-stop) | `post-commit-verify.sh`, [[ADR-009]] |
+
+## 반복·미결
+
+1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. **상태: 미결** — spec-x 예정(`backlog/queue.md` Icebox, 2026-12-13 사용자 결정). → [[wiki/components/install-update]], [[wiki/threads]]
+
+## 기술 부채
+
+- **state 에 kitVersion·installedAt 사본이 남아 있다**: install 이 `current.json` 에도 두 필드를 쓴다(절 17). `sdd version` 은 `installed.json` 을 읽지만 `sdd status --json` 은 state 를 그대로 내보낸다. 이 저장소 2026-12-13 실측: `status --json` kitVersion `0.15.0`, `installed.json` `0.22.0`. 0.9.0 의 SSOT 결정이 출력 한 곳에 반영되지 않았다.
+- **`installed.json` 이 설치 메타와 사용자 설정을 함께 담는다**: 키트가 덮어쓰는 값과 사용자가 정한 값이 한 파일에 섞여 있어, 위 반복·미결 1 의 직접 원인이 된다. 판단: 분리하거나 update 가 사용자 키를 보존해야 한다.
+- **빈 `.harness-kit/lib/`**: install 절 8 이 만들지만 무엇도 쓰지 않는다(이 저장소 2026-12-13 빈 디렉토리). 용도 기록 미확인.
+- **state 파일이 없으면 `sdd phase done` 이 부분 실패한다** (Icebox, 2026-06-01). → [[wiki/components/sdd-cli]]
+
+## 관련 결정
+
+- [[ADR-009]] — auto 모드와 정지규칙 ③ (`autoFailCount`)
+- [[ADR-006]] — 디렉터 모드 (`directorMode`)
+- [[ADR-007]] — 확장 opt-in (`extensions`)

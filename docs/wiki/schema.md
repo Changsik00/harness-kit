@@ -161,10 +161,10 @@ wiki 와 raw 가 충돌하면 raw(ADR·코드) 가 우선이며, 충돌을 발�
 
 | 층 | 무엇을 | 어떻게 | 비고 |
 |---|---|---|---|
-| **사실 검증** (주) | `<!-- verify: <키> -->` 표가 코드와 일치하나, frontmatter `sources:`/`covers:` 경로가 존재하나, 크기 상한 이내인가 | `sdd doctor` W-5 / `sdd status` 진단 (결정론, 경고) | 코드가 사실의 출처 — 어긋나면 wiki 가 틀린 것. 지원 키: `hooks-defaults` |
+| **사실 검증** (주) | `<!-- verify: <키> -->` 표가 코드와 일치하나, frontmatter `sources:`/`covers:` 경로가 존재하나, 크기 상한 이내인가 | `sdd doctor` W-5 / `sdd status` 진단 (결정론, 경고) | 코드가 사실의 출처 — 어긋나면 wiki 가 틀린 것. 지원 키: `hooks-defaults`(hook 기본 모드), `sdd-subcommands`(sdd `main()` dispatch), `commands-list`(설치본 `/hk*` 커맨드), `hooks-classification`(분류표 '차단' 행 ↔ 선언 block·모드별). 대조 대상이 없으면 "검증 불가" 로 보고 |
 | **신선도** (보조 신호) | wiki 에 없는 ADR, 마지막 인제스트 이후 archive 누적 | `sdd doctor` W-4 ("wiki 낡음(보조)") | "인제스트했는가" 만 잴 뿐 "맞는가" 는 재지 못한다. 운영 파일(index/log/schema) 외 wiki 전체에서 ADR 언급을 찾는다 |
 | **의미 lint** | 모순 · 대체됐는데 현재형인 주장 · 장기 보류/반복 · 출처 없는 주장 · verify 마커 누락 | `/hk-wiki-lint` (LLM, 보고서만 — 수정하지 않음) | 오탐 가능 → `(추정)` 표시, 사용자가 판단 후 규약 2 로 갱신 |
 
-구조 점검(고아 `[[wikilink]]`, stale ADR/RCA 90일+)은 `sdd doctor` 의 `wiki layer` 섹션이 계속 맡는다. 모든 경고는 차단하지 않는다(hook 단계론).
+구조 점검(고아 `[[wikilink]]` — wiki 하위 전체, spec-30-03 부터 `components/` 포함 · stale ADR/RCA 90일+)은 `sdd doctor` 의 `wiki layer` 섹션이 계속 맡는다. 모든 경고는 차단하지 않는다(hook 단계론).
 
 `verify` 키는 `sources/bin/sdd` 의 `_wiki_verify_page` 레지스트리에 등록된 것만 유효하다. 알 수 없는 키는 오타로 보고된다.

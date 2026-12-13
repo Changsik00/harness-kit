@@ -1,0 +1,108 @@
+---
+kind: synthesis
+sources:
+  - docs/README.md
+  - docs/wiki/schema.md
+  - docs/wiki/log.md
+  - docs/decisions/README.md
+  - docs/decisions/ADR-001-knowledge-types.md
+  - docs/decisions/ADR-003-wiki-frontmatter-schema.md
+  - sources/governance/constitution.md
+  - sources/governance/agent.md
+  - sources/bin/sdd
+  - specs/CLAUDE.md
+  - CHANGELOG.md
+covers:
+  - docs/
+  - backlog/
+  - archive/
+linked:
+  - "[[wiki/schema]]"
+  - "[[wiki/direction]]"
+  - "[[wiki/threads]]"
+  - "[[wiki/components/sdd-cli]]"
+  - "[[ADR-001]]"
+  - "[[ADR-003]]"
+updated: 2026-12-13
+---
+
+# 컴포넌트 — 문서·wiki 계층
+
+> 구현 층 페이지. 이 wiki 자신도 다룬다. 검사기 동작은 `sources/bin/sdd` `cmd_doctor` 를, 실측값은 2026-12-13 이 저장소의 `sdd doctor` 출력을 근거로 했다.
+
+## 책임
+
+작업의 **기록**(spec 산출물, phase 계획, 결정·장애)과 그 기록에서 뽑은 **현재 지식**(wiki)을 어디에 어떤 형식으로 두는지 정하고, 낡거나 틀린 것을 검사한다. 문서를 *쓰는* 절차는 커맨드(`/hk-wiki-ingest`, `/hk-archive`)가, 검사는 `sdd doctor`·`status` 가 맡는다.
+
+## 현재 설계
+
+### 어디에 두는가
+
+| 위치 | 무엇 | 형식·규칙 | 출처 |
+|---|---|---|---|
+| `specs/<spec-id>/` | 진행 중 spec 의 spec·task·walkthrough·pr_description | 템플릿 필수, 머지 후 수정 금지 | `specs/CLAUDE.md` |
+| `backlog/queue.md` | 대시보드 | `<!-- sdd:... -->` 마커 안은 sdd 가, 밖(Icebox·대기 Phase)은 사람이 | queue.md 머리말 |
+| `backlog/phase-N.md` | phase 업무 지도 | 템플릿 `phase.md`, spec 표는 마커 | 템플릿 |
+| `archive/specs/`, `archive/backlog/` | 완료 phase 의 spec·phase 파일 | `sdd archive` 로 이동(`git mv`), 이후 불변 | agent.md "Archive timing", `specs/CLAUDE.md` |
+| `docs/decisions/` | ADR (`ADR-NNN-slug.md`) | frontmatter `type:` 필수, 인덱스는 `README.md` 마커 안에 `sdd adr-index` 가 생성 | constitution §6.3·6.4, `docs/decisions/README.md` |
+| `docs/rca/` | RCA (`RCA-NNN-slug.md`) | `type: failure-pattern` 만 | constitution §6.4 |
+| `docs/wiki/` | 합성 지식 — 3층 + 출처별 로그 | `schema.md` 가 규약 | [[wiki/schema]] |
+| `docs/design/`, `docs/` 루트 | 설계 스냅샷, 살아 있는 운영 문서 | `docs/README.md` 판단 순서 | `docs/README.md` |
+
+실측(2026-12-13): `archive/specs/` 152개, `archive/backlog/` 26개, ADR 9개, RCA 1개.
+
+### 지식 유형 어휘 (closure)
+
+ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern` / `convention` / `tradeoff` 다섯 값만 허용한다. 어떤 문서에 어떤 값을 쓸 수 있는지도 정해져 있다(ADR 은 `failure-pattern` 금지, RCA 는 `failure-pattern` 만). 어휘를 바꾸는 것 자체가 ADR 대상이다(constitution §6.4, [[ADR-001]]). wiki 페이지는 `type:` 대신 `kind:` 를 써서 네임스페이스를 분리한다([[ADR-003]]).
+
+### wiki 3층
+
+| 층 | 파일 | 답하는 질문 |
+|---|---|---|
+| 방향 | `direction.md` | 원칙 대비 지금 어디에 있나 |
+| 구현 | `components/*.md` (6개, 2026-12-13) | 이 부분은 지금 어떻게 되어 있고 어떻게 바뀌었나 |
+| 이슈 스레드 | `threads.md` | 무엇이 번복·반복·미결인가 |
+| (출처별 로그) | `decisions.md`, `patterns.md` | 출처 하나당 결정·패턴 — 격하 보존 |
+
+갱신은 제자리 갱신 + 변경 이력, 충돌하면 사용자 확인(`/hk-wiki-ingest`). 규약 → [[wiki/schema]].
+
+### 검사기 (`sdd doctor`)
+
+| 검사 | 무엇을 재나 | 수준 | 2026-12-13 이 저장소 |
+|---|---|---|---|
+| W-2 고아 wikilink | wiki 하위 전체(spec-30-03 부터 `components/` 포함)의 `[[...]]` 대상 파일 존재 (ADR·RCA 접두, spec 디렉토리 해소) | 경고 | 0건 |
+| W-3 stale 문서 | `docs/decisions`·`docs/rca` 파일의 **마지막 git 커밋**이 90일 초과 | 경고 | **11건 = 전부** |
+| W-4 wiki 신선도 (보조) | wiki 에 없는 ADR, 인제스트 이후 archive 된 spec ≥5 | 경고 | 통과 |
+| W-5 wiki 사실 검증 | `verify` 마커 표 ↔ 코드, frontmatter 경로 존재, 크기 상한 | 경고 | 통과 (키 4개: hooks-defaults·sdd-subcommands·commands-list·hooks-classification) |
+| docs 무결성 | ADR id 중복·frontmatter 누락(FAIL), type 어휘·인덱스 drift·완료 phase 잔존(WARN) | FAIL/WARN | 완료 phase 2개 잔존 (phase-28·29) |
+
+## 변경 이력
+
+| 시점 | 이전 입장 → 현재 입장 | 이유 | 출처 |
+|---|---|---|---|
+| 2026-04-16 (0.5.0) | 완료 spec 이 `specs/` 에 쌓임 → `sdd archive` 로 `archive/` 이동 | `specs/` 누적 (status 가 20개+ 에서 제안) | CHANGELOG 0.5.0 |
+| 2026-05-16 | type 값 자유 → 5 어휘 closure | grep 도구가 닫힌 집합에 의존 | [[ADR-001]] |
+| 2026-05-27~28 (phase-19) | (없음) → wiki 레이어(decisions·patterns 합성, log, index, schema) + doctor W-2·W-3. wiki 는 `kind:` | 흩어진 결정을 한곳에서 | [[ADR-003]], #154 |
+| 2026-07-05 (0.21.0, phase-27) | ADR 인덱스 수기 → `sdd adr-index` 생성 + docs 무결성 검사 | 인덱스 drift, 중복 id | CHANGELOG 0.21.0 (#226~228) |
+| 2026-10-21 (0.22.0, phase-28) | (없음) → 신선도 검사 W-4 | "인제스트를 잊음" 감지 | spec-28-01 |
+| 2026-10-23 (phase-30) | append-only 출처별 로그 → 3층(방향·구현·스레드) 제자리 갱신, decisions/patterns 는 격하 보존, 신선도는 보조로 격하하고 사실 검증 W-5 가 주 신호 | 출처 단위로는 "지금 입장·번복·미결" 에 답하지 못함 | spec-30-01·02 |
+
+## 반복·미결
+
+1. **검사기가 측정하는 것과 이름이 어긋난다.** phase-28 의 신선도는 "인제스트했나" 만 재서 phase-30 에서 보조로 격하됐다. W-3 은 메시지가 "90일+ 미참조" 지만 실제로는 *마지막 수정* 시각을 잰다. 그래서 본래 잘 고치지 않는 ADR 이 전부 걸린다(이 저장소 `docs/decisions/`·`docs/rca/` 11/11 — ADR 9 · RCA 1 · README, 2026-12-13). **상태: 미결** — W-3 은 잡음이 된 상태.
+2. **고아 링크 검사(W-2)가 `docs/wiki/*.md` 최상위만 보고 `components/` 는 보지 않는다.** spec-30-03 Task 2 중 발견, 같은 spec 의 요구사항 8 로 처리했다(2026-12-13 사용자 승인, `find` 로 wiki 하위 전체 순회 + `test-doctor-wikilink-adr.sh` case 8). **상태: 해소.**
+3. **완료 phase 의 archive 가 밀린다.** phase-28·29 가 완료 후에도 `backlog/` 에 남아 doctor 가 경고한다. agent.md 는 archive 를 "의도적 체크포인트" 로 두어 자동화하지 않는다. **상태: 수용** (판단 — 경고가 이미 있고 정리 시점은 사람이 고른다).
+
+## 기술 부채
+
+- **`docs/README.md` 의 wiki 설명이 낡았다**: "`decisions.md` `patterns.md` 등, 수기 편집 지양" — 3층 구조(spec-30-01) 이전 설명이다.
+- **W-3 은 decisions·rca 만 보고 wiki 는 보지 않는다**: wiki 의 정확성은 W-5 와 `/hk-wiki-lint` 가 맡는다.
+- **`log.md` 마지막 인제스트가 2026-10-20 이다**: phase-30 이 구조를 바꾼 뒤의 인제스트 기록이 없다. phase-30 산출물은 인제스트가 아니라 직접 작성으로 들어왔다.
+- **docs 루트의 레거시 문서**: `harness-kit-bug-*.md`, `retrospective-*.md` 는 `docs/README.md` 가 "레거시" 라 부르는 위치에 남아 있다.
+
+## 관련 결정
+
+- [[ADR-001]] — 지식 유형 5 어휘 closure
+- [[ADR-003]] — wiki `kind:` 와 ADR/RCA `type:` 네임스페이스 분리
+- spec-30-01 — 3층 구조와 제자리 갱신 규약
+- spec-30-02 — 사실 검증 W-5 와 `/hk-wiki-lint`
