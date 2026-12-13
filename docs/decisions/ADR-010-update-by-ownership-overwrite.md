@@ -71,12 +71,12 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 
 ## 📌 Status
 
-Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기"). phase-32 첫 spec 머지 시 Accepted 로 갱신.
+Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기"). phase-31 첫 spec 머지 시 Accepted 로 갱신.
 
 번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
 
 ## 🔗 Related
 
 - spec-09-05-update-rewrite, spec-15-01-upgrade-danger-audit (§5 4분류, P2), spec-15-05, spec-15-06
-- `backlog/queue.md` Icebox: update 의 Stop·Notification 되돌림 / 사용자 설정 초기화, in-place 리팩토링(P2) → phase-32 로 흡수
+- `backlog/queue.md` Icebox: update 의 Stop·Notification 되돌림 / 사용자 설정 초기화, in-place 리팩토링(P2) → phase-31 로 흡수
 - [[wiki/components/install-update]], [[wiki/components/state-config]], [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다"

@@ -4,7 +4,7 @@ sources:
   - docs/wiki/direction.md
   - docs/wiki/components/
   - archive/backlog/phase-30.md
-  - backlog/phase-31.md
+  - backlog/phase-32.md
   - backlog/queue.md
   - archive/backlog/phase-03.md
   - archive/backlog/phase-05.md
@@ -45,7 +45,7 @@ updated: 2026-12-13
 
 ### update 가 사용자 영역을 덮어쓴다 (반복)
 - **상태**: 미결
-- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-32.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. phase-31 과의 순서는 미정.
+- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-31.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. 2026-12-14 순서 결정: 이 작업을 벤치마킹보다 먼저 하고, 번호도 실행 순서대로 맞바꿈(update 재설계 = phase-31, 벤치마킹 = phase-32 — 2026-12-13 커밋·PR #244 에는 옛 번호). phase-31 활성화.
 - **관련 페이지**: [[wiki/components/install-update]], [[wiki/components/state-config]], [[ADR-010]]
 
 ### 검사기가 이름과 다른 것을 잰다
@@ -82,7 +82,7 @@ updated: 2026-12-13
 
 ### 크로스 에이전트 호환 No-Go
 - **상태**: 수용 (No-Go 결정 — 재검토 조건 미기록)
-- **경과**: phase-05 spec-05-01(spec-kit 벤치마크)이 병렬 태스크 표시 Go, 다중 산출물 Conditional Go, 멀티 에이전트 지원 등은 No-Go(현재)로 결론. spec-05-02(AGENTS.md 호환)는 만들어지지 않았다. 2026-10-22 phase-05 파일 상태를 "Done (리서치)" 로 정정. 재검토 조건은 기록되지 않았다. 2026-12-13 phase-31 초안이 외부 하네스(deepklarity/harness-kit) 벤치마킹을 다시 시작했다 — 05-01 과 같은 "선별 도입" 형식의 후속 사례.
+- **경과**: phase-05 spec-05-01(spec-kit 벤치마크)이 병렬 태스크 표시 Go, 다중 산출물 Conditional Go, 멀티 에이전트 지원 등은 No-Go(현재)로 결론. spec-05-02(AGENTS.md 호환)는 만들어지지 않았다. 2026-10-22 phase-05 파일 상태를 "Done (리서치)" 로 정정. 재검토 조건은 기록되지 않았다. 2026-12-13 벤치마킹 phase 초안(현 phase-32, 작성 당시 phase-31)이 외부 하네스(deepklarity/harness-kit) 벤치마킹을 다시 시작했다 — 05-01 과 같은 "선별 도입" 형식의 후속 사례.
 - **관련 페이지**: [[wiki/direction]] (열린 질문)
 
 ### 규약 변경이 다른 자산으로 전파되지 않음

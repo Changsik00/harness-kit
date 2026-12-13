@@ -68,11 +68,11 @@ SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기�
 
 ## 반복·미결
 
-1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. **상태: 미결** — 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] proposed, `backlog/phase-32.md` spec-32-01). → [[wiki/components/install-update]], [[wiki/threads]]
+1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. **상태: 미결** — 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] proposed, `backlog/phase-31.md` spec-31-01). → [[wiki/components/install-update]], [[wiki/threads]]
 
 ## 기술 부채
 
-- **state 에 kitVersion·installedAt 사본이 남아 있다**: install 이 `current.json` 에도 두 필드를 쓴다(절 17). `sdd version` 은 `installed.json` 을 읽지만 `sdd status --json` 은 state 를 그대로 내보낸다. 이 저장소 2026-12-13 실측: `status --json` kitVersion `0.15.0`, `installed.json` `0.22.0`. 0.9.0 의 SSOT 결정이 출력 한 곳에 반영되지 않았다. → phase-32 spec-32-01 에서 state 사본 제거.
+- **state 에 kitVersion·installedAt 사본이 남아 있다**: install 이 `current.json` 에도 두 필드를 쓴다(절 17). `sdd version` 은 `installed.json` 을 읽지만 `sdd status --json` 은 state 를 그대로 내보낸다. 이 저장소 2026-12-13 실측: `status --json` kitVersion `0.15.0`, `installed.json` `0.22.0`. 0.9.0 의 SSOT 결정이 출력 한 곳에 반영되지 않았다. → phase-31 spec-31-01 에서 state 사본 제거.
 - **`installed.json` 이 설치 메타와 사용자 설정을 함께 담는다**: 키트가 덮어쓰는 값과 사용자가 정한 값이 한 파일에 섞여 있어, 위 반복·미결 1 의 직접 원인이 된다. 2026-12-13 결정 방향: 분리 — `installed.json` 은 설치 메타만(키트 소유), 사용자 설정은 `harness.config.json`(사용자 소유) ([[ADR-010]] proposed). 기각안: update 가 사용자 키를 복원(목록 보완).
 - **빈 `.harness-kit/lib/`**: install 절 8 이 만들지만 무엇도 쓰지 않는다(이 저장소 2026-12-13 빈 디렉토리). 용도 기록 미확인.
 - **state 파일이 없으면 `sdd phase done` 이 부분 실패한다** (Icebox, 2026-06-01). → [[wiki/components/sdd-cli]]
