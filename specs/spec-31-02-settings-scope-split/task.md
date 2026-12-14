@@ -83,9 +83,9 @@
 
 - [x] **walkthrough.md 작성**
 - [x] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-31-02): ship walkthrough and pr description`
+- [x] Commit: `docs(spec-31-02): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-31-02-settings-scope-split`
-- [ ] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
+- [x] `git push -u origin spec-31-02-settings-scope-split`
+- [x] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
