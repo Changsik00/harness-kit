@@ -408,7 +408,7 @@ sdd archive --keep=2
 
 ### 사용자 보존 (멱등성)
 
-- `.claude/settings.json` 기존 `permissions`, `env`는 **합쳐짐**, hooks만 키트가 권위
+- `.claude/settings.json`: 키트 hook 만 교체하고 사용자 hook 은 어느 이벤트에 있든 보존. 권한은 합쳐지되 키트가 예전에 넣었다 뺀 규칙(`sources/claude-fragments/settings.retired.json`)은 지움(지운 규칙은 install 이 출력). `env` 등 그 밖의 키는 보존. 사용자 hook 스크립트는 `.harness-kit/hooks/` 밖에 두세요 — 그 경로를 부르는 hook 은 키트 항목으로 봅니다
 - 설정 두 파일과 `.claude/state/current.json` 은 있으면 쓰지 않음
 - `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조)
 - 두 번째 install 시 중복 없음
@@ -650,7 +650,7 @@ Discord도 동일하게 `.env.discord`(`DISCORD_BOT_TOKEN` / `DISCORD_CHANNEL_ID
 
 **Q. settings.json에 추가한 권한이 update 시 사라지나요?**
 
-아닙니다. `permissions.allow/deny`는 합집합으로 병합됩니다. `hooks` 섹션만 키트가 덮어씁니다.
+아닙니다. 권한은 합집합으로 병합됩니다. 예외는 키트가 예전 버전에서 넣었다가 뺀 규칙(은퇴 목록)뿐이고, 지운 규칙은 install 출력에 나옵니다. hook 도 키트 항목만 교체되고 사용자가 추가한 hook 은 남습니다. uninstall 은 키트 hook 만 지우고 권한은 그대로 둡니다.
 
 **Q. Phase base branch 모드는 언제 쓰나요?**
 

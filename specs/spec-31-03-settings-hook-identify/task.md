@@ -44,12 +44,12 @@
 ## Task 4: 결정·문서
 
 ### 4-1. ADR·phase·wiki·README
-- [ ] `docs/decisions/ADR-010-*.md`: Status 에 권한 결정(은퇴 목록) 기록, 열린 질문 해소
-- [ ] `backlog/phase-31.md`: "permissions 관리" 행 확정, "update·uninstall 손대지 않음" 행에 31-03 uninstall 예외
-- [ ] `docs/wiki/components/install-update.md`: install 표 `settings.json` 행, 기술 부채 처분, 변경 이력
-- [ ] `README.md`: "사용자 보존" 절
-- [ ] `sdd doctor` → wiki 사실 검증·stale ADR OK
-- [ ] Commit: `docs(spec-31-03): record permission retirement and hook identification`
+- [x] `docs/decisions/ADR-010-*.md`: Status 에 권한 결정(은퇴 목록) 기록, 열린 질문 해소
+- [x] `backlog/phase-31.md`: "permissions 관리" 행 확정, "update·uninstall 손대지 않음" 행에 31-03 uninstall 예외
+- [x] `docs/wiki/components/install-update.md`: install 표 `settings.json` 행, 기술 부채 처분, 변경 이력
+- [x] `README.md`: "사용자 보존" 절
+- [x] `sdd doctor` → wiki 사실 검증·stale ADR OK
+- [x] Commit: `docs(spec-31-03): record permission retirement and hook identification`
 
 ---
 

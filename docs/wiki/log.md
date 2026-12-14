@@ -24,6 +24,11 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-15 — spec-31-03 settings.json 키트 항목 식별 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-03-settings-hook-identify/spec.md`, ADR-010 Status(permissions 결정)
+- **갱신된 wiki 페이지**: components/install-update.md(install 표 `settings.json` 행·update 보존 표·반복·미결 1·2·기술 부채 4건), threads.md("update 가 사용자 영역을 덮어쓴다")
+- **변경 요약**: settings.json hooks "이벤트 이름 단위 키트 권위, uninstall 은 `del(.hooks)`" → "키트 항목을 명령으로 식별해 그것만 교체·제거". 권한 "합집합(키트가 뺀 규칙 잔존)" → "은퇴 목록 제거 후 합집합". Stop·Notification 되돌림은 update 경로만 남음(31-04).
+
 ### 2026-12-14 — spec-31-02 설정 범위 분리 구현 반영 (인제스트 아님)
 - **대상**: `specs/spec-31-02-settings-scope-split/spec.md`, ADR-010 Accepted
 - **갱신된 wiki 페이지**: components/state-config.md(파일 표·설계 규칙·반복·미결 1·부채 3건 해소), components/install-update.md(install 표·update 보존 표·반복·미결 1~3·부채), components/sdd-cli.md(반복·미결 3 해소), components/governance-commands.md(models 위치), direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다")
