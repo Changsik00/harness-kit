@@ -24,6 +24,11 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-14 — spec-31-02 설정 범위 분리 구현 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-02-settings-scope-split/spec.md`, ADR-010 Accepted
+- **갱신된 wiki 페이지**: components/state-config.md(파일 표·설계 규칙·반복·미결 1·부채 3건 해소), components/install-update.md(install 표·update 보존 표·반복·미결 1~3·부채), components/sdd-cli.md(반복·미결 3 해소), components/governance-commands.md(models 위치), direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다")
+- **변경 요약**: 사용자 설정 "installed.json·harness.config.json 에 섞여 install 이 덮어씀" → "범위별 사용자 소유 두 파일(.claude/harness.json·.claude/harness.local.json), installed.json 은 설치 메타만". state "install 이 덮어씀 + kitVersion 사본" → "없을 때만 생성, sdd 가 쓸 때 없으면 생성". update 경로 검증은 spec-31-04 로 남음.
+
 ### 2026-12-14 — spec-31-01 배포 모델 리서치 결과 반영 (인제스트 아님)
 - **대상**: `specs/spec-31-01-delivery-model-research/spec.md` § 결과, ADR-010 2차 개정, `backlog/phase-31.md`
 - **갱신된 wiki 페이지**: direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다"), components/install-update.md(반복·미결 4, 부채 설정 위치), components/state-config.md(반복·미결 1)

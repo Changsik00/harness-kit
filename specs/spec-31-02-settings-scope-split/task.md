@@ -64,11 +64,11 @@
 ## Task 5: ADR-010 Accepted + 문서
 
 ### 5-1. 결정·지식·사용자 문서
-- [ ] `docs/decisions/ADR-010-*.md`: status accepted, ADR 인덱스 재생성
-- [ ] `docs/wiki/components/state-config.md`·`install-update.md`: 파일 표·소유권 현재판, 반복·미결·부채 처분 (변경 이력 보존)
-- [ ] `README.md`: 설치 트리 설명, 설정 저장 위치
-- [ ] `sdd doctor` → wiki 사실 검증·ADR 인덱스 OK
-- [ ] Commit: `docs(spec-31-02): accept ADR-010 and document settings scopes`
+- [x] `docs/decisions/ADR-010-*.md`: status accepted, ADR 인덱스 재생성
+- [x] `docs/wiki/components/state-config.md`·`install-update.md`: 파일 표·소유권 현재판, 반복·미결·부채 처분 (변경 이력 보존)
+- [x] `README.md`: 설치 트리 설명, 설정 저장 위치
+- [x] `sdd doctor` → wiki 사실 검증·ADR 인덱스 OK
+- [x] Commit: `docs(spec-31-02): accept ADR-010 and document settings scopes`
 
 ---
 

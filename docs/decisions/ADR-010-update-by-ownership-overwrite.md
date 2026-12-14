@@ -2,7 +2,7 @@
 id: ADR-010
 type: decision
 date: 2026-12-13
-status: proposed
+status: accepted
 sources:
   - archive/specs/spec-09-05-update-rewrite/spec.md
   - archive/specs/spec-15-01-upgrade-danger-audit/spec.md
@@ -89,11 +89,11 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 
 ## 📌 Status
 
-Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기").
+Accepted (2026-12-14, spec-31-02 — 첫 구현: 설정·state 행). Proposed 2026-12-13 (사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기").
 
 - 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 .harness-kit/harness.config.json 하나에" 는 대안으로 내렸다.
 - 2026-12-14 2차 개정: spec-31-01 리서치 반영 — 배포 방식 "보류" → "복사 유지"(plugin 조건부 Go·후속), 설정 위치 확정.
-- 첫 구현 spec(spec-31-02) 머지 시 Accepted 로 갱신.
+- 2026-12-14 Accepted: spec-31-02 가 소유권 표의 설정·state 행을 구현 — 프로젝트 설정 .claude/harness.json·개인·기기 설정 .claude/harness.local.json(둘 다 사용자 소유, 기본값과 다른 값만), `installed.json` 은 설치 메타만, state 는 없을 때만 생성. 나머지 행(`settings.json` 키트 항목 식별, update = install 재실행)은 spec-31-03·31-04.
 
 번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었고, 그 보존 로직이 불완전했음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
 
