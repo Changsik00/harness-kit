@@ -41,11 +41,11 @@
 ## Task 4: 판정과 반영
 
 ### 4-1. 결론
-- [ ] "§ 결과 — 판정": 요구사항 5 기준으로 Go / 조건부 Go / No-Go
-- [ ] phase-31 재배치안을 사용자에게 제시 → 승인
-- [ ] 승인안 반영: `docs/decisions/ADR-010-*.md`, `backlog/phase-31.md`, wiki(install-update·state-config·threads·direction)
-- [ ] `sdd doctor` → wiki 사실 검증·ADR 인덱스 OK
-- [ ] Commit: `docs(spec-31-01): decide delivery model and replan phase-31`
+- [x] "§ 결과 — 판정": 요구사항 5 기준으로 Go / 조건부 Go / No-Go
+- [x] phase-31 재배치안을 사용자에게 제시 → 승인
+- [x] 승인안 반영: `docs/decisions/ADR-010-*.md`, `backlog/phase-31.md`, wiki(install-update·state-config·threads·direction)
+- [x] `sdd doctor` → wiki 사실 검증·ADR 인덱스 OK
+- [x] Commit: `docs(spec-31-01): decide delivery model and replan phase-31`
 
 ---
 

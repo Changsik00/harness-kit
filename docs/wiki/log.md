@@ -24,6 +24,11 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-14 — spec-31-01 배포 모델 리서치 결과 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-01-delivery-model-research/spec.md` § 결과, ADR-010 2차 개정, `backlog/phase-31.md`
+- **갱신된 wiki 페이지**: direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다"), components/install-update.md(반복·미결 4, 부채 설정 위치), components/state-config.md(반복·미결 1)
+- **변경 요약**: 배포 방식 "리서치로 보류" → "프로젝트 안 복사 유지, Claude Code plugin 은 조건부 Go 후속 후보"(사용자 결정). 설정 위치 "잠정" → 확정(.claude/harness.json·.claude/harness.local.json). 머신 간 버전 분열은 미결로 남음.
+
 ### 2026-12-14 — phase-31 전제 재검토 반영 (인제스트 아님)
 - **대상**: ADR-010 개정, `backlog/phase-31.md` 재구성 (사용자 요청 "가설·제약 전면 검토")
 - **갱신된 wiki 페이지**: direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다"), components/install-update.md(설치 표 `.gitignore` 기본값, 반복·미결 4 신설), components/state-config.md(설계 규칙 판단, 반복·미결 1·부채)
