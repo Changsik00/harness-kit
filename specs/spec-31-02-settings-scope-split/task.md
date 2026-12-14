@@ -53,11 +53,11 @@
 ## Task 4: 프롬프트가 설정을 sdd 로 읽기
 
 ### 4-1. 커맨드·거버넌스 문구
-- [ ] `sources/commands/hk-ship.md`: precheck → `sdd config precheck list --raw`
-- [ ] `sources/commands/hk-extend.md`: uxMode → `sdd config ux-mode effective`
-- [ ] `sources/governance/agent.md`: uxMode 안내 → `sdd config ux-mode effective`, models 위치 → `.claude/harness.json` (단어 수 증가 없음 — `sdd doctor` 로 확인)
-- [ ] 사본 동기화, 남은 설정 경로 참조 0 확인 (`grep -rn "harness.config.json" sources`, `installed.json` 의 uxMode·precheck·directorMode·extensions 참조)
-- [ ] Commit: `docs(spec-31-02): read settings via sdd in commands and governance`
+- [x] `sources/commands/hk-ship.md`: precheck → `sdd config precheck list --raw`
+- [x] `sources/commands/hk-extend.md`: uxMode → `sdd config ux-mode effective`
+- [x] `sources/governance/agent.md`: uxMode 안내 → `sdd config ux-mode effective`, models 위치 → `.claude/harness.json` (단어 수 증가 없음 — `sdd doctor` 로 확인)
+- [x] 사본 동기화, 남은 설정 경로 참조 0 확인 (`grep -rn "harness.config.json" sources`, `installed.json` 의 uxMode·precheck·directorMode·extensions 참조)
+- [x] Commit: `docs(spec-31-02): read settings via sdd in commands and governance`
 
 ---
 
