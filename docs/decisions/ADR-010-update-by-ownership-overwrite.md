@@ -51,8 +51,8 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 | 구분 | 대상 | update 동작 |
 |---|---|---|
 | 키트 소유 | `.harness-kit/` 의 agent·hooks·bin·`CLAUDE.fragment.md`, `installed.json`(설치 메타: kitVersion·kitOrigin·installedAt·설치 명단만), 버전 확인 캐시, `.claude/commands/` 중 설치 명단에 있는 파일 | 통째 덮어쓰기. 이전 명단에 있었는데 새 키트에 없는 파일은 삭제 |
-| 사용자 소유 — 프로젝트 설정 (git 추적) | prefix·gitignore 선택·`precheck`·`models` — 위치 잠정: .claude/harness.json | 쓰지 않음. 없을 때만 생성. 기본값은 파일이 아니라 코드에 |
-| 사용자 소유 — 개인·기기 설정 (gitignore) | `uxMode`·`directorMode`·확장 설치 기록 — 위치 잠정: .claude/harness.local.json | 쓰지 않음. 없을 때만 생성 |
+| 사용자 소유 — 프로젝트 설정 (git 추적) | prefix·gitignore 선택·`precheck`·`models` — 위치: .claude/harness.json | 쓰지 않음. 없을 때만 생성. 기본값은 파일이 아니라 코드에 |
+| 사용자 소유 — 개인·기기 설정 (gitignore) | `uxMode`·`directorMode`·확장 설치 기록 — 위치: .claude/harness.local.json (gitignore 줄은 키트가 추가) | 쓰지 않음. 없을 때만 생성 |
 | 사용자 소유 — 작업 상태·산출물 | `.claude/state/`(gitignore), backlog·specs·docs·archive | 쓰지 않음. state 는 없으면 sdd 가 기본값으로 생성 |
 | 섞인 파일 | `.claude/settings.json` hooks | 이벤트 이름이 아니라 **명령 경로(`.harness-kit/hooks/`)** 로 키트 항목을 식별해 그 항목만 교체. 다른 항목은 어느 이벤트에 있든 보존 |
 | | `CLAUDE.md`, `.gitignore`, git `pre-commit` | 지금처럼 마커 블록 안만 교체 |
@@ -60,7 +60,7 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 - **파생 내용**: 사용자 설정에서 만들어지는 키트 쪽 내용(예: serena 블록)은 덮어쓴 뒤 설정에서 다시 생성한다. 키트 fragment 와 분리된 별도 파일로 두는 안을 검토한다(spec-31-04) — 그러면 키트 소유 파일에 예외가 없다.
 - **데이터 이전 시점**: 기존 설치의 값을 옮기는 이전은 키트 소유 파일을 덮어쓰기 *전* 에 돈다.
 - **규칙**: 키트 소유 파일은 손으로 고치지 않는다. 바꾸고 싶은 값은 설정 파일 또는 sdd 명령으로.
-- **보류 — 배포 방식**: 키트 코드를 프로젝트 안에 두는 한 위 표가 update 를 정의한다(update = install 재실행). Claude Code plugin 배포가 가능하면 키트 소유 행 대부분이 프로젝트 밖으로 나가고 update 는 plugin 갱신이 된다. 어느 쪽인지는 spec-31-01 리서치로 정하고, 이 ADR 을 그 결과로 다시 개정한다. 사용자 소유 행(설정 범위 분리)은 어느 쪽이든 유지된다.
+- **배포 방식 — 복사 유지** (2026-12-14, spec-31-01 판정 + 사용자 결정): 키트 코드를 프로젝트 안에 두고, 위 표가 update 를 정의한다(update = install 재실행). 기본 gitignore 모드도 유지한다. Claude Code plugin 배포는 **조건부 Go** 로 판정돼 후속 phase 후보로 둔다(아래 Alternatives) — 사용자 소유 행(설정 범위 분리)과 섞인 파일 처리는 그 전환에서도 그대로 쓰인다.
 
 ## 📊 Consequences
 
@@ -72,8 +72,8 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
   - state 의 kitVersion 사본이 없어져 `sdd status --json` 과 `installed.json` 이 어긋나지 않는다.
 - **부정**:
   - 기존 설치는 1회 이전이 필요하다. 값이 `installed.json`·`harness.config.json` 두 곳에서 두 파일로 흩어져 옮겨진다.
-  - 설정 파일이 `.claude/` 로 옮겨간다 — Claude Code 가 쓰는 이름과 충돌하지 않는지 확인이 필요하다(spec-31-01).
-  - 버전 분열(추적되는 등록 + 무시되는 스크립트)은 소유권 표만으로는 풀리지 않는다 — 배포 방식 또는 추적 방식 결정이 따로 필요하다(spec-31-01).
+  - 설정 파일이 `.claude/` 로 옮겨간다 — Claude Code 문서상 `harness.*` 와 겹치는 이름은 없다(spec-31-01 Q3). Claude Code 는 자기가 만든 `settings.local.json` 만 자동 gitignore 하므로 로컬 설정 파일의 gitignore 는 키트가 넣는다.
+  - 버전 분열(추적되는 등록 + 무시되는 스크립트)은 남는다. 실사용(혼자·머신 1대, 2026-12-14)에선 잠재 문제라 plugin 전환(후속)에서 다룬다.
   - permissions 는 지금 합집합이라 키트가 뺀 권한이 남는다. 설치 명단으로 관리할지 별도 결정이 필요하다.
   - 설정을 읽는 곳(sdd config·extend·status, post-commit-verify, `/hk-ship`·`/hk-extend`, agent.md uxMode 안내)이 함께 바뀐다. 거버넌스 문구 변경은 단어 예산 안에서.
 - **중립**:
@@ -84,15 +84,16 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 - **복원 목록 보완** (Icebox spec-x 의 원래 방향): 이번 버그는 고친다 — 비채택 이유: 목록을 또 늘리는 방식이라 다음 새 키·새 이벤트에서 같은 버그가 재발한다. spec-09-05 이후 네 번째 땜질이 된다.
 - **전부 덮어쓰기** (사용자 설정 손실을 설계로 수용): 가장 단순하다 — 비채택 이유: `sdd config`·`/hk-extend` 가 저장하는 값이 update 마다 무효가 되어 기능과 모순되고, README "사용자 보존" 약속과 phase-15 목표에 어긋난다.
 - **사용자 설정을 `.harness-kit/harness.config.json` 하나에 모으기** (2026-12-13 초안): 이전이 가장 작다 — 비채택 이유(2026-12-14): 기본 모드에서 그 파일은 git 에 없어 새 clone·팀원에게 설정이 없고, 개인·프로젝트 설정이 섞인다.
-- **사용자 설정을 프로젝트 루트 새 파일로**: 초안에서 "phase-09 충돌 방어 방향과 반대" 로 기각. 2026-12-14 재평가 — 루트가 아니라 `.claude/` 아래에 두면 그 이유가 해당하지 않으므로, 범위 분리와 함께 `.claude/` 위치로 채택(이름 잠정).
-- **Claude Code plugin 배포**: 키트 코드가 프로젝트 밖에 있어 덮어쓸 키트 파일·버전 분열·자기 저장소 복사가 원리적으로 사라질 수 있다 — **미검토**. sdd 호출 경로, hook, 거버넌스 상시 로드, 템플릿을 plugin 이 감당하는지 확인 전이라 채택도 기각도 하지 않는다 → spec-31-01.
+- **사용자 설정을 프로젝트 루트 새 파일로**: 초안에서 "phase-09 충돌 방어 방향과 반대" 로 기각. 2026-12-14 재평가 — 루트가 아니라 `.claude/` 아래에 두면 그 이유가 해당하지 않으므로, 범위 분리와 함께 `.claude/` 위치로 채택.
+- **Claude Code plugin 배포**: 키트 코드가 프로젝트 밖에 있어 덮어쓸 키트 파일·머신 안 버전 분열·자기 저장소 복사가 원리적으로 사라진다 — **조건부 Go, 지금은 비채택** (spec-31-01). 시제품으로 SessionStart 주입(상시 로드 대체)·Bash 도구의 plugin bin 디렉토리 PATH(sdd)는 확인했으나, 권한은 plugin 으로 넣을 수 없어 `settings.json` 에 남고, git pre-commit 은 Claude 밖이라 안정 경로가 없으며, 커맨드가 `/<plugin>:<name>` 이 되고, 전환 비용(구조 재배치·이전·테스트 재작성)이 크다. 실사용이 혼자·머신 1대라 이득이 잠재적이다. 재검토 계기: 여러 머신·팀 사용, 또는 phase-31 뒤 update 통증 재발.
 
 ## 📌 Status
 
 Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기").
 
 - 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 `.harness-kit/harness.config.json` 하나에" 는 대안으로 내렸다.
-- spec-31-01 리서치 결과로 다시 개정하고, 첫 구현 spec 머지 시 Accepted 로 갱신.
+- 2026-12-14 2차 개정: spec-31-01 리서치 반영 — 배포 방식 "보류" → "복사 유지"(plugin 조건부 Go·후속), 설정 위치 확정.
+- 첫 구현 spec(spec-31-02) 머지 시 Accepted 로 갱신.
 
 번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었고, 그 보존 로직이 불완전했음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
 

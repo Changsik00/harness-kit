@@ -7,7 +7,9 @@
 >
 > **번호 교환 (2026-12-14)**: 이 phase 는 2026-12-13 작성 때 `phase-32` 였고 벤치마킹이 `phase-31` 이었다. 벤치마킹보다 먼저 하기로 하면서 번호를 실행 순서에 맞춰 맞바꿨다. 그날 커밋 제목과 PR #244 에는 옛 번호가 남아 있다.
 >
-> **전제 재검토 (2026-12-14)**: 착수 직후 ADR-010 의 전제를 다시 점검해 일부가 틀렸음을 확인했다(아래 현재 상황·결정 기록). 리서치 spec 을 맨 앞(31-01)에 넣고 기존 spec 을 하나씩 밀었다. 31-03·31-04 와 제목은 리서치 결과에 따라 바뀔 수 있다.
+> **전제 재검토 (2026-12-14)**: 착수 직후 ADR-010 의 전제를 다시 점검해 일부가 틀렸음을 확인했다(아래 현재 상황·결정 기록). 리서치 spec 을 맨 앞(31-01)에 넣고 기존 spec 을 하나씩 밀었다.
+>
+> **리서치 결과 (2026-12-14, spec-31-01)**: plugin 배포는 조건부 Go 였으나 **복사 방식 유지 + plugin 은 후속 phase 후보** 로 결정(사용자). 31-02~31-04 는 원안대로 간다 — 셋 다 plugin 전환 때도 재사용된다. 상세 `specs/spec-31-01-delivery-model-research/spec.md` § 결과.
 
 ## 📋 메타
 
@@ -38,13 +40,13 @@ update 는 `uninstall --keep-state` → install → 복원이다(spec-09-05). in
 
 ### 목표 (Goal)
 
-update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서도 보존하고 키트 변경을 빠짐없이 전달하며, 프로젝트 설정은 git 을 통해 새 clone·팀원에게도 그대로 적용되는 상태. 배포 방식은 리서치(31-01)로 정한다.
+update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서도 보존하고 키트 변경을 빠짐없이 전달하며, 프로젝트 설정은 git 을 통해 새 clone·팀원에게도 그대로 적용되는 상태. 배포 방식은 프로젝트 안 복사를 유지한다(31-01). 머신 간 키트 버전 일치는 plugin 후속에서 다룬다.
 
 ### 성공 기준 (Success Criteria) — 정량 우선
-1. spec-31-01 이 배포 모델(Claude Code plugin / 프로젝트 내 복사 + 추적 방식)에 근거 있는 Go/No-Go 를 내고, ADR-010 이 그 결과로 개정·Accepted 된다.
-2. 새 clone 시나리오(통합 시나리오 3)에서 프로젝트 설정(prefix·precheck·models)이 그대로 적용되고, 개인 설정(uxMode·directorMode)은 git 에 올라가지 않는다.
-3. update 경로에 백업·복원 단계 0개 (plugin 이면 update = plugin 갱신). *(31-01 후 재확정)*
-4. 기존 설치 상태 회귀 6 케이스 PASS — ① 키트 Stop hook 변경 전달 ② 사용자 hook(Stop·PreToolUse) 보존 ③ uxMode·precheck·models 보존 ④ 키트에서 뺀 커맨드 제거 ⑤ serena 블록 재생성 ⑥ update 2회 연속 결과 동일. *(31-01 후 재확정)*
+1. spec-31-01 이 배포 모델(Claude Code plugin / 프로젝트 내 복사 + 추적 방식)에 근거 있는 Go/No-Go 를 내고, ADR-010 이 그 결과로 개정·Accepted 된다. — 31-01: plugin 조건부 Go → 복사 유지 (2026-12-14). Accepted 는 31-02 머지 때.
+2. 새 clone 시나리오(통합 시나리오 3)에서 clone 후 install 만으로 프로젝트 설정(prefix·precheck·models)이 그대로 적용되고, 개인 설정(uxMode·directorMode)은 git 에 올라가지 않는다.
+3. update 경로에 백업·복원 단계 0개. *(31-01 확정: 복사 유지)*
+4. 기존 설치 상태 회귀 6 케이스 PASS — ① 키트 Stop hook 변경 전달 ② 사용자 hook(Stop·PreToolUse) 보존 ③ uxMode·precheck·models 보존 ④ 키트에서 뺀 커맨드 제거 ⑤ serena 블록 재생성 ⑥ update 2회 연속 결과 동일. *(31-01 확정: 복사 유지)*
 5. 0.22.0 설치(사용자 설정 있음) → 이전 후 설정 손실 0, 각 설정이 범위에 맞는 파일에 있음.
 6. Icebox 2건(update 되돌림·설정 초기화) + in-place 리팩토링(P2) 종료, wiki install-update 반복·미결 1·2·3 처분 기록.
 7. 전체 테스트 회귀 0, 이 저장소 자기 동기화 후 `sdd doctor` 원본↔사본 일치.
@@ -58,6 +60,10 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 <!-- sdd:specs:start -->
 | ID | 슬러그 | 우선순위 | 상태 | 디렉토리 |
 |---|---|:---:|---|---|
+| `spec-31-01` | delivery-model-research | P? | Merged | `specs/spec-31-01-delivery-model-research/` |
+| spec-31-02 | settings-scope-split | P1 | Backlog | `specs/spec-31-02-settings-scope-split/` |
+| spec-31-03 | settings-hook-identify | P1 | Backlog | `specs/spec-31-03-settings-hook-identify/` |
+| spec-31-04 | update-inplace | P1 | Backlog | `specs/spec-31-04-update-inplace/` |
 <!-- sdd:specs:end -->
 
 > 상태 허용값: `Backlog` / `In Progress` / `Merged`
@@ -71,11 +77,12 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
   - 설정 전수 분류(프로젝트/개인/기기)와 위치 확정 — 잠정 `.claude/harness.json`(추적)·`.claude/harness.local.json`(gitignore). Claude Code 가 쓰는 이름과 충돌하지 않는지 확인.
   - 실사용 근거: nextmarket-api 가 `.harness-kit/` 를 추적하는지 (사용자 확인).
   - 산출물: 결론 보고 + ADR-010 개정 + 이 문서의 spec 목록 재배치(사용자 승인). 키트 코드 변경 없음.
+- **결과** (2026-12-14): plugin 조건부 Go(권한·git pre-commit 이 프로젝트에 남음, 커맨드 네임스페이스, 전환 비용) → 복사 유지 + plugin 후속. 설정 위치 확정. nextmarket-api 는 gitignore 모드·혼자·머신 1대. 새 선택지 `.claude/rules/` → 31-04 검토.
 - **참조**: 아래 결정 기록 "update 설계의 전제", ADR-010, `archive/specs/spec-15-01-upgrade-danger-audit/spec.md` (P2 "확정 전 별 research spec 필요")
 
 ### spec-31-02 — 설정 범위 분리와 사용자 소유
 
-- **요점**: 설정을 범위로 나눠 프로젝트 설정은 추적 파일, 개인 설정은 gitignore 파일에 둔다(위치는 31-01 확정). `installed.json` 은 설치 메타만, state 는 사용자 소유.
+- **요점**: 설정을 범위로 나눠 프로젝트 설정은 `.claude/harness.json`(추적), 개인·기기 설정은 `.claude/harness.local.json`(gitignore — 줄은 키트가 추가)에 둔다(31-01 확정, 범위 분류는 31-01 § 결과 Q3). `installed.json` 은 설치 메타만, state 는 사용자 소유.
 - **방향성** (2026-12-14 초안에서 이어받음):
   - 설정 기본값은 코드에, 파일엔 사용자가 정한 값만 (`models` 선례).
   - install 은 설정·state 파일을 없을 때만 만들고, 기존 설정에서 prefix·gitignore 를 읽는다(인자와 다르면 경고 후 파일 값).
@@ -88,7 +95,7 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 
 ### spec-31-03 — settings.json 키트 항목을 명령 경로로 식별
 
-- **요점**: install 머지·uninstall 이 키트 hook 을 이벤트 이름이 아니라 명령 경로(`.harness-kit/hooks/`)로 식별하는 공통 함수를 쓴다. update 의 hook 백업·복원(1a·4b)은 고치지 않는다 — 31-04 에서 지울 코드다. *(31-01 이 plugin Go 면 재설계 또는 제거)*
+- **요점**: install 머지·uninstall 이 키트 hook 을 이벤트 이름이 아니라 명령 경로(`.harness-kit/hooks/`)로 식별하는 공통 함수를 쓴다. update 의 hook 백업·복원(1a·4b)은 고치지 않는다 — 31-04 에서 지울 코드다. *(31-01: plugin 으로 가도 권한이 `settings.json` 에 남고 옛 hook 등록을 지워야 해 재사용)*
 - **방향성**:
   - 키트 항목만 교체, 다른 항목은 어느 이벤트에 있든 보존 → Stop·Notification 되돌림과 "같은 이벤트 안 사용자 hook 소실"(audit Pattern B)을 함께 해결.
   - uninstall 의 `del(.hooks)` → 키트 항목만 제거.
@@ -99,10 +106,11 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 
 ### spec-31-04 — update = install 재실행 (in-place)
 
-- **요점**: update 에서 uninstall 단계와 백업·복원 블록을 지우고, 이전 설치 명단 기준으로 낡은 키트 파일을 제거한 뒤 덮어쓴다. *(31-01 이 plugin Go 면 "plugin 전환·기존 설치 이전" 으로 대체)*
+- **요점**: update 에서 uninstall 단계와 백업·복원 블록을 지우고, 이전 설치 명단 기준으로 낡은 키트 파일을 제거한 뒤 덮어쓴다. *(31-01: 명단 기준 제거는 plugin 전환 때 복사본을 걷어내는 데도 재사용)*
 - **방향성**:
   - 키트 디렉토리(agent·hooks·bin)는 통째 교체, 커맨드는 `installedCommands` 명단 기준.
   - 사용자 설정에서 파생되는 내용(serena 블록)은 키트 fragment 와 분리된 별도 파일로 — ADR-010 예외가 없어지고 `CLAUDE.fragment.md` 가 drift 검사 대상으로 돌아옴(검토).
+  - 상시 fragment 를 사용자 `CLAUDE.md` 마커 블록 대신 키트 소유 `.claude/rules/` 파일로 — `paths` 없는 rule 은 시작 시 `CLAUDE.md` 와 같은 우선순위로 로드(memory 문서). 섞인 파일이 하나 줄어듦(검토, 31-01 Q3).
   - 데이터 이전은 덮어쓰기 전 단계로 고정 (지금 `cleanup.sh` 는 install 뒤).
   - 자기 저장소 동기화를 install 재실행 한 번으로 — 매 커밋 `cp` 와 Icebox "릴리스 때 self re-sync" 흡수(검토).
   - 회귀 테스트 6 케이스(성공 기준 4)를 기존 설치 상태 fixture 로 고정. README "사용자 보존" 절, wiki install-update 갱신.
@@ -133,8 +141,9 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 | 설정 분리·hook 식별 동안 update 를 살릴지 | 임시 연결(uninstall `--keep-state` 가 config 보존, update 가 uninstall 전에 이전, hook 식별 spec 이 update 1a·4b 수정) / update·uninstall 은 31-04 까지 손대지 않음 | **손대지 않음** (2026-12-14 사용자 지적: "uninstall → install 구조가 버그를 만들어 update 가 꼬이는 것 아닌가") | 임시 연결은 버그의 원인인 uninstall → install 구조에 보존 장치를 또 붙이고, 31-04 에서 바로 지울 코드다. base 브랜치 모드라 중간 상태는 배포되지 않는다. 이전 경로도 install 하나로 끝난다. update 경로 보존 검증(성공 기준 5)은 31-04 에서 |
 | phase 번호 | 그대로(번호 ≠ 실행 순서) / 맞바꿈 | 맞바꿈 — 이 phase 32 → 31, 벤치마킹 31 → 32 (2026-12-14 사용자 제안) | 번호를 실행 순서에 맞춤. 두 phase 모두 초안이라 고칠 참조는 현재 문서 8개뿐. 옛 번호가 남은 커밋 제목·PR #244 는 이 행과 phase 머리말로 연결 |
 | update 설계의 전제 | ADR-010 초안 그대로 / 전제 재검토 후 개정 | **재검토 후 개정** (2026-12-14 사용자 요청: "가설·제약 전면 검토") | 틀린 전제 확인 — ① `.harness-kit/` 추적 가정(실제 기본은 gitignore, 0.9.0·0.13.1·spec-17-03 결정도 추적 모드 가정) ② 설정 한 종류 가정 ③ `.harness-kit/` 통째 키트 소유(예외 3개) ④ migration 은 install 뒤 ⑤ uninstall 이 이미 사용자 영역 보존(spec-09-05, 10일 뒤 #82) ⑥ update 는 릴리스를 받음(실제 `main`, 부수). 맞는 전제 — 복원 목록이 버그 원인. 미검토 — 배포 방식. 상세 ADR-010 Context |
-| 설정 위치·범위 | `.harness-kit/harness.config.json` 하나 / 범위 분리 — 프로젝트 설정 추적 파일 + 개인 설정 gitignore 파일 | **범위 분리** (2026-12-14 사용자). 이름은 잠정 `.claude/harness.json`·`.claude/harness.local.json`, 31-01 확정 | 기본 모드에서 `.harness-kit/` 안 설정은 git 에 없다. Claude Code 의 `settings.json`/`settings.local.json` 관례와 같은 축. `.claude/` 아래라 루트를 건드리지 않아 ADR-010 대안 3 의 기각 이유(phase-09 충돌 방어)가 해당하지 않음 |
+| 설정 위치·범위 | `.harness-kit/harness.config.json` 하나 / 범위 분리 — 프로젝트 설정 추적 파일 + 개인 설정 gitignore 파일 | **범위 분리** (2026-12-14 사용자). 이름 `.claude/harness.json`·`.claude/harness.local.json` — 31-01 확정(Claude Code 문서상 충돌 없음) | 기본 모드에서 `.harness-kit/` 안 설정은 git 에 없다. Claude Code 의 `settings.json`/`settings.local.json` 관례와 같은 축. `.claude/` 아래라 루트를 건드리지 않아 ADR-010 대안 3 의 기각 이유(phase-09 충돌 방어)가 해당하지 않음 |
 | 배포 모델·버전 분열 | 리서치 선행 / 기본 모드를 키트 파일 추적으로 바로 전환 / 이번 phase 범위 밖 | **리서치 선행** — spec-31-01 (2026-12-14 사용자) | plugin 이 가능하면 제자리 update 작업(31-03·31-04)의 상당 부분이 버릴 코드가 된다 — 바로 위 "지울 코드는 만들지 않는다" 와 같은 원칙. 설정 범위 분리(31-02)는 어느 길이든 필요 |
+| 배포 방식 (31-01 결과) | 복사 유지 + plugin 후속 / plugin 전환으로 phase 재정의 / 복사 유지 + 키트 파일 추적 기본화 | **복사 유지 + plugin 후속** (2026-12-14 사용자) | plugin 은 조건부 Go — 시제품으로 SessionStart 주입·`bin/` PATH 는 됐으나 권한·git pre-commit 이 프로젝트에 남고 커맨드가 `/<plugin>:<name>` 이 되며 전환 비용이 큼. 실사용(혼자·머신 1대)에서 머신 간 분열은 잠재, 실제 통증은 같은 머신 update. 31-02~31-04 는 plugin 전환 때도 재사용. 추적 기본화는 대상 저장소에 키트 파일 ~65개를 채워 비채택. 재검토 계기: 여러 머신·팀 사용, update 통증 재발 |
 | permissions 관리 | 설치 명단(`installedPermissions`)으로 정확히 교체 / 지금처럼 합집합 유지 | **미정** (spec-31-03 착수 시) | 합집합이면 키트가 뺀 권한이 사용자 파일에 남음 |
 | spec-15-01 의 "확정 전 별 research spec 필요" | research spec 추가 / 생략 | ~~생략 (잠정)~~ → **추가** (2026-12-14 번복) | 처음엔 2026-12-13 재현 2건 + 코드 분석으로 충분하다고 봤으나, 전제 재검토에서 코드 분석이 대상 프로젝트의 기본 모드를 놓쳤음이 드러남 → spec-31-01 |
 
@@ -154,9 +163,9 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 
 ### 시나리오 3: 새 clone (팀원·다른 머신)
 - **Given**: 설치 후 prefix·precheck 를 정하고 개인 설정(uxMode=text)도 바꾼 뒤 커밋
-- **When**: 다른 디렉토리에 clone 하고 31-01 이 정한 절차를 따름
-- **Then**: 프로젝트 설정은 같고 개인 설정은 기본값, `settings.json` 의 hook 이 없는 파일을 가리키지 않으며 키트 버전이 커밋한 쪽과 같음
-- **연관 SPEC**: spec-31-01(절차 결정), 31-02
+- **When**: 다른 디렉토리에 clone 하고 install 실행 (31-01 결정: 복사 유지)
+- **Then**: 프로젝트 설정은 같고 개인 설정은 기본값, install 뒤 `settings.json` 의 hook 이 없는 파일을 가리키지 않음. 키트 버전이 커밋한 쪽과 같은지는 범위 밖(plugin 후속)
+- **연관 SPEC**: spec-31-02
 
 ### 통합 테스트 실행
 ```bash
@@ -167,7 +176,7 @@ bash tests/run.sh
 ## 🔗 의존성
 
 - **선행 phase**: 없음 (벤치마킹 phase-32 와 독립, 순서상 먼저)
-- **외부 시스템**: Claude Code plugin 기능 (31-01 조사 대상)
+- **외부 시스템**: 없음 (Claude Code plugin 은 31-01 조사 후 후속으로)
 - **연관 ADR**:
   - `docs/decisions/ADR-010-update-by-ownership-overwrite.md`
 
@@ -175,10 +184,11 @@ bash tests/run.sh
 
 | 위험 | 영향 | 완화책 |
 |---|---|---|
-| 리서치가 plugin Go 를 냄 | 31-03·31-04 와 phase 제목·성공 기준 3·4 가 크게 바뀜 | 31-01 종료 시 spec 목록 재배치를 사용자 승인으로 확정. 31-02(설정 범위 분리)는 어느 길이든 유지 |
-| 설정 파일을 `.claude/` 로 옮김 | Claude Code 가 쓰는 이름과 충돌하거나 향후 예약될 수 있음 | 31-01 에서 공식 문서로 확인, 이름 확정 |
+| ~~리서치가 plugin Go 를 냄~~ | ~~31-03·31-04 와 phase 제목·성공 기준 3·4 가 크게 바뀜~~ | 해소 (2026-12-14) — 조건부 Go 였으나 복사 유지로 결정, spec 목록 원안 유지 |
+| 설정 파일을 `.claude/` 로 옮김 | Claude Code 가 쓰는 이름과 충돌하거나 향후 예약될 수 있음 | 31-01 에서 문서로 확인 — 현재 충돌 없음. 향후 예약 위험은 남음(낮음) |
+| 로컬 설정 파일이 커밋됨 | 개인 설정이 팀에 퍼짐 | Claude Code 는 자기가 만든 `settings.local.json` 만 자동 gitignore — `.claude/harness.local.json` gitignore 줄은 키트가 추가(31-02) |
 | 기존 설치 이전 순서 오류 | `installed.json` 이 먼저 덮이면 사용자 설정 영구 손실 | 이전을 덮어쓰기 *전* 단계로 고정, 0.22.0 fixture 로 테스트 (성공 기준 5) |
-| 외부 검증 경로 없음 (threads F8) | 기존 사용자 전체에 영향하는 변경을 실사용 프로젝트에서 못 봄 | 릴리스 전 nextmarket-api 수동 update 확인을 Phase Done 조건에 추가할지 31-01 에서 결정 |
+| 외부 검증 경로 없음 (threads F8) | 기존 사용자 전체에 영향하는 변경을 실사용 프로젝트에서 못 봄 | 릴리스 전 nextmarket-api 수동 update 확인을 Phase Done 조건에 추가할지 phase-ship 전에 결정 (31-01 에서 다루지 않음 — Q4 로 nextmarket-api 가 기본 gitignore 모드 사용자임은 확인돼, 대표 시나리오로 쓸 수 있음) |
 | 거버넌스 단어 예산 (hard 까지 98w) | agent.md uxMode 안내 수정이 상한 초과 | 문구 길이 유지, 초과 시 sdd 위임 안내로 축약 |
 | 키트 파일 손 수정 손실 | 사용자가 거버넌스·hook 을 직접 고쳤다면 update 때 잃음 | 지금도 같음. README·update 출력에 규칙 명시 |
 

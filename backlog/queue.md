@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 0/0 spec — (다음: 첫 spec 생성 대기)
+- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 1 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -65,6 +65,7 @@
 > 자동 갱신되지 않습니다 — Icebox 와 동일한 정책.
 
 - **phase-32** — 외부 하네스 벤치마킹 도입 (draft: [`phase-32.md`](phase-32.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-32-01) + 경량 prove 리서치(spec-32-02). phase-31(update 재설계) 완료 후 `sdd phase activate phase-32`. (2026-12-13 사용자 결정 · 2026-12-14 순서 변경 — update 재설계를 먼저 하고 번호도 맞바꿈, 작성 당시 번호는 phase-31)
+- **(후보, 번호 미정) Claude Code plugin 배포 전환** — spec-31-01 판정 조건부 Go(2026-12-14). 키트 코드를 프로젝트 밖(plugin)으로 옮겨 머신 안 버전 분열·update 복사·자기 저장소 `cp` 를 원리적으로 없앰. 조건(입력): ① 권한은 `settings.json` 에 남음 ② git pre-commit 안정 경로 ③ 커맨드 `/<plugin>:<name>` ④ 거버넌스 본문의 `.harness-kit/` 경로 ⑤ 전환 비용(구조 재배치·기존 설치 이전·테스트 재작성·압축 뒤 재주입 실측). **착수 계기**: 여러 머신·팀 사용이 생기거나 phase-31 뒤에도 update 통증이 재발할 때. 근거 → `specs/spec-31-01-delivery-model-research/spec.md` § 결과 (머지 후 archive 경로). (2026-12-14 사용자 결정: 복사 유지 + plugin 후속)
 
 ## ✅ 완료
 
