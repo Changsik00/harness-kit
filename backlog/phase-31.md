@@ -58,6 +58,7 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 <!-- sdd:specs:start -->
 | ID | 슬러그 | 우선순위 | 상태 | 디렉토리 |
 |---|---|:---:|---|---|
+| `spec-31-01` | delivery-model-research | P? | Active | `specs/spec-31-01-delivery-model-research/` |
 <!-- sdd:specs:end -->
 
 > 상태 허용값: `Backlog` / `In Progress` / `Merged`
