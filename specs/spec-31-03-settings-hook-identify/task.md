@@ -57,15 +57,15 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
-- [ ] `sdd doctor` → 원본↔사본 일치, 새 FAIL 없음
-- [ ] 수동 검증: 0.6.3 설치 scratch 에 `update.sh --yes` → 은퇴 deny 없음·모드 유지, 이 저장소 settings 변경 없음
+- [x] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
+- [x] `sdd doctor` → 원본↔사본 일치, 새 FAIL 없음
+- [x] 수동 검증: 0.6.3 설치 scratch 에 `update.sh --yes` → 은퇴 deny 없음 (모드는 update.sh 4b 의 mv 로 600 — 31-04, walkthrough 발견 사항), 이 저장소 settings 변경 없음
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-31-03): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-31-03): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
