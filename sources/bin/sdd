@@ -10,6 +10,8 @@ set -uo pipefail
 SDD_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SDD_BIN_DIR/lib/common.sh"
+# shellcheck source=lib/config.sh
+source "$SDD_BIN_DIR/lib/config.sh"
 # shellcheck source=lib/state.sh
 source "$SDD_BIN_DIR/lib/state.sh"
 # shellcheck source=lib/extend.sh
@@ -73,10 +75,13 @@ sdd — harness-kit 메타 명령
                                 effective: auto 모드면 text, 아니면 저장값 — agent 질의용)
   config director-mode [on|off|toggle]
                                 directorMode 설정 조회/변경 (생략 시 현재값 출력)
-  config models                 director/worker/scout 모델 매핑 조회 (.harness-kit/harness.config.json 기준)
-  config precheck list           precheck 명령 목록 출력
+  config models                 director/worker/scout 모델 매핑 조회 (.claude/harness.json 기준)
+  config precheck list [--raw]   precheck 명령 목록 출력 (--raw: 한 줄에 명령 하나, 없으면 빈 출력)
   config precheck add <command>  precheck 명령 추가 + task.md 동기화
   config precheck remove <index> precheck 명령 제거 (1-기반 index)
+
+                                설정 저장 위치: 프로젝트 .claude/harness.json (git 추적 — prefix·precheck·models),
+                                개인·기기 .claude/harness.local.json (gitignore — uxMode·directorMode·extensions)
 
   task done <num>               task.md 의 N 번 항목을 [x] 로 마킹
 
@@ -407,14 +412,13 @@ _drift_kit_version() {
 
 # 확장(MCP) 권장: 코드 프로젝트인데 코드 인텔리전스 확장(serena) 미설치 시 1 줄 권장
 # - 코드 판정: git tracked 파일 중 LSP 지원 언어 확장자 존재
-# - 설치 판정: installed.json 의 .extensions.serena 존재
+# - 설치 판정: 개인·기기 설정(.claude/harness.local.json)의 .extensions.serena 존재
 # - 조건부 우선 사용 정책 (→ ADR-008, agent.md §6.5)
 _drift_extension_recommend() {
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
-  [ -f "$installed_json" ] || return 1
+  [ -f "$SDD_ROOT/.harness-kit/installed.json" ] || return 1
 
   # 이미 설치됨 → 권장 불필요
-  if jq -e '.extensions.serena' "$installed_json" >/dev/null 2>&1; then
+  if hk_cfg_json "$SDD_CFG_LOCAL" extensions | jq -e 'has("serena")' >/dev/null 2>&1; then
     return 1
   fi
 
@@ -769,9 +773,8 @@ cmd_status() {
   printf "  Last Test:    %s\n" "${last_test:-${C_DIM}없음${C_RST}}"
 
   # directorMode 행 (true 일 때만 출력)
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
   local director_mode
-  director_mode=$(jq -r '.directorMode // false' "$installed_json" 2>/dev/null || echo "false")
+  director_mode=$(hk_cfg_get "$SDD_CFG_LOCAL" directorMode)
   if [ "$director_mode" = "true" ]; then
     printf "  Director Mode: %s\n" "${C_CYN}on${C_RST}"
   fi
@@ -1612,18 +1615,26 @@ cmd_config() {
 _config_precheck() {
   local subsub="${1:-}"; shift || true
   case "$subsub" in
-    list)   _config_precheck_list ;;
+    list)   _config_precheck_list "$@" ;;
     add)    _config_precheck_add "$@" ;;
     remove) _config_precheck_remove "$@" ;;
-    *)      die "사용법: sdd config precheck list|add <command>|remove <index>" ;;
+    *)      die "사용법: sdd config precheck list [--raw]|add <command>|remove <index>" ;;
   esac
 }
 
+# precheck 는 프로젝트 설정 (.claude/harness.json) — spec-31-02
+_precheck_json() { hk_cfg_json "$SDD_CFG_PROJECT" precheck; }
+
 _config_precheck_list() {
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
-  [ -f "$installed_json" ] || die "installed.json 없음: $installed_json"
+  local raw=0
+  [ "${1:-}" = "--raw" ] && raw=1
   local count
-  count=$(jq '.precheck // [] | length' "$installed_json" 2>/dev/null || echo "0")
+  count=$(_precheck_json | jq 'length' 2>/dev/null || echo "0")
+  if [ "$raw" -eq 1 ]; then
+    # 한 줄에 명령 하나, 없으면 빈 출력 — 커맨드 프롬프트·스크립트용
+    [ "$count" -eq 0 ] || _precheck_json | jq -r '.[]'
+    return 0
+  fi
   if [ "$count" -eq 0 ]; then
     echo "precheck: (없음)"
     return 0
@@ -1634,26 +1645,24 @@ _config_precheck_list() {
     printf "  %d. %s\n" "$i" "$cmd"
     i=$((i + 1))
   done <<EOF
-$(jq -r '.precheck // [] | .[]' "$installed_json")
+$(_precheck_json | jq -r '.[]')
 EOF
 }
 
 _config_precheck_add() {
   local command="${1:-}"
   [ -z "$command" ] && die "사용법: sdd config precheck add <command>"
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
-  [ -f "$installed_json" ] || die "installed.json 없음: $installed_json"
 
-  local already
-  already=$(jq --arg cmd "$command" '.precheck // [] | any(. == $cmd)' "$installed_json" 2>/dev/null || echo "false")
+  local current already
+  current="$(_precheck_json)"
+  already=$(echo "$current" | jq --arg cmd "$command" 'any(. == $cmd)' 2>/dev/null || echo "false")
   if [ "$already" = "true" ]; then
     warn "중복 skip: '$command' 이미 등록됨"
     return 0
   fi
 
-  local tmp
-  tmp=$(jq --arg cmd "$command" '.precheck = ((.precheck // []) + [$cmd])' "$installed_json" 2>/dev/null) || die "installed.json 갱신 실패"
-  echo "$tmp" > "$installed_json"
+  hk_cfg_set "$SDD_CFG_PROJECT" precheck "$(echo "$current" | jq -c --arg cmd "$command" '. + [$cmd]')" \
+    || die "${SDD_CFG_PROJECT#$SDD_ROOT/} 갱신 실패"
   ok "precheck 추가: $command"
   _sync_precheck_task_marker
 }
@@ -1661,18 +1670,16 @@ _config_precheck_add() {
 _config_precheck_remove() {
   local index="${1:-}"
   [ -z "$index" ] && die "사용법: sdd config precheck remove <index> (1-기반)"
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
-  [ -f "$installed_json" ] || die "installed.json 없음: $installed_json"
 
-  local count
-  count=$(jq '.precheck // [] | length' "$installed_json" 2>/dev/null || echo "0")
+  local current count
+  current="$(_precheck_json)"
+  count=$(echo "$current" | jq 'length' 2>/dev/null || echo "0")
   if [ "$index" -lt 1 ] || [ "$index" -gt "$count" ]; then
     die "범위 오류: index=$index (허용: 1~$count)"
   fi
 
-  local tmp
-  tmp=$(jq --argjson i "$((index - 1))" '.precheck |= del(.[$i])' "$installed_json" 2>/dev/null) || die "installed.json 갱신 실패"
-  echo "$tmp" > "$installed_json"
+  hk_cfg_set "$SDD_CFG_PROJECT" precheck "$(echo "$current" | jq -c --argjson i "$((index - 1))" 'del(.[$i])')" \
+    || die "${SDD_CFG_PROJECT#$SDD_ROOT/} 갱신 실패"
   ok "precheck 제거: index $index"
   _sync_precheck_task_marker
 }
@@ -1690,9 +1697,8 @@ _sync_precheck_task_marker() {
     return 0
   fi
 
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
   local count
-  count=$(jq '.precheck // [] | length' "$installed_json" 2>/dev/null || echo "0")
+  count=$(_precheck_json | jq 'length' 2>/dev/null || echo "0")
 
   local content
   if [ "$count" -eq 0 ]; then
@@ -1710,29 +1716,26 @@ _sync_precheck_task_marker() {
       fi
       i=$((i + 1))
     done <<EOF
-$(jq -r '.precheck // [] | .[]' "$installed_json")
+$(_precheck_json | jq -r '.[]')
 EOF
   fi
 
   sdd_marker_replace "$task_file" "precheck" "$content"
 }
 
+# uxMode·directorMode 는 개인·기기 설정 (.claude/harness.local.json) — spec-31-02
 _config_ux_mode() {
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
-  [ -f "$installed_json" ] || die "installed.json 없음: $installed_json"
-
   local value="${1:-}"
+  local current
+  current="$(hk_cfg_get "$SDD_CFG_LOCAL" uxMode)"
   if [ -z "$value" ]; then
-    local current
-    current=$(jq -r '.uxMode // "interactive"' "$installed_json" 2>/dev/null || echo "interactive")
     echo "uxMode: $current"
     return 0
   fi
 
   # effective: auto 모드면 text 강제(논블로킹·기본값), 아니면 저장값 (ADR-009 규약 2)
   if [ "$value" = "effective" ]; then
-    local current mode
-    current=$(jq -r '.uxMode // "interactive"' "$installed_json" 2>/dev/null || echo "interactive")
+    local mode
     mode="$(state_get mode)"
     if [ "$mode" = "auto" ]; then
       echo "text"
@@ -1745,8 +1748,6 @@ _config_ux_mode() {
   case "$value" in
     interactive|text) ;;
     toggle)
-      local current
-      current=$(jq -r '.uxMode // "interactive"' "$installed_json" 2>/dev/null || echo "interactive")
       if [ "$current" = "interactive" ]; then
         value="text"
       else
@@ -1756,20 +1757,15 @@ _config_ux_mode() {
     *) die "허용된 값: interactive | text | toggle | effective (입력: $value)" ;;
   esac
 
-  local tmp
-  tmp=$(jq --arg v "$value" '.uxMode = $v' "$installed_json" 2>/dev/null) || die "installed.json 갱신 실패"
-  echo "$tmp" > "$installed_json"
+  hk_cfg_set "$SDD_CFG_LOCAL" uxMode "\"$value\"" || die "${SDD_CFG_LOCAL#$SDD_ROOT/} 갱신 실패"
   ok "uxMode = $value"
 }
 
 _config_director_mode() {
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
-  [ -f "$installed_json" ] || die "installed.json 없음: $installed_json"
-
   local value="${1:-}"
+  local current
+  current="$(hk_cfg_get "$SDD_CFG_LOCAL" directorMode)"
   if [ -z "$value" ]; then
-    local current
-    current=$(jq -r '.directorMode // false' "$installed_json" 2>/dev/null || echo "false")
     echo "directorMode: $current"
     return 0
   fi
@@ -1778,8 +1774,6 @@ _config_director_mode() {
     on)  value="true" ;;
     off) value="false" ;;
     toggle)
-      local current
-      current=$(jq -r '.directorMode // false' "$installed_json" 2>/dev/null || echo "false")
       if [ "$current" = "true" ]; then
         value="false"
       else
@@ -1789,9 +1783,7 @@ _config_director_mode() {
     *) die "허용된 값: on | off | toggle (입력: $value)" ;;
   esac
 
-  local tmp
-  tmp=$(jq --argjson v "$value" '.directorMode = $v' "$installed_json" 2>/dev/null) || die "installed.json 갱신 실패"
-  echo "$tmp" > "$installed_json"
+  hk_cfg_set "$SDD_CFG_LOCAL" directorMode "$value" || die "${SDD_CFG_LOCAL#$SDD_ROOT/} 갱신 실패"
   if [ "$value" = "true" ]; then
     ok "directorMode = on"
   else
@@ -1800,21 +1792,13 @@ _config_director_mode() {
 }
 
 _config_models() {
-  # 조회 전용 — 변경은 .harness-kit/harness.config.json 직접 편집 (SSOT)
-  # 기본값: director=opus, worker=sonnet, scout=haiku
-  # 하위 호환: .harness-kit 쪽에 없으면 구 위치 $SDD_ROOT/harness.config.json 폴백
-  local config_json="$SDD_ROOT/.harness-kit/harness.config.json"
-  [ -f "$config_json" ] && jq -e '.models' "$config_json" >/dev/null 2>&1 || config_json="$SDD_ROOT/harness.config.json"
-  local director worker scout
-  if [ -f "$config_json" ]; then
-    director=$(jq -r '.models.director // "opus"' "$config_json" 2>/dev/null || echo "opus")
-    worker=$(jq -r '.models.worker // "sonnet"' "$config_json" 2>/dev/null || echo "sonnet")
-    scout=$(jq -r '.models.scout // "haiku"' "$config_json" 2>/dev/null || echo "haiku")
-  else
-    director="opus"
-    worker="sonnet"
-    scout="haiku"
-  fi
+  # 조회 전용 — 변경은 프로젝트 설정 .claude/harness.json 의 models 직접 편집
+  # 기본값(키 없을 때): director=opus, worker=sonnet, scout=haiku (lib/config.sh hk_cfg_default)
+  local models director worker scout
+  models="$(hk_cfg_json "$SDD_CFG_PROJECT" models)"
+  director=$(echo "$models" | jq -r '.director // "opus"' 2>/dev/null || echo "opus")
+  worker=$(echo "$models" | jq -r '.worker // "sonnet"' 2>/dev/null || echo "sonnet")
+  scout=$(echo "$models" | jq -r '.scout // "haiku"' 2>/dev/null || echo "haiku")
   printf "  %-12s %s\n" "director:" "$director"
   printf "  %-12s %s\n" "worker:"   "$worker"
   printf "  %-12s %s\n" "scout:"    "$scout"
@@ -2871,15 +2855,12 @@ cmd_doctor() {
   _check_file ".claude/settings.json" ".claude/settings.json" "install.sh 재실행 또는 수동 생성"
 
   printf "\n설정\n"
-  local _dm_json="$SDD_ROOT/.harness-kit/installed.json"
-  if [ -f "$_dm_json" ]; then
-    local dm
-    dm=$(jq -r '.directorMode // false' "$_dm_json" 2>/dev/null || echo "false")
-    if [ "$dm" = "true" ]; then
-      _doc_pass "directorMode = on"
-    else
-      _doc_pass "directorMode = off (비활성 — /hk-director on 으로 활성화)"
-    fi
+  local dm
+  dm="$(hk_cfg_get "$SDD_CFG_LOCAL" directorMode)"
+  if [ "$dm" = "true" ]; then
+    _doc_pass "directorMode = on"
+  else
+    _doc_pass "directorMode = off (비활성 — /hk-director on 으로 활성화)"
   fi
 
   printf "\n훅 파일\n"

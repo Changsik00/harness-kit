@@ -16,7 +16,8 @@ FIXTURES_TO_CLEAN=()
 trap 'for d in "${FIXTURES_TO_CLEAN[@]:-}"; do [ -n "$d" ] && [ -d "$d" ] && rm -rf "$d"; done' EXIT
 
 _set_mode() { local t; t=$(mktemp); jq --arg v "$2" '.mode=$v' "$1/.claude/state/current.json" > "$t" && mv "$t" "$1/.claude/state/current.json"; }
-_set_ux()   { local t; t=$(mktemp); jq --arg v "$2" '.uxMode=$v' "$1/.harness-kit/installed.json" > "$t" && mv "$t" "$1/.harness-kit/installed.json"; }
+# uxMode 는 개인·기기 설정 .claude/harness.local.json (spec-31-02)
+_set_ux()   { local t f="$1/.claude/harness.local.json"; t=$(mktemp); [ -f "$f" ] || echo '{}' > "$f"; jq --arg v "$2" '.uxMode=$v' "$f" > "$t" && mv "$t" "$f"; }
 _sdd()      { local fx="$1"; shift; ( cd "$fx" && bash .harness-kit/bin/sdd "$@" ); }
 
 echo "═══════════════════════════════════════════════════════"

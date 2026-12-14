@@ -21,6 +21,8 @@ tests/fixtures/_target/
 
 # Personal Claude Code overrides (should never be committed)
 .claude/settings.local.json
+# harness-kit 개인·기기 설정 (uxMode·directorMode·extensions — spec-31-02)
+.claude/harness.local.json
 
 # install.sh / uninstall.sh 가 만드는 백업 디렉토리
 .harness-backup-*/

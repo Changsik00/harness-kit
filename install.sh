@@ -96,6 +96,11 @@ KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 KIT_VERSION="$(jq -r '.version' "$KIT_DIR/version.json" 2>/dev/null || echo "unknown")"
 
+# 사용자 설정 파일 함수 (spec-31-02, ADR-010) — source 만으로 부작용 없음
+# shellcheck source=sources/bin/lib/config.sh
+. "$KIT_DIR/sources/bin/lib/config.sh"
+HK_CFG_PROJECT="$TARGET/$HK_CFG_PROJECT_REL"
+
 # ============================================================
 # 3. 사전 점검
 # ============================================================
@@ -162,7 +167,7 @@ ${C_BLU}━━━━━━━━━━━━━━━━━━━━━━━━
   - specs/                              (실제 spec 작업 = work log)
 
 생성할 파일:
-  - .harness-kit/installed.json         (설치 버전 기록)
+  - .harness-kit/installed.json         (설치 메타 — 키트 소유)
   - telegram.sh / discord.sh            (알림 채널 런처, 프로젝트 루트)
   - .env.telegram.example               (텔레그램 토큰 템플릿, 루트)
   - .env.discord.example                (디스코드 토큰 템플릿, 루트)
@@ -170,7 +175,11 @@ ${C_BLU}━━━━━━━━━━━━━━━━━━━━━━━━
 머지/추가할 파일:
   - .claude/settings.json               (jq 머지)
   - CLAUDE.md                           (HARNESS-KIT 블록 추가)
-  - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord)
+  - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord + .claude/harness.local.json)
+
+사용자 소유 (있으면 쓰지 않음):
+  - .claude/harness.json                (프로젝트 설정, git 추적 — 기본값과 다른 값이 있을 때만 생성)
+  - .claude/harness.local.json          (개인·기기 설정, gitignore — sdd config 가 생성)
 
 모드: $([ $DRY_RUN -eq 1 ] && echo 'DRY RUN (실제 변경 없음)' || echo '실제 설치')
 Hooks: $([ $NO_HOOKS -eq 1 ] && echo '설치 안 함' || echo '설치')
@@ -186,21 +195,56 @@ if [ $ASSUME_YES -eq 0 ] && [ $DRY_RUN -eq 0 ]; then
 fi
 
 # ============================================================
-# 5. prefix UX — backlog/specs 경로 설정
+# 4b. 기존 설정 이전 (spec-31-02, ADR-010) — 어떤 파일도 쓰기 전에
+#     installed.json·.harness-kit/harness.config.json 의 사용자 설정 → .claude/harness*.json
+#     대상에 이미 있는 키는 덮지 않음, 기본값은 옮기지 않음, 여러 번 실행해도 같음
 # ============================================================
-if [ $ASSUME_YES -eq 0 ] && [ -z "$HK_PREFIX" ] && [ $DRY_RUN -eq 0 ]; then
+if [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} 기존 설정 이전 (installed.json·harness.config.json → $HK_CFG_PROJECT_REL·$HK_CFG_LOCAL_REL, 있을 때만)"
+else
+  hk_cfg_migrate "$TARGET" || die "설정 이전 실패 — $HK_CFG_PROJECT_REL·$HK_CFG_LOCAL_REL 와 .harness-kit/installed.json 을 확인하세요"
+fi
+
+# ============================================================
+# 5. prefix UX — backlog/specs 경로 설정
+#    프로젝트 설정(.claude/harness.json)이 있으면 그 값을 따른다 (사용자 소유 — 인자로 바꾸지 않음)
+# ============================================================
+_HK_CFG_EXISTS=0
+if [ -f "$HK_CFG_PROJECT" ]; then
+  _HK_CFG_EXISTS=1
+  _cfg_bd="$(hk_cfg_get "$HK_CFG_PROJECT" backlogDir)"
+  _cfg_sd="$(hk_cfg_get "$HK_CFG_PROJECT" specsDir)"
+  _cfg_gi="$(hk_cfg_get "$HK_CFG_PROJECT" gitignore)"
+  if [ -n "$HK_PREFIX" ] && { [ "${HK_PREFIX}backlog" != "$_cfg_bd" ] || [ "${HK_PREFIX}specs" != "$_cfg_sd" ]; }; then
+    warn "--prefix ${HK_PREFIX} 무시 — 기존 $HK_CFG_PROJECT_REL 의 경로(${_cfg_bd}, ${_cfg_sd})를 따릅니다. 바꾸려면 그 파일을 고치세요"
+  fi
+  if [ $HK_GITIGNORE -ne -1 ]; then
+    _arg_gi="true"; [ $HK_GITIGNORE -eq 0 ] && _arg_gi="false"
+    if [ "$_arg_gi" != "$_cfg_gi" ]; then
+      warn "gitignore 인자 무시 — 기존 $HK_CFG_PROJECT_REL 의 gitignore=${_cfg_gi} 를 따릅니다. 바꾸려면 그 파일을 고치세요"
+    fi
+  fi
+  BACKLOG_DIR="$_cfg_bd"
+  SPECS_DIR="$_cfg_sd"
+  if [ "$_cfg_gi" = "false" ]; then HK_GITIGNORE=0; else HK_GITIGNORE=1; fi
+  log "프로젝트 설정 사용: $HK_CFG_PROJECT_REL (backlog=${BACKLOG_DIR}, specs=${SPECS_DIR}, gitignore=${_cfg_gi})"
+fi
+
+if [ $_HK_CFG_EXISTS -eq 0 ] && [ $ASSUME_YES -eq 0 ] && [ -z "$HK_PREFIX" ] && [ $DRY_RUN -eq 0 ]; then
   echo ""
   printf "  backlog/, specs/ 기본 경로를 사용합니다.\n"
   printf "  변경하려면 prefix 입력 (예: hk-) [Enter = 기본값]: "
   read -r HK_PREFIX < /dev/tty 2>/dev/null || HK_PREFIX=""
 fi
 
-if [ -n "$HK_PREFIX" ]; then
-  BACKLOG_DIR="${HK_PREFIX}backlog"
-  SPECS_DIR="${HK_PREFIX}specs"
-else
-  BACKLOG_DIR="backlog"
-  SPECS_DIR="specs"
+if [ $_HK_CFG_EXISTS -eq 0 ]; then
+  if [ -n "$HK_PREFIX" ]; then
+    BACKLOG_DIR="${HK_PREFIX}backlog"
+    SPECS_DIR="${HK_PREFIX}specs"
+  else
+    BACKLOG_DIR="backlog"
+    SPECS_DIR="specs"
+  fi
 fi
 
 # ============================================================
@@ -520,6 +564,8 @@ else
   [ "$_hk_self_host" -eq 0 ] && _gi_ensure "$_hk_pat" "$_hk_line"
   _gi_ensure '^\.harness-backup-\*/$'  '.harness-backup-*/'
   _gi_ensure '^\.claude/state/$'       '.claude/state/'
+  # 개인·기기 설정 — 모드 무관 항상 (Claude Code 는 자기가 만든 settings.local.json 만 자동 gitignore)
+  _gi_ensure '^\.claude/harness\.local\.json$' '.claude/harness.local.json'
   # 알림 채널 토큰 파일 — 실수 커밋 방지 (uninstall.sh §7 이 함께 제거)
   _gi_ensure '^\.env\.telegram$'       '.env.telegram'
   _gi_ensure '^\.env\.discord$'        '.env.discord'
@@ -554,26 +600,29 @@ else
   "kitVersion": "$KIT_VERSION",
   "kitOrigin": "$_kit_origin",
   "installedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "uxMode": "interactive",
   "installedCommands": $_cmd_json
 }
 EOF
   ok "installed.json 작성 완료"
 fi
 
-log "harness.config.json 작성"
-HK_CONFIG="$TARGET/.harness-kit/harness.config.json"
-if [ $DRY_RUN -eq 1 ]; then
-  echo "${C_DIM}[dry-run]${C_RST} write $HK_CONFIG"
+log "프로젝트 설정 ($HK_CFG_PROJECT_REL)"
+if [ $_HK_CFG_EXISTS -eq 1 ]; then
+  ok "$HK_CFG_PROJECT_REL 있음 — 쓰지 않음 (사용자 소유)"
+elif [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} $HK_CFG_PROJECT_REL — 기본값과 다른 값(prefix·gitignore)이 있으면 생성"
 else
+  # hk_cfg_set 은 기본값을 쓰지 않는다 — 기본값뿐이면 파일이 생기지 않음
   _gi_bool="true"; [ $HK_GITIGNORE -eq 0 ] && _gi_bool="false"
-  if [ -n "$HK_PREFIX" ]; then
-    printf '{"backlogDir":"%s","specsDir":"%s","gitignore":%s}\n' \
-      "$BACKLOG_DIR" "$SPECS_DIR" "$_gi_bool" > "$HK_CONFIG"
+  hk_cfg_set "$HK_CFG_PROJECT" backlogDir "\"$BACKLOG_DIR\"" \
+    && hk_cfg_set "$HK_CFG_PROJECT" specsDir "\"$SPECS_DIR\"" \
+    && hk_cfg_set "$HK_CFG_PROJECT" gitignore "$_gi_bool" \
+    || die "$HK_CFG_PROJECT_REL 작성 실패"
+  if [ -f "$HK_CFG_PROJECT" ]; then
+    ok "$HK_CFG_PROJECT_REL 작성 (git 에 커밋하세요 — 팀·새 clone 이 같은 설정을 씀)"
   else
-    printf '{"gitignore":%s}\n' "$_gi_bool" > "$HK_CONFIG"
+    ok "$HK_CFG_PROJECT_REL 생략 — 모두 기본값"
   fi
-  ok "harness.config.json 작성 완료"
 fi
 
 log "초기 state 파일 작성"

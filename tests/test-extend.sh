@@ -70,7 +70,7 @@ run_extend() {
 }
 
 get_ext_scope() {
-  jq -r '.extensions.serena.scope // empty' "$1/.harness-kit/installed.json" 2>/dev/null || echo ""
+  jq -r '.extensions.serena.scope // empty' "$1/.claude/harness.local.json" 2>/dev/null || echo ""
 }
 
 # ─────────────────────────────────────────────────────────
@@ -127,7 +127,7 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────
-# T4: 정상 설치(기본 스코프=local) → 등록 + installed.json 기록
+# T4: 정상 설치(기본 스코프=local) → 등록 + .claude/harness.local.json 기록
 # ─────────────────────────────────────────────────────────
 echo ""
 echo "T4: 정상 설치(기본 local) → 등록 + 기록"
@@ -137,7 +137,7 @@ OUT4=$(run_extend "$F4" "$S4" serena); RC4=$?   # --scope 생략 → 기본 loca
 SCOPE4=$(get_ext_scope "$F4")
 ADDS4=0; [ -f "$S4/log" ] && ADDS4=$(grep -c "^add " "$S4/log" 2>/dev/null || echo 0)
 if [ "$RC4" -eq 0 ] && [ "$SCOPE4" = "local" ] && [ "$ADDS4" -eq 1 ]; then
-  ok "정상 설치: 기본 local 등록(add 1회) + installed.json 기록"
+  ok "정상 설치: 기본 local 등록(add 1회) + .claude/harness.local.json 기록"
 else
   fail "설치 실패 — rc=$RC4, scope='$SCOPE4', adds=$ADDS4, 출력: $OUT4"
 fi
@@ -159,7 +159,7 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────
-# T6: --remove → claude mcp remove + installed.json 흔적 제거
+# T6: --remove → claude mcp remove + .claude/harness.local.json 흔적 제거
 # ─────────────────────────────────────────────────────────
 echo ""
 echo "T6: --remove → 등록 해제 + 기록 제거"
@@ -170,7 +170,7 @@ OUT6=$(run_extend "$F6" "$S6" serena --remove); RC6=$?
 SCOPE6=$(get_ext_scope "$F6")
 STATE6_EXISTS="no"; [ -f "$S6/state" ] && STATE6_EXISTS="yes"
 if [ "$RC6" -eq 0 ] && [ "$STATE6_EXISTS" = "no" ] && [ -z "$SCOPE6" ]; then
-  ok "remove: 등록 해제(state 제거) + installed.json 흔적 제거"
+  ok "remove: 등록 해제(state 제거) + .claude/harness.local.json 흔적 제거"
 else
   fail "remove 실패 — rc=$RC6, state존재=$STATE6_EXISTS, scope='$SCOPE6', 출력: $OUT6"
 fi

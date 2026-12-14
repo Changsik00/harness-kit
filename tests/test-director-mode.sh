@@ -6,8 +6,8 @@
 #   T01: sources/commands/hk-director.md 파일 존재 + frontmatter description 포함
 #   T02: .claude/commands/hk-director.md 미러 존재 + sources 와 동일 내용
 #   T03: sdd config director-mode (인수 없음) → directorMode: 포함 출력
-#   T04: sdd config director-mode on → installed.json directorMode=true
-#   T05: sdd config director-mode off → installed.json directorMode=false
+#   T04: sdd config director-mode on → harness.local.json directorMode=true
+#   T05: sdd config director-mode off → harness.local.json directorMode=false
 #   T06: sdd config director-mode toggle (off→on) → true 로 반전
 #   T07: sdd config director-mode toggle (on→off) → false 로 반전
 #   T08: sdd status (directorMode=true) → Director Mode 행 포함
@@ -52,9 +52,10 @@ run_sdd() {
   ( cd "$fx" && HARNESS_DRIFT_FETCH=0 bash "$SDD" "$@" 2>&1 )
 }
 
+# 저장값 — 개인·기기 설정 .claude/harness.local.json (spec-31-02). 키·파일 없음 = false
 get_director_mode() {
   local fx="$1"
-  jq -r '.directorMode // false' "$fx/.harness-kit/installed.json" 2>/dev/null || echo "false"
+  jq -r '.directorMode // false' "$fx/.claude/harness.local.json" 2>/dev/null || echo "false"
 }
 
 # ─────────────────────────────────────────────────────────
@@ -105,26 +106,26 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────
-# T04: sdd config director-mode on → installed.json directorMode=true
+# T04: sdd config director-mode on → harness.local.json directorMode=true
 # ─────────────────────────────────────────────────────────
 echo ""
-echo "T04: sdd config director-mode on → installed.json directorMode=true"
+echo "T04: sdd config director-mode on → harness.local.json directorMode=true"
 F04=$(make_fixture)
 FIXTURES_TO_CLEAN+=("$F04")
 
 run_sdd "$F04" config director-mode on >/dev/null
 ACTUAL04=$(get_director_mode "$F04")
 if [ "$ACTUAL04" = "true" ]; then
-  ok "installed.json directorMode=true 갱신됨"
+  ok "harness.local.json directorMode=true 갱신됨"
 else
   fail "directorMode on 설정 실패 — 예상: true, 실제: $ACTUAL04"
 fi
 
 # ─────────────────────────────────────────────────────────
-# T05: sdd config director-mode off → installed.json directorMode=false
+# T05: sdd config director-mode off → harness.local.json directorMode=false
 # ─────────────────────────────────────────────────────────
 echo ""
-echo "T05: sdd config director-mode off → installed.json directorMode=false"
+echo "T05: sdd config director-mode off → harness.local.json directorMode=false"
 F05=$(make_fixture)
 FIXTURES_TO_CLEAN+=("$F05")
 
@@ -132,7 +133,7 @@ run_sdd "$F05" config director-mode on >/dev/null
 run_sdd "$F05" config director-mode off >/dev/null
 ACTUAL05=$(get_director_mode "$F05")
 if [ "$ACTUAL05" = "false" ]; then
-  ok "installed.json directorMode=false 갱신됨"
+  ok "harness.local.json directorMode=false 갱신됨"
 else
   fail "directorMode off 설정 실패 — 예상: false, 실제: $ACTUAL05"
 fi
@@ -152,7 +153,7 @@ ACTUAL06=$(get_director_mode "$F06")
 if [ "$ACTUAL06" = "true" ]; then
   ok "toggle: off → on 반전 확인"
 else
-  fail "toggle off→on 실패 — installed: $ACTUAL06, 출력: $OUT06"
+  fail "toggle off→on 실패 — 저장값: $ACTUAL06, 출력: $OUT06"
 fi
 
 # ─────────────────────────────────────────────────────────
@@ -169,7 +170,7 @@ ACTUAL07=$(get_director_mode "$F07")
 if [ "$ACTUAL07" = "false" ]; then
   ok "toggle: on → off 반전 확인"
 else
-  fail "toggle on→off 실패 — installed: $ACTUAL07, 출력: $OUT07"
+  fail "toggle on→off 실패 — 저장값: $ACTUAL07, 출력: $OUT07"
 fi
 
 # ─────────────────────────────────────────────────────────
@@ -250,19 +251,19 @@ for ROLE in director worker scout; do
   fi
 done
 
-# T12b: models 값은 .harness-kit/harness.config.json (SSOT) 에서 읽는다
+# T12b: models 값은 프로젝트 설정 .claude/harness.json 에서 읽는다 (spec-31-02)
 echo ""
-echo "T12b: config models 는 .harness-kit/harness.config.json 의 models 를 읽는다"
+echo "T12b: config models 는 .claude/harness.json 의 models 를 읽는다"
 F12B=$(make_fixture)
 FIXTURES_TO_CLEAN+=("$F12B")
-printf '{"gitignore":true,"models":{"director":"dir-x","worker":"wrk-y","scout":"sct-z"}}\n' \
-  > "$F12B/.harness-kit/harness.config.json"
+printf '{"models":{"director":"dir-x","worker":"wrk-y","scout":"sct-z"}}\n' \
+  > "$F12B/.claude/harness.json"
 OUT12B=$(run_sdd "$F12B" config models 2>&1)
 for V in dir-x wrk-y sct-z; do
   if echo "$OUT12B" | grep -q "$V"; then
-    ok "config models 가 .harness-kit config 값 반영: $V"
+    ok "config models 가 프로젝트 설정 값 반영: $V"
   else
-    fail "config models 가 .harness-kit config 무시: $V — 실제: $OUT12B"
+    fail "config models 가 프로젝트 설정 무시: $V — 실제: $OUT12B"
   fi
 done
 
