@@ -31,10 +31,10 @@
 ## Task 3: Q2·Q3·Q4
 
 ### 3-1. 버전 분열 대책·설정 범위·실사용 근거
-- [ ] Q2: 후보 (가)(나)(다)의 새 clone 절차·비용 비교 — 키트 코드 위치 근거
-- [ ] Q3: 설정 키 전수 분류표, `.claude/` 아래 잠정 이름의 충돌 여부(공식 문서), 로컬 파일 gitignore 주체
-- [ ] Q4: 사용자에게 nextmarket-api 추적 여부·사용 인원 확인
-- [ ] Commit: `docs(spec-31-01): record version-skew options, settings scopes and usage facts`
+- [x] Q2: 후보 (가)(나)(다)의 새 clone 절차·비용 비교 — 키트 코드 위치 근거
+- [x] Q3: 설정 키 전수 분류표, `.claude/` 아래 잠정 이름의 충돌 여부(공식 문서), 로컬 파일 gitignore 주체
+- [x] Q4: 사용자에게 nextmarket-api 추적 여부·사용 인원 확인
+- [x] Commit: `docs(spec-31-01): record version-skew options, settings scopes and usage facts`
 
 ---
 

@@ -164,3 +164,40 @@ bash tests/run.sh                    # 문서 변경 회귀 (ADR 검사·wiki �
 | 1d 압축 뒤 재주입·늦은 로드 | 미확인 (문서 근거만) | 비대화로 재현 어려움. 문서: `compact` 매처 존재, 늦게 로드된 plugin 의 hook 컨텍스트는 첫 프롬프트에 빠질 수 있음 |
 
 **Q1 판정 갱신**: 1d·1c(Claude 안)·1a(충돌 없을 때)가 시제품으로 확인돼 No-Go 조건에 해당하지 않는다. 남는 프로젝트 쪽 키트 몫은 ① `settings.json` 의 권한(allow·deny·ask)과 plugin 활성화 항목 ② `.git/hooks/pre-commit` 블록(경로 안정화 방식 미확인) — 요구사항 5 의 Go 기준(0~1개)을 넘으므로 **조건부 Go**. 조건은 Q2·결론에서 정리한다.
+
+### Q2 — 버전 분열을 어떻게 막는가
+
+기본 모드(`.harness-kit/` gitignore)에서 추적되는 키트 몫: `.claude/commands/` 23개, `settings.json` hook 등록·권한, `CLAUDE.md` 블록. 무시되는 키트 몫: `.harness-kit/` 의 agent(108K)·hooks(88K)·bin(180K) (이 저장소 실측 `du`, 커맨드 132K, 추적 파일 65개).
+
+| 안 | 새 clone 절차 | 머신 안 일관성 | 머신 사이 일관성 | 비용 |
+|---|---|---|---|---|
+| (가) 기본 모드를 키트 파일 추적으로 | clone 만으로 끝 | 보장 (git 이 한 덩어리로 옮김) | 보장 (커밋된 버전) | 대상 저장소에 키트 파일 ~65개·~500K 커밋, update 마다 큰 diff(PR 잡음). 이미 `--no-gitignore` 로 가능한 모드라 기본값만 바뀜 |
+| (나) 무시 모드 유지 + 추적되는 등록이 스크립트 부재를 견딤 | clone 후 install | 보장 안 됨 (새 등록 + 옛 스크립트 조합 그대로) | 보장 안 됨 | hook 명령마다 부재 검사 래퍼. 증상(오류)만 숨기고 분열은 남음 |
+| (다) plugin | clone 후 `claude plugin install … --scope project` 1회 + 폴더 신뢰 (Q1 1f) | 보장 (커맨드·hook·sdd 가 한 plugin 버전) | 프로젝트 settings 로 버전 고정 미기재 — 대신 프로젝트 설정에 기대 키트 버전을 적고 SessionStart 가 비교해 경고하는 방식이 가능(판단) | Q1 의 부분 항목들 — 커맨드 네임스페이스, 거버넌스 본문 경로 재작성, 권한·pre-commit 은 프로젝트에 남음, `sources/` 재배치, 기존 설치 이전, install.sh 기반 테스트 재작성 |
+
+판단: (나)는 분열을 해결하지 않아 제외. (가)는 가장 단순하고 확실하지만 대상 저장소를 키트 파일로 채운다. (다)는 머신 안 분열을 원리적으로 없애지만 전환 비용이 가장 크다.
+
+### Q3 — 설정 범위와 위치
+
+| 설정 | 지금 위치 | 범위 | 이유 |
+|---|---|---|---|
+| `backlogDir`·`specsDir` (prefix) | `harness.config.json` | 프로젝트 | sdd 가 작업 디렉토리를 찾는 키 — 사람마다 다르면 다른 디렉토리를 봄 |
+| `gitignore` (설치 방식 선택) | `harness.config.json` | 프로젝트 | 설치 모드 자체. plugin 이면 의미가 사라짐 |
+| `precheck` | `installed.json` | 프로젝트 | 프로젝트 빌드 도구의 명령(`npm run lint` 등) |
+| `models` (director·worker·scout) | `harness.config.json` | 프로젝트 (판단) | 팀 관례. 개인 비용 선호로 덮어쓸 여지 — 로컬 파일 덮어쓰기는 수요가 생기면 |
+| `uxMode` | `installed.json` | 개인 | 질문 패널 선호 |
+| `directorMode` | `installed.json` | 개인 (판단) | 작업 방식·비용 선택 |
+| `extensions` (serena 설치 기록) | `installed.json` | 기기 | `claude mcp add --scope local\|user` 등록이 머신 단위 (ADR-007) |
+| state (`.claude/state/`) | 그대로 | 개인·기기 | 이미 gitignore |
+| kitVersion·kitOrigin·installedAt·installedCommands | `installed.json` | 키트 소유 (설치 메타) | plugin 이면 plugin 버전이 대신함 |
+
+위치: 잠정 이름 .claude/harness.json(추적)·.claude/harness.local.json(gitignore) 은 문서상 충돌 없음 — Claude Code 가 `.claude/` 에 정의한 이름은 `settings.json`·`settings.local.json`·`CLAUDE.md`·`AGENTS.md`·`rules/`·`skills/`·`commands/`·`agents/`·`worktrees/` 이고 `harness.*` 는 없다(memory·settings·skills 문서). Claude Code 의 자동 gitignore 는 자기가 만든 `settings.local.json` 에만 적용되므로, **로컬 설정 파일의 gitignore 는 키트가 넣어야 한다**(install, 또는 sdd 가 그 파일을 처음 만들 때). 근거: settings ("Claude Code keeps it out of git when it creates the file; if you create it by hand, add it to `.gitignore` yourself").
+
+**새로 찾은 선택지 — `.claude/rules/`**: rule 파일 중 `paths` frontmatter 가 없는 것은 "loaded at launch with the same priority as `.claude/CLAUDE.md`"(memory). 복사 방식을 유지하더라도 상시 fragment 를 사용자 `CLAUDE.md` 에 마커 블록으로 끼우는 대신 키트 소유 rule 파일 하나로 둘 수 있다 → 섞인 파일 하나(`CLAUDE.md`)가 키트 소유 파일로 바뀐다. plugin 이면 SessionStart 주입이 이 역할.
+
+### Q4 — 실사용 근거 (2026-12-14 사용자 답)
+
+- nextmarket-api 는 **gitignore 모드**(기본값)로 쓰고 있다.
+- 사용 형태는 **혼자, 머신 1대**.
+
+판단: 새 clone·팀원·머신 간 버전 분열은 **지금은 잠재 문제**다(실제로 겪지 않음). 실제로 겪는 문제는 같은 머신의 update 가 설정·hook 변경을 잃는 것(2026-12-13 재현 2건)이다. 설정 범위 분리는 비용이 작고 어느 길이든 필요해 그대로 가치가 있다.
