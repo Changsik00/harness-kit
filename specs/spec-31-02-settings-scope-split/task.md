@@ -76,13 +76,13 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
-- [ ] `sdd doctor` → 원본↔사본 일치, 새 FAIL 없음
+- [x] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
+- [x] `sdd doctor` → 원본↔사본 일치, 새 FAIL 없음
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
 - [ ] Commit: `docs(spec-31-02): ship walkthrough and pr description`
 
 ### 🚀 Push & PR

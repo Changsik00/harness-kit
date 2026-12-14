@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 2 spec — 다음: spec-31-02-settings-scope-split
+- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 2 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
