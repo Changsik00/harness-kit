@@ -63,5 +63,5 @@
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-31-01-delivery-model-research`
-- [ ] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
+- [x] `git push -u origin spec-31-01-delivery-model-research`
+- [x] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
