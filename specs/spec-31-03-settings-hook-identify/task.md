@@ -69,5 +69,5 @@
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-31-03-settings-hook-identify`
-- [ ] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
+- [x] `git push -u origin spec-31-03-settings-hook-identify`
+- [x] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
