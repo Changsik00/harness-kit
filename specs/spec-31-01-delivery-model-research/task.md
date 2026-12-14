@@ -53,13 +53,13 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
+- [x] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-31-01): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-31-01): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
