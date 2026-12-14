@@ -180,6 +180,7 @@ ${C_BLU}━━━━━━━━━━━━━━━━━━━━━━━━
 사용자 소유 (있으면 쓰지 않음):
   - .claude/harness.json                (프로젝트 설정, git 추적 — 기본값과 다른 값이 있을 때만 생성)
   - .claude/harness.local.json          (개인·기기 설정, gitignore — sdd config 가 생성)
+  - .claude/state/current.json          (작업 상태, gitignore — 없을 때만 생성)
 
 모드: $([ $DRY_RUN -eq 1 ] && echo 'DRY RUN (실제 변경 없음)' || echo '실제 설치')
 Hooks: $([ $NO_HOOKS -eq 1 ] && echo '설치 안 함' || echo '설치')
@@ -625,24 +626,27 @@ else
   fi
 fi
 
-log "초기 state 파일 작성"
+# state 는 사용자 소유 (spec-31-02) — 없을 때만 만든다. 키트 버전은 installed.json 이 SSOT 라 넣지 않는다.
+# 모양은 sources/bin/lib/state.sh state_default_json 과 같다.
+log "state 파일 (.claude/state/current.json)"
 STATE_FILE="$TARGET/.claude/state/current.json"
-if [ $DRY_RUN -eq 1 ]; then
-  echo "${C_DIM}[dry-run]${C_RST} write $STATE_FILE"
+if [ -f "$STATE_FILE" ]; then
+  ok "state 있음 — 쓰지 않음 (사용자 소유)"
+elif [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} write $STATE_FILE (없을 때만)"
 else
   cat > "$STATE_FILE" <<EOF
 {
-  "kitVersion": "$KIT_VERSION",
   "phase": null,
   "spec": null,
   "branch": null,
   "baseBranch": null,
   "mode": "governed",
   "planAccepted": false,
-  "lastTestPass": null,
-  "installedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  "lastTestPass": null
 }
 EOF
+  ok "state 생성"
 fi
 
 # ============================================================

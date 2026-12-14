@@ -35,7 +35,7 @@
 - ~~`_adr_field` frontmatter 경계 미인식 (phase-27 W4)~~ → ✓ **phase-29** awk 블록 한정 + 인라인 주석 제거
 - ~~stale-ADR 오탐 제외 패턴 `^@` 과광범위 (phase-27 W5)~~ → ✓ **phase-29** `^@[^/]+/[^/]+$` 로 한정
 - ~~ADR 템플릿 footgun~~ → ✓ **phase-29** 허용값 힌트를 frontmatter 밖 주석으로 이동
-- **`sdd phase done` (및 state_set 호출부 전반) state 파일 부재 시 exit 1** — `.claude/state/current.json` 없으면 queue 갱신만 되고 state 리셋에서 죽는 부분 실패. graceful 처리(파일 없으면 자동 생성 또는 skip) 필요. 2026-06-01 도그푸딩 중 발견
+- ~~**`sdd phase done` (및 state_set 호출부 전반) state 파일 부재 시 exit 1**~~ → **phase-31 spec-31-02 로 흡수** (2026-12-14) — state 를 사용자 소유로 바꾸며 `state_set` 이 파일 부재 시 기본 state 를 만든다. 원 기록 — `.claude/state/current.json` 없으면 queue 갱신만 되고 state 리셋에서 죽는 부분 실패. graceful 처리(파일 없으면 자동 생성 또는 skip) 필요. 2026-06-01 도그푸딩 중 발견
 - **릴리스 절차에 self `update.sh` re-sync 단계 검토** — version 만 올리고 자기 자신에 install 재실행을 안 하면 도그푸딩 `.harness-kit/`·`.claude/` 설치본이 `sources/` 원본보다 drift (0.15.x 에서 실제 발생, update.sh 로 수습). `docs/release-strategy.md` 에 self re-sync 또는 drift 검사 게이트 추가 검토 — **부분 해소**: spec-28-02 로 `sdd doctor`/`status` 가 원본↔사본 drift 를 감지(경고). 릴리스 절차 문서의 re-sync 단계 명시는 미처리
 - **GitHub #167/#168** — stale ADR 오탐(npm/IAM) + docs integrity 도구군(ADR index 생성·integrity check·archive 잔여 감지). 둘 다 `sdd doctor`/stale 검사 영역 — 묶어서 doctor 강화 phase 로 승격 권장
 - (phase-16 W9) ADR 승격 가이드 ROI metric — *측정 누적 (3 개월+) 선행 필요*. phase-17 종료 후 spec 의 ADR 승격 ratio 데이터 보고 결정

@@ -109,19 +109,19 @@ else
   pass "(jq 없음 — pa/lt 검증 스킵)"
 fi
 
-# 신규: kitVersion 동기화 검증 (state.json == installed.json == version.json)
+# kitVersion: installed.json == version.json, state 에는 사본 없음 (SSOT = installed.json, spec-31-02)
 check
 if command -v jq >/dev/null 2>&1 \
    && [ -f "$FIXTURE/.claude/state/current.json" ] \
    && [ -f "$FIXTURE/.harness-kit/installed.json" ] \
    && [ -f "$ROOT/version.json" ]; then
-  state_ver=$(jq -r '.kitVersion // empty' "$FIXTURE/.claude/state/current.json")
+  state_has=$(jq -r 'has("kitVersion")' "$FIXTURE/.claude/state/current.json")
   inst_ver=$(jq -r '.kitVersion // empty' "$FIXTURE/.harness-kit/installed.json")
   file_ver=$(jq -r '.version' "$ROOT/version.json")
-  if [ -n "$state_ver" ] && [ "$state_ver" = "$inst_ver" ] && [ "$state_ver" = "$file_ver" ]; then
-    pass "kitVersion 동기화: state=$state_ver installed=$inst_ver version.json=$file_ver"
+  if [ "$state_has" = "false" ] && [ -n "$inst_ver" ] && [ "$inst_ver" = "$file_ver" ]; then
+    pass "kitVersion: installed=$inst_ver == version.json, state 사본 없음"
   else
-    fail "kitVersion 불일치: state=$state_ver installed=$inst_ver version.json=$file_ver"
+    fail "kitVersion 불일치: state 사본=$state_has installed=$inst_ver version.json=$file_ver"
   fi
 else
   pass "(파일 누락 — kitVersion 검증 스킵)"

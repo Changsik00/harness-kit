@@ -40,13 +40,13 @@
 ## Task 3: state 사용자 소유
 
 ### 3-1. install 은 없을 때만, sdd 는 쓸 때 만들기 (TDD Green: 케이스 1·5 의 state 단언·9)
-- [ ] `install.sh` 절 17: state 는 없을 때만, kitVersion·installedAt 없이
-- [ ] `hk_cfg_migrate`: state 의 kitVersion·installedAt 삭제
-- [ ] `sources/bin/lib/state.sh`: `state_set` 이 파일 부재 시 기본 state 생성
-- [ ] state kitVersion 을 기대하던 기존 테스트 갱신 (`test-update`·`test-update-stateful` 등, 깨지는 것만)
-- [ ] 사본 동기화, 이 저장소 state 에서 두 키 제거, `backlog/queue.md` Icebox "state 파일 부재 시 exit 1" 흡수 표시
-- [ ] 테스트 실행 → `test-settings-scope.sh` 전체 Pass
-- [ ] Commit: `fix(spec-31-02): treat state as user-owned and create it on first write`
+- [x] `install.sh` 절 17: state 는 없을 때만, kitVersion·installedAt 없이
+- [x] `hk_cfg_migrate`: state 의 kitVersion·installedAt 삭제
+- [x] `sources/bin/lib/state.sh`: `state_set` 이 파일 부재 시 기본 state 생성
+- [x] state kitVersion 을 기대하던 기존 테스트 갱신 (`test-update`·`test-update-stateful` 등, 깨지는 것만)
+- [x] 사본 동기화, 이 저장소 state 에서 두 키 제거, `backlog/queue.md` Icebox "state 파일 부재 시 exit 1" 흡수 표시
+- [x] 테스트 실행 → `test-settings-scope.sh` 전체 Pass
+- [x] Commit: `fix(spec-31-02): treat state as user-owned and create it on first write`
 
 ---
 

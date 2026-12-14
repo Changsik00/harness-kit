@@ -118,6 +118,7 @@ _hk_cfg_move() {
 #   .harness-kit/installed.json      uxMode·directorMode·precheck·extensions → 키별 파일, 원천에서 삭제
 #   .harness-kit/harness.config.json backlogDir·specsDir·gitignore·models   → 프로젝트 파일, 원천 파일 삭제
 #   harness.config.json (루트, 옛 폴백 위치) models → 프로젝트 파일 (읽기만, 파일은 사용자 것이라 남김)
+#   .claude/state/current.json       kitVersion·installedAt 사본 삭제 (SSOT 는 installed.json — 0.9.0)
 # hk_cfg_migrate <root>
 hk_cfg_migrate() {
   local root="$1" key
@@ -140,6 +141,14 @@ hk_cfg_migrate() {
 
   if [ -f "$rootcfg" ] && hk_cfg_has "$rootcfg" models && ! hk_cfg_has "$root/$HK_CFG_PROJECT_REL" models; then
     hk_cfg_set "$root/$HK_CFG_PROJECT_REL" models "$(jq -c '.models' "$rootcfg")" || return 1
+  fi
+
+  # state 는 사용자 소유 — 낡는 설치 메타 사본만 지운다 (나머지 키는 그대로)
+  local state="$root/.claude/state/current.json" tmp
+  if hk_cfg_has "$state" kitVersion || hk_cfg_has "$state" installedAt; then
+    tmp="$(mktemp "${TMPDIR:-/tmp}/hk-cfg.XXXXXX")" || return 1
+    jq 'del(.kitVersion, .installedAt)' "$state" > "$tmp" 2>/dev/null && chmod 644 "$tmp" && mv "$tmp" "$state" \
+      || { rm -f "$tmp"; return 1; }
   fi
   return 0
 }
