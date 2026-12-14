@@ -1,0 +1,48 @@
+{
+  "_note": "키트가 과거 settings.json.fragment 에 넣었다 뺀 항목. install 이 사용자 .claude/settings.json 에서 지운다 (spec-31-03). fragment 에서 권한이나 hook 디렉토리 밖 명령을 뺄 때 여기에 추가한다 — tests/test-settings-kit-entries.sh 9 가 git 이력과 대조한다.",
+  "permissions": {
+    "allow": [
+      "Bash(./scripts/harness/bin/bb-pr:*)",
+      "Bash(./scripts/harness/bin/sdd:*)",
+      "Bash(./scripts/harness/doctor.sh:*)",
+      "Bash(./scripts/harness/hooks/*)",
+      "Bash(git add:*)",
+      "Bash(git branch)",
+      "Bash(git branch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git commit:*)",
+      "Bash(git diff:*)",
+      "Bash(git fetch:*)",
+      "Bash(git log:*)",
+      "Bash(git pull:*)",
+      "Bash(git push:*)",
+      "Bash(git remote:*)",
+      "Bash(git restore:*)",
+      "Bash(git show:*)",
+      "Bash(git stash:*)",
+      "Bash(git status)",
+      "Bash(git status:*)",
+      "Bash(git switch:*)",
+      "Bash(git tag:*)",
+      "Bash(scripts/harness/bin/bb-pr:*)",
+      "Bash(scripts/harness/bin/sdd:*)",
+      "Bash(scripts/harness/doctor.sh:*)",
+      "Bash(scripts/harness/hooks/*)",
+      "Bash(zsh:*)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Bash(:(){ :|:& };:)",
+      "Bash(git rebase --onto:*)",
+      "Bash(git reset --hard:*)",
+      "Edit(~/**)",
+      "Write(~/**)"
+    ]
+  },
+  "hookCommands": [
+    "scripts/harness/bin/sdd status --brief 2>/dev/null || true"
+  ]
+}

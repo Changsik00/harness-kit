@@ -21,13 +21,13 @@
 ## Task 2: 식별 함수 + 은퇴 목록 + install 머지
 
 ### 2-1. 구현 (TDD Green: 케이스 1~7, 9)
-- [ ] `sources/claude-fragments/settings.retired.json` — 은퇴 권한 34개, 은퇴 hook 명령 (git 이력 대조)
-- [ ] `sources/bin/lib/settings.sh` — 식별 jq def, `hk_settings_merge`, `hk_settings_strip`, 내용만 덮어쓰기(모드 보존)
-- [ ] `install.sh`: settings.sh source, 절 13 → `hk_settings_merge` + 지운 은퇴 권한 출력, 절 3.5·4 문구
-- [ ] 깨지는 기존 테스트 갱신 (`test-install-settings-hook` 등)
-- [ ] 사본 동기화 (`.harness-kit/bin/lib/settings.sh`)
-- [ ] 테스트 실행 → 케이스 1~7, 9 Pass
-- [ ] Commit: `fix(spec-31-03): identify kit settings entries by command and retired list`
+- [x] `sources/claude-fragments/settings.retired.json` — 은퇴 권한 34개, 은퇴 hook 명령 (git 이력 대조)
+- [x] `sources/bin/lib/settings.sh` — 식별 jq def, `hk_settings_merge`, `hk_settings_strip`, 내용만 덮어쓰기(모드 보존)
+- [x] `install.sh`: settings.sh source, 절 13 → `hk_settings_merge` + 지운 은퇴 권한 출력, 절 3.5·4 문구
+- [x] 깨지는 기존 테스트 갱신 (`test-install-settings-hook` 등) — 해당 없음: 관련 12개 그대로 PASS
+- [x] 사본 동기화 (`.harness-kit/bin/lib/settings.sh`)
+- [x] 테스트 실행 → 케이스 1~7, 9 Pass
+- [x] Commit: `fix(spec-31-03): identify kit settings entries by command and retired list`
 
 ---
 

@@ -99,6 +99,8 @@ KIT_VERSION="$(jq -r '.version' "$KIT_DIR/version.json" 2>/dev/null || echo "unk
 # 사용자 설정 파일 함수 (spec-31-02, ADR-010) — source 만으로 부작용 없음
 # shellcheck source=sources/bin/lib/config.sh
 . "$KIT_DIR/sources/bin/lib/config.sh"
+# shellcheck source=sources/bin/lib/settings.sh
+. "$KIT_DIR/sources/bin/lib/settings.sh"
 HK_CFG_PROJECT="$TARGET/$HK_CFG_PROJECT_REL"
 
 # ============================================================
@@ -139,7 +141,7 @@ if [ -f "$TARGET/agent/constitution.md" ] || [ -f "$TARGET/scripts/harness/bin/s
 fi
 
 if [ -f "$TARGET/.claude/settings.json" ] && command -v jq >/dev/null 2>&1 && jq -e '.hooks' "$TARGET/.claude/settings.json" >/dev/null 2>&1; then
-  log "ℹ 기존 hooks 설정 있음 (키트가 덮어씀)"
+  log "ℹ 기존 hooks 설정 있음 (키트 항목만 교체, 사용자 hook 보존)"
 fi
 
 if [ "$_pf_warn" -gt 0 ] && [ "$ASSUME_YES" -eq 0 ] && [ "$FORCE" -eq 0 ] && [ "$DRY_RUN" -eq 0 ]; then
@@ -173,7 +175,7 @@ ${C_BLU}━━━━━━━━━━━━━━━━━━━━━━━━
   - .env.discord.example                (디스코드 토큰 템플릿, 루트)
 
 머지/추가할 파일:
-  - .claude/settings.json               (jq 머지)
+  - .claude/settings.json               (머지 — 키트 hook·권한만 교체, 사용자 항목 보존)
   - CLAUDE.md                           (HARNESS-KIT 블록 추가)
   - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord + .claude/harness.local.json)
 
@@ -437,37 +439,24 @@ fi
 log ".claude/settings.json 머지"
 SETTINGS="$TARGET/.claude/settings.json"
 FRAGMENT="$KIT_DIR/sources/claude-fragments/settings.json.fragment"
+RETIRED="$KIT_DIR/sources/claude-fragments/settings.retired.json"
 
 if [ $DRY_RUN -eq 1 ]; then
-  echo "${C_DIM}[dry-run]${C_RST} jq merge $FRAGMENT into $SETTINGS"
+  echo "${C_DIM}[dry-run]${C_RST} merge $FRAGMENT into $SETTINGS (키트 항목만 교체)"
 else
   if [ -f "$SETTINGS" ]; then
-    # 머지 전략 (사용자 친화):
-    #   - permissions.allow / permissions.deny / permissions.ask : 합집합 (union)
-    #   - hooks                                                   : 키트가 권위 (덮어쓰기)
-    #   - 그 외 사용자 키 (env, model, ...)                        : 사용자 보존
-    #
-    # 사용자가 hook 을 직접 추가하고 싶다면:
-    #   1) sources/claude-fragments/settings.json.fragment 를 직접 수정 (키트 PR)
-    #   2) install 후 .claude/settings.json 을 직접 수정 (단, update.sh 가 덮어씀)
-    tmp="$(mktemp)"
-    jq -s '
-      .[0] as $user | .[1] as $kit |
-      $user
-      | .permissions = (
-          ($user.permissions // {})
-          | .allow = (((.allow // []) + ($kit.permissions.allow // [])) | unique)
-          | (if $kit.permissions.deny then
-               .deny = (((.deny // []) + $kit.permissions.deny) | unique)
-             else . end)
-          | (if $kit.permissions.ask then
-               .ask = (((.ask // []) + $kit.permissions.ask) | unique)
-             else . end)
-        )
-      | (($kit.hooks // {}) as $kh | ($user.hooks // {}) as $uh
-         | .hooks = ($kh + ($uh | with_entries(select(.key as $k | ($kh | has($k)) | not)))))
-    ' "$SETTINGS" "$FRAGMENT" > "$tmp"
-    mv "$tmp" "$SETTINGS"
+    # 머지 (spec-31-03, lib/settings.sh):
+    #   - hooks       : 키트 hook 을 명령으로 식별해 그것만 교체 — 사용자 hook 은 어느 이벤트·그룹에 있든 보존
+    #   - permissions : 은퇴 목록(키트가 넣었다 뺀 규칙) 제거 후 fragment 와 합집합
+    #   - 그 외 키 (env, model, ...) : 보존
+    # 사용자 hook 스크립트는 .harness-kit/hooks/ 밖에 둔다 (그 디렉토리 경로는 키트 항목으로 식별).
+    _retired_found="$(hk_settings_retired_in "$SETTINGS" "$RETIRED")"
+    hk_settings_merge "$SETTINGS" "$FRAGMENT" "$RETIRED" \
+      || die "settings.json 머지 실패 — JSON 형식을 확인하세요: $SETTINGS"
+    if [ -n "$_retired_found" ]; then
+      warn "키트가 더 쓰지 않는 권한을 지웠습니다 (필요하면 직접 다시 추가):"
+      printf '%s\n' "$_retired_found" | sed 's/^/    /' >&2
+    fi
   else
     cp "$FRAGMENT" "$SETTINGS"
   fi
