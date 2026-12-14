@@ -34,10 +34,10 @@
 ## Task 3: uninstall 이 키트 hook 만 제거
 
 ### 3-1. 구현 (TDD Green: 케이스 8)
-- [ ] `uninstall.sh`: `KIT_DIR`, settings.sh source, 절 3 `del(.hooks)` → `hk_settings_strip`, 머리 주석·출력 문구
-- [ ] 깨지는 기존 테스트 갱신
-- [ ] 테스트 실행 → `test-settings-kit-entries.sh` 전체 Pass
-- [ ] Commit: `fix(spec-31-03): remove only kit hooks on uninstall`
+- [x] `uninstall.sh`: `KIT_DIR`, settings.sh source, 절 3 `del(.hooks)` → `hk_settings_strip`, 머리 주석·출력 문구
+- [x] 깨지는 기존 테스트 갱신 — 해당 없음: uninstall·update 를 부르는 8개 그대로 PASS
+- [x] 테스트 실행 → `test-settings-kit-entries.sh` 전체 Pass
+- [x] Commit: `fix(spec-31-03): remove only kit hooks on uninstall`
 
 ---
 

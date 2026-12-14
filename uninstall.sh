@@ -10,11 +10,12 @@
 # 제거 대상:
 #   - .harness-kit/                  (전체)
 #   - .claude/commands/              (키트가 깐 슬래시만, 가능하면 사용자 것 보존)
-#   - .claude/settings.json 의 hooks 키트 항목 (jq 로 제거)
+#   - .claude/settings.json 의 키트 hook 만 (명령으로 식별 — lib/settings.sh, spec-31-03)
 #   - CLAUDE.md 의 HARNESS-KIT 블록
 #
 # 보존:
 #   - backlog/, specs/               (사용자 작업 산출물)
+#   - .claude/settings.json 의 사용자 hook·permissions·그 밖의 키
 #   - .claude/state/                 (--keep-state 시)
 
 set -euo pipefail
@@ -45,6 +46,11 @@ for arg in "$@"; do
 done
 [ -z "$TARGET" ] && TARGET="$(pwd)"
 TARGET="$(cd "$TARGET" 2>/dev/null && pwd)" || { err "대상 디렉토리 없음"; exit 1; }
+
+# 키트 위치 (이 스크립트가 있는 디렉토리) — settings.json 키트 항목 식별에 fragment·은퇴 목록이 필요
+KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=sources/bin/lib/settings.sh
+. "$KIT_DIR/sources/bin/lib/settings.sh"
 
 log "대상: $TARGET"
 log "백로그/스펙은 보존됩니다."
@@ -90,12 +96,16 @@ for rf in telegram.sh discord.sh .env.telegram.example .env.discord.example; do
   fi
 done
 
-# 3. .claude/settings.json 에서 hooks 제거
+# 3. .claude/settings.json 에서 키트 hook 만 제거 (사용자 hook·권한은 보존)
 SETTINGS="$TARGET/.claude/settings.json"
 if [ -f "$SETTINGS" ] && command -v jq >/dev/null; then
-  tmp="$(mktemp)"
-  jq 'del(.hooks)' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
-  ok ".claude/settings.json 에서 hooks 제거 (사용자 권한은 보존)"
+  if hk_settings_strip "$SETTINGS" \
+       "$KIT_DIR/sources/claude-fragments/settings.json.fragment" \
+       "$KIT_DIR/sources/claude-fragments/settings.retired.json"; then
+    ok ".claude/settings.json 에서 키트 hook 제거 (사용자 hook·권한은 보존)"
+  else
+    warn ".claude/settings.json 처리 실패 — JSON 형식 확인 필요, 파일은 그대로 둠: $SETTINGS"
+  fi
 fi
 
 # 3b. .git/hooks/pre-commit 에서 harness 블록 제거
