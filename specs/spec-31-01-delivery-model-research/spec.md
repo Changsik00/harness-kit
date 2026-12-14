@@ -149,3 +149,18 @@ bash tests/run.sh                    # 문서 변경 회귀 (ADR 검사·wiki �
 - **버전 분열의 성격이 바뀐다** (판단) — 머신 *안에서는* 커맨드·hook·sdd 가 한 plugin 버전에서 오므로 "새 등록 + 옛 스크립트" 조합이 사라진다. 머신 *사이에서는* 팀원마다 plugin 버전이 다를 수 있고, 프로젝트 settings 로 고정할 수 있는지는 미기재.
 
 **Q1 중간 판정** (요구사항 5 기준, 시제품 전): 1b·1g·1h 지원, 1a·1c·1e·1f 부분, 1d 시제품 필요. No-Go 조건(1c sdd 경로·1d 상시 로드 불가)에는 해당하지 않는다 — 1c 는 Claude 안에서 지원, 1d 는 SessionStart 주입으로 가능성이 문서에 있다. 다만 **권한·git pre-commit 때문에 프로젝트 쪽 키트 몫(settings.json 키트 항목, `.git/hooks/pre-commit` 블록)이 남으므로** Go 기준("프로젝트 쪽 키트 파일 0~1개")은 이미 넘는다 → 현재 기울기는 **조건부 Go**. Task 2 시제품으로 1d(plugin SessionStart 주입·compact 재주입·늦은 로드), 1a(접두 없는 호출), 1c(hook 프로세스 PATH)를 확인한다.
+
+#### Task 2 시제품 결과 (2026-12-14, Claude Code 2.1.346)
+
+저장소 밖 scratch 에 최소 plugin(`hkproto`: `.claude-plugin/plugin.json`, `commands/ping.md`, `bin/sdd-proto`, `hooks/hooks.json` 의 SessionStart·PreToolUse(Bash))과 빈 git 프로젝트를 만들고 `claude -p --plugin-dir <plugin> --no-session-persistence --max-budget-usd 0.5` 로 3회 실행. `--plugin-dir` 는 세션 한정 로드라 사용자 plugin 설치 목록·설정은 바뀌지 않았다(제거할 것 없음).
+
+| 확인 항목 | 결과 | 관찰 |
+|---|---|---|
+| 1d plugin SessionStart hook 의 컨텍스트 주입 | **된다** | 모델이 컨텍스트에서 `SessionStart:startup hook success: HKPROTO-GOVERNANCE-MARKER-9182: …` 를 그대로 인용 |
+| 1c 에이전트 Bash 도구에서 `bin/` 맨이름 실행 | **된다** | `sdd-proto` → `SDD-PROTO-OK from <plugin>/bin/sdd-proto` |
+| 1c hook 프로세스 PATH 에 `bin/` | **없다** | SessionStart·PreToolUse hook 모두 `command -v sdd-proto` → NO. hook 은 `"${CLAUDE_PLUGIN_ROOT}/bin/sdd"` 로 불러야 함 |
+| 1b hook 환경 | 문서와 같음 | `CLAUDE_PLUGIN_ROOT`=plugin 디렉토리, `CLAUDE_PROJECT_DIR`=프로젝트, hook 의 `pwd`=프로젝트 |
+| 1a 접두 없는 커맨드 호출 | **된다 (충돌 없을 때, `-p` 모드)** | `/ping` 과 `/hkproto:ping` 모두 `PING-OK-4471`. 대화형 모드·같은 이름 충돌 시 동작은 미확인 |
+| 1d 압축 뒤 재주입·늦은 로드 | 미확인 (문서 근거만) | 비대화로 재현 어려움. 문서: `compact` 매처 존재, 늦게 로드된 plugin 의 hook 컨텍스트는 첫 프롬프트에 빠질 수 있음 |
+
+**Q1 판정 갱신**: 1d·1c(Claude 안)·1a(충돌 없을 때)가 시제품으로 확인돼 No-Go 조건에 해당하지 않는다. 남는 프로젝트 쪽 키트 몫은 ① `settings.json` 의 권한(allow·deny·ask)과 plugin 활성화 항목 ② `.git/hooks/pre-commit` 블록(경로 안정화 방식 미확인) — 요구사항 5 의 Go 기준(0~1개)을 넘으므로 **조건부 Go**. 조건은 Q2·결론에서 정리한다.

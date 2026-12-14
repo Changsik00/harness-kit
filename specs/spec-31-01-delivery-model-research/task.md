@@ -21,10 +21,10 @@
 ## Task 2: Q1 — 문서로 안 풀린 항목 시제품 (조건부)
 
 ### 2-1. 최소 시제품
-- [ ] Task 1 에서 "미확인" 으로 남은 항목만 — 없으면 이 task 를 "불필요" 로 표시하고 건너뜀
-- [ ] 실행 전 사용자에게 설치·제거할 것을 알리고 확인 (사용자 Claude Code 설정을 건드릴 수 있음)
-- [ ] 저장소 밖 scratch 에서 실행, 출력·제거 명령을 "§ 결과 — Q1" 에 추가
-- [ ] Commit: `docs(spec-31-01): record plugin prototype results`
+- [x] Task 1 에서 "미확인" 으로 남은 항목만 — 없으면 이 task 를 "불필요" 로 표시하고 건너뜀
+- [x] 실행 전 사용자에게 설치·제거할 것을 알리고 확인 (사용자 Claude Code 설정을 건드릴 수 있음)
+- [x] 저장소 밖 scratch 에서 실행, 출력·제거 명령을 "§ 결과 — Q1" 에 추가
+- [x] Commit: `docs(spec-31-01): record plugin prototype results`
 
 ---
 
