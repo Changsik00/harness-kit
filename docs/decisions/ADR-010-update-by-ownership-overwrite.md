@@ -2,7 +2,7 @@
 id: ADR-010
 type: decision
 date: 2026-12-13
-status: proposed
+status: accepted
 sources:
   - archive/specs/spec-09-05-update-rewrite/spec.md
   - archive/specs/spec-15-01-upgrade-danger-audit/spec.md
@@ -27,7 +27,7 @@ updated: 2026-12-14
 
 ## 📚 Context
 
-update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05). install 은 사용자 값이 섞인 파일(`.harness-kit/installed.json`, `.harness-kit/harness.config.json`, `.claude/settings.json` 의 hooks)까지 덮어쓰고, update 가 그 뒤에 *복원 목록*으로 일부를 되살린다. 목록에 없는 값은 조용히 사라진다.
+update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05). install 은 사용자 값이 섞인 파일(`.harness-kit/installed.json`, .harness-kit/harness.config.json, `.claude/settings.json` 의 hooks)까지 덮어쓰고, update 가 그 뒤에 *복원 목록*으로 일부를 되살린다. 목록에 없는 값은 조용히 사라진다.
 
 - spec-09-05 는 "state 는 `--keep-state` 로 자동 보존" 을 전제로 uninstall 을 재사용했지만 install 이 state 를 덮어써 10일 뒤 state 소실(#82)이 터졌다. 같은 spec 이 처음부터 prefix 를 install 인자로 다시 넘기는 땜질을 갖고 태어났다(`harness.config.json` 이 `.harness-kit/` 와 함께 지워짐).
 - 이후 state 복원(spec-15-05), 사용자 hook 복원(spec-15-06)이 차례로 추가됐다.
@@ -83,17 +83,17 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 
 - **복원 목록 보완** (Icebox spec-x 의 원래 방향): 이번 버그는 고친다 — 비채택 이유: 목록을 또 늘리는 방식이라 다음 새 키·새 이벤트에서 같은 버그가 재발한다. spec-09-05 이후 네 번째 땜질이 된다.
 - **전부 덮어쓰기** (사용자 설정 손실을 설계로 수용): 가장 단순하다 — 비채택 이유: `sdd config`·`/hk-extend` 가 저장하는 값이 update 마다 무효가 되어 기능과 모순되고, README "사용자 보존" 약속과 phase-15 목표에 어긋난다.
-- **사용자 설정을 `.harness-kit/harness.config.json` 하나에 모으기** (2026-12-13 초안): 이전이 가장 작다 — 비채택 이유(2026-12-14): 기본 모드에서 그 파일은 git 에 없어 새 clone·팀원에게 설정이 없고, 개인·프로젝트 설정이 섞인다.
+- **사용자 설정을 .harness-kit/harness.config.json 하나에 모으기** (2026-12-13 초안): 이전이 가장 작다 — 비채택 이유(2026-12-14): 기본 모드에서 그 파일은 git 에 없어 새 clone·팀원에게 설정이 없고, 개인·프로젝트 설정이 섞인다.
 - **사용자 설정을 프로젝트 루트 새 파일로**: 초안에서 "phase-09 충돌 방어 방향과 반대" 로 기각. 2026-12-14 재평가 — 루트가 아니라 `.claude/` 아래에 두면 그 이유가 해당하지 않으므로, 범위 분리와 함께 `.claude/` 위치로 채택.
 - **Claude Code plugin 배포**: 키트 코드가 프로젝트 밖에 있어 덮어쓸 키트 파일·머신 안 버전 분열·자기 저장소 복사가 원리적으로 사라진다 — **조건부 Go, 지금은 비채택** (spec-31-01). 시제품으로 SessionStart 주입(상시 로드 대체)·Bash 도구의 plugin bin 디렉토리 PATH(sdd)는 확인했으나, 권한은 plugin 으로 넣을 수 없어 `settings.json` 에 남고, git pre-commit 은 Claude 밖이라 안정 경로가 없으며, 커맨드가 `/<plugin>:<name>` 이 되고, 전환 비용(구조 재배치·이전·테스트 재작성)이 크다. 실사용이 혼자·머신 1대라 이득이 잠재적이다. 재검토 계기: 여러 머신·팀 사용, 또는 phase-31 뒤 update 통증 재발.
 
 ## 📌 Status
 
-Proposed (2026-12-13, 사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기").
+Accepted (2026-12-14, spec-31-02 — 첫 구현: 설정·state 행). Proposed 2026-12-13 (사용자 방향 확인: "update = 키트 소유 영역 덮어쓰기").
 
-- 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 `.harness-kit/harness.config.json` 하나에" 는 대안으로 내렸다.
+- 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 .harness-kit/harness.config.json 하나에" 는 대안으로 내렸다.
 - 2026-12-14 2차 개정: spec-31-01 리서치 반영 — 배포 방식 "보류" → "복사 유지"(plugin 조건부 Go·후속), 설정 위치 확정.
-- 첫 구현 spec(spec-31-02) 머지 시 Accepted 로 갱신.
+- 2026-12-14 Accepted: spec-31-02 가 소유권 표의 설정·state 행을 구현 — 프로젝트 설정 .claude/harness.json·개인·기기 설정 .claude/harness.local.json(둘 다 사용자 소유, 기본값과 다른 값만), `installed.json` 은 설치 메타만, state 는 없을 때만 생성. 나머지 행(`settings.json` 키트 항목 식별, update = install 재실행)은 spec-31-03·31-04.
 
 번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었고, 그 보존 로직이 불완전했음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
 

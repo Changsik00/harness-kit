@@ -72,15 +72,16 @@ set_state_bool() {
   mv "$tmp" "$state"
 }
 
-# precheck 주입 헬퍼 — installed.json 에 precheck 배열 설정
+# precheck 주입 헬퍼 — 프로젝트 설정 .claude/harness.json 에 precheck 배열 설정 (spec-31-02)
 set_precheck() {
   local fx="$1"
   local cmd="$2"
-  local inst="$fx/.harness-kit/installed.json"
+  local cfg="$fx/.claude/harness.json"
   local tmp
   tmp=$(mktemp)
-  jq --arg c "$cmd" '.precheck = [$c]' "$inst" > "$tmp"
-  mv "$tmp" "$inst"
+  [ -f "$cfg" ] || echo '{}' > "$cfg"
+  jq --arg c "$cmd" '.precheck = [$c]' "$cfg" > "$tmp"
+  mv "$tmp" "$cfg"
 }
 
 # spec.md 생성 헬퍼 (scope 테스트용 — plan.md 제거 후 spec.md 에서 스코프 읽음)
@@ -208,7 +209,7 @@ FX6=$(make_fixture)
 FIXTURES_TO_CLEAN+=("$FX6")
 
 set_state "$FX6" mode "turbo"
-# precheck 미설정 (installed.json 기본값 그대로)
+# precheck 미설정 (프로젝트 설정 없음 = 기본값)
 exit6=0
 ( cd "$FX6" && bash "$FX6/.harness-kit/hooks/post-commit-verify.sh" 2>&1 ) || exit6=$?
 if [ "$exit6" -eq 0 ]; then

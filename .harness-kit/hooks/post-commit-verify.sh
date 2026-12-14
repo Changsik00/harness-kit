@@ -5,7 +5,7 @@
 #
 # 실행 조건:
 #   1. mode = turbo
-#   2. intent.yaml test 필드 또는 installed.json precheck 중 하나라도 있음
+#   2. intent.yaml test 필드 또는 precheck(프로젝트 설정 .claude/harness.json) 중 하나라도 있음
 #   3. 최근 커밋이 10분(600초) 이내
 
 set -uo pipefail
@@ -25,10 +25,11 @@ if [ -f "$intent_file" ]; then
   intent_test=$(grep -E "^test:" "$intent_file" | sed 's/^test:[[:space:]]*//' | head -1)
 fi
 
-installed_json="$HARNESS_ROOT/.harness-kit/installed.json"
+# precheck 는 프로젝트 설정 (spec-31-02). 파일·키가 없으면 없음.
+project_cfg="$HARNESS_ROOT/.claude/harness.json"
 precheck_count="0"
-if [ -f "$installed_json" ]; then
-  precheck_count="$(jq '.precheck // [] | length' "$installed_json" 2>/dev/null || echo "0")"
+if [ -f "$project_cfg" ]; then
+  precheck_count="$(jq '.precheck // [] | length' "$project_cfg" 2>/dev/null || echo "0")"
 fi
 
 if [ -z "$intent_test" ] && [ "$precheck_count" -eq 0 ]; then
@@ -57,9 +58,9 @@ if [ -n "$intent_test" ]; then
     fail_out="$out"
   fi
 else
-  # precheck fallback — installed.json 에서 실행
+  # precheck fallback — 프로젝트 설정에서 실행
   tmp_cmds=$(mktemp)
-  jq -r '.precheck // [] | .[]' "$installed_json" 2>/dev/null > "$tmp_cmds"
+  jq -r '.precheck // [] | .[]' "$project_cfg" 2>/dev/null > "$tmp_cmds"
   while IFS= read -r cmd; do
     [ -z "$cmd" ] && continue
     out=""

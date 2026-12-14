@@ -30,6 +30,16 @@ echo " Gitignore Config Verification (spec-9-006)"
 echo "═══════════════════════════════════════════"
 echo ""
 
+# 유효 gitignore 값 — 프로젝트 설정 .claude/harness.json 의 gitignore, 키·파일 없으면 기본값 true (spec-31-02)
+effective_gitignore() {
+  local f="$1/.claude/harness.json"
+  if [ -f "$f" ]; then
+    jq -r 'if has("gitignore") then (.gitignore | tostring) else "true" end' "$f" 2>/dev/null || echo "ERROR"
+  else
+    echo "true"
+  fi
+}
+
 make_fixture() {
   local d
   d="$(mktemp -d)"
@@ -57,11 +67,11 @@ else
 fi
 
 check
-_gi_val=$(jq -r 'if has("gitignore") then (.gitignore | tostring) else "MISSING" end' "$FIX_A/.harness-kit/harness.config.json" 2>/dev/null || echo "MISSING")
+_gi_val=$(effective_gitignore "$FIX_A")
 if [ "$_gi_val" = "true" ]; then
-  pass "A-2: harness.config.json gitignore=true"
+  pass "A-2: 프로젝트 설정 gitignore=true"
 else
-  fail "A-2: harness.config.json gitignore 값이 '$_gi_val' (expected: true)"
+  fail "A-2: 프로젝트 설정 gitignore 값이 '$_gi_val' (expected: true)"
 fi
 
 check
@@ -90,11 +100,11 @@ else
 fi
 
 check
-_gi_val=$(jq -r 'if has("gitignore") then (.gitignore | tostring) else "MISSING" end' "$FIX_B/.harness-kit/harness.config.json" 2>/dev/null || echo "MISSING")
+_gi_val=$(effective_gitignore "$FIX_B")
 if [ "$_gi_val" = "false" ]; then
-  pass "B-2: harness.config.json gitignore=false"
+  pass "B-2: 프로젝트 설정 gitignore=false"
 else
-  fail "B-2: harness.config.json gitignore 값이 '$_gi_val' (expected: false)"
+  fail "B-2: 프로젝트 설정 gitignore 값이 '$_gi_val' (expected: false)"
 fi
 
 echo ""
@@ -147,11 +157,11 @@ else
 fi
 
 check
-_gi_val=$(jq -r 'if has("gitignore") then (.gitignore | tostring) else "MISSING" end' "$FIX_A/.harness-kit/harness.config.json" 2>/dev/null || echo "MISSING")
+_gi_val=$(effective_gitignore "$FIX_A")
 if [ "$_gi_val" = "true" ]; then
-  pass "E-2: update 후 harness.config.json gitignore=true 유지"
+  pass "E-2: update 후 프로젝트 설정 gitignore=true 유지"
 else
-  fail "E-2: update 후 harness.config.json gitignore='$_gi_val' (expected: true)"
+  fail "E-2: update 후 프로젝트 설정 gitignore='$_gi_val' (expected: true)"
 fi
 
 echo ""
@@ -170,11 +180,11 @@ else
 fi
 
 check
-_gi_val=$(jq -r 'if has("gitignore") then (.gitignore | tostring) else "MISSING" end' "$FIX_B/.harness-kit/harness.config.json" 2>/dev/null || echo "MISSING")
+_gi_val=$(effective_gitignore "$FIX_B")
 if [ "$_gi_val" = "false" ]; then
-  pass "F-2: update 후 harness.config.json gitignore=false 유지"
+  pass "F-2: update 후 프로젝트 설정 gitignore=false 유지"
 else
-  fail "F-2: update 후 harness.config.json gitignore='$_gi_val' (expected: false)"
+  fail "F-2: update 후 프로젝트 설정 gitignore='$_gi_val' (expected: false)"
 fi
 
 echo ""

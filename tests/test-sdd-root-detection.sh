@@ -55,10 +55,11 @@ make_fixture "$FIXTURE_A"
 # FIXTURE_A 에 식별용 sentinel spec 디렉토리 생성 (sdd status 출력에 표시됨)
 mkdir -p "$FIXTURE_A/specs/spec-x-sentinel-fixture"
 
-# harness.config.json 의 rootDir 를 일부러 틀린 경로(존재함)로 교체
+# 설정 파일(.claude/harness.json)에 rootDir 를 일부러 틀린 경로(존재함)로 넣음 — 옛 0.13.x 흔적
 if command -v jq >/dev/null 2>&1; then
-  cfg="$FIXTURE_A/.harness-kit/harness.config.json"
+  cfg="$FIXTURE_A/.claude/harness.json"
   tmp="$cfg.tmp"
+  [ -f "$cfg" ] || echo '{}' > "$cfg"
   jq --arg r "$WRONG_ROOT" '. + {rootDir: $r}' "$cfg" > "$tmp"
   mv "$tmp" "$cfg"
 fi
@@ -87,7 +88,7 @@ echo ""
 # ──────────────────────────────────────────────
 # 시나리오 B: rootDir 필드 없음 (신규 install 기대값)
 # ──────────────────────────────────────────────
-echo "▶ 시나리오 B: rootDir 필드 없는 harness.config.json"
+echo "▶ 시나리오 B: rootDir 필드 없는 설정 파일"
 
 FIXTURE_B="$(mktemp -d)"
 trap 'rm -rf "$FIXTURE_A" "$WRONG_ROOT" "$FIXTURE_B"' EXIT
@@ -96,8 +97,9 @@ make_fixture "$FIXTURE_B"
 
 # rootDir 필드 제거
 if command -v jq >/dev/null 2>&1; then
-  cfg="$FIXTURE_B/.harness-kit/harness.config.json"
+  cfg="$FIXTURE_B/.claude/harness.json"
   tmp="$cfg.tmp"
+  [ -f "$cfg" ] || echo '{}' > "$cfg"
   jq 'del(.rootDir)' "$cfg" > "$tmp"
   mv "$tmp" "$cfg"
 fi
@@ -124,8 +126,9 @@ trap 'rm -rf "$FIXTURE_A" "$WRONG_ROOT" "$FIXTURE_B" "$FIXTURE_C"' EXIT
 make_fixture "$FIXTURE_C"
 
 if command -v jq >/dev/null 2>&1; then
-  cfg="$FIXTURE_C/.harness-kit/harness.config.json"
+  cfg="$FIXTURE_C/.claude/harness.json"
   tmp="$cfg.tmp"
+  [ -f "$cfg" ] || echo '{}' > "$cfg"
   jq '. + {rootDir: "/Users/nonexistent-user/some/path"}' "$cfg" > "$tmp"
   mv "$tmp" "$cfg"
 fi

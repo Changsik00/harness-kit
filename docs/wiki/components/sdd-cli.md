@@ -23,7 +23,7 @@ linked:
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
   - "[[RCA-001]]"
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # 컴포넌트 — sdd CLI
@@ -100,7 +100,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 
 1. **마커 갱신 버그가 반복됐다.** `spec-14-01`(queued 마커 미구현), RCA-001(ship 이 산출물을 add 하지 않음), `spec-17-01`(spec new·ship·phase done 마커 3건을 한 번에 수정 — "ship/spec new/phase done 마커 멱등성" 을 RCA-001 의 불변식으로). **상태: 해소** — spec-17-01 이후 같은 유형의 재발 기록을 찾지 못했다(판단: 기록 부재가 근거).
 2. **`sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는다.** 보정 명령(`sdd reconcile` 류)이 없다. phase-24 에서 2회 발생. `ship` 을 PR 생성 시점의 Merged 확정으로 보는 결정(2026-10-19, won't fix)과 별개로 남아 있다. **상태: 미결** (`backlog/queue.md` Icebox).
-3. **state 파일 부재 시 `phase done` 이 부분 실패한다** (queue 는 갱신되고 state 리셋에서 exit 1). **상태: 미결** (Icebox, 2026-06-01 발견).
+3. **state 파일 부재 시 `phase done` 이 부분 실패한다** (queue 는 갱신되고 state 리셋에서 exit 1). **상태: 해소** (2026-12-14 spec-31-02) — state 를 사용자 소유로 바꾸며 `state_set` 이 파일이 없으면 기본 state 를 만든다(`lib/state.sh` `state_ensure`). Icebox(2026-06-01 발견) 항목은 흡수 표시.
 
 ## 기술 부채
 

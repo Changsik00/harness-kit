@@ -61,7 +61,7 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 | ID | 슬러그 | 우선순위 | 상태 | 디렉토리 |
 |---|---|:---:|---|---|
 | `spec-31-01` | delivery-model-research | P? | Merged | `specs/spec-31-01-delivery-model-research/` |
-| spec-31-02 | settings-scope-split | P1 | Backlog | `specs/spec-31-02-settings-scope-split/` |
+| `spec-31-02` | settings-scope-split | P? | Merged | `specs/spec-31-02-settings-scope-split/` |
 | spec-31-03 | settings-hook-identify | P1 | Backlog | `specs/spec-31-03-settings-hook-identify/` |
 | spec-31-04 | update-inplace | P1 | Backlog | `specs/spec-31-04-update-inplace/` |
 <!-- sdd:specs:end -->

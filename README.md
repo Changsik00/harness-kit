@@ -359,20 +359,21 @@ sdd archive --keep=2
 │   │   └── templates/              #     산출물 양식 10개 (spec, task, walkthrough, phase, adr, wiki-component 등)
 │   ├── bin/                        #   에이전트 전용 메타 명령
 │   │   ├── sdd                     #     메인 메타 명령
-│   │   └── lib/{common,state,extend}.sh
+│   │   └── lib/{common,config,state,extend}.sh
 │   ├── hooks/                      #   안전 가드 hook 16개 + 공유 헬퍼 (→ 🔒 Hook 모드)
 │   │   ├── check-branch.sh         #     main 보호
 │   │   ├── check-plan-accept.sh    #     PLANNING 모드 가드
 │   │   ├── check-secrets.sh        #     시크릿 커밋 차단
 │   │   └── ...                     #     check-*.sh, pre-commit.sh, post-commit-verify.sh 등
-│   ├── installed.json              #   설치 버전 + 사용자 설정 (uxMode 등)
-│   ├── harness.config.json         #   모델 매핑 (director / worker / scout)
+│   ├── installed.json              #   설치 메타 (버전·출처·커맨드 명단 — 키트 소유)
 │   └── CLAUDE.fragment.md          #   CLAUDE.md @import 대상
 │
 ├── .claude/                        # Claude Code 통합
 │   ├── settings.json               #   permissions + hooks (jq 머지)
 │   ├── commands/                   #   슬래시 커맨드 23개 (hk.md, hk-*.md → ⌨ 명령 요약)
-│   └── state/current.json          #   런타임 state (gitignore)
+│   ├── harness.json                #   프로젝트 설정 (git 추적, 기본값과 다를 때만 생김)
+│   ├── harness.local.json          #   개인·기기 설정 (gitignore, sdd config 가 만듦)
+│   └── state/current.json          #   런타임 state (gitignore, 없을 때만 생성)
 │
 ├── backlog/                        # phase 정의 (평면 파일)
 │   ├── queue.md                    #   대시보드 — 진행 중 Phase/Icebox
@@ -394,9 +395,21 @@ sdd archive --keep=2
 └── CLAUDE.md                       # @import 3줄 추가
 ```
 
+### 설정 저장 위치
+
+설정은 범위별로 두 파일에 나뉘고, 둘 다 사용자 소유라 install 이 덮어쓰지 않습니다. 기본값은 코드에 있어 파일에는 기본값과 다른 값만 남습니다(기본값으로 되돌리면 키가 지워짐).
+
+| 파일 | 범위 | 키 | git |
+|---|---|---|---|
+| `.claude/harness.json` | 프로젝트 (팀·새 clone 공유) | `backlogDir`·`specsDir`(prefix), `gitignore`, `precheck`, `models` | 추적 — 커밋하세요 |
+| `.claude/harness.local.json` | 개인·기기 | `uxMode`, `directorMode`, `extensions` | 무시 (install 이 `.gitignore` 줄 추가) |
+
+변경은 `sdd config …` 로 합니다(`models`·prefix 는 직접 편집). 0.22.0 이하 설치의 설정(`installed.json` 의 사용자 키, 옛 `.harness-kit/harness.config.json`)은 install 이 쓰기 전에 이 두 파일로 옮깁니다.
+
 ### 사용자 보존 (멱등성)
 
 - `.claude/settings.json` 기존 `permissions`, `env`는 **합쳐짐**, hooks만 키트가 권위
+- 설정 두 파일과 `.claude/state/current.json` 은 있으면 쓰지 않음
 - `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조)
 - 두 번째 install 시 중복 없음
 
@@ -467,7 +480,7 @@ sdd archive --keep=2
 | `sdd decision list [--phase]` | 결정 로그 조회 (`--phase`: phase 전체 spec rollup — phase-ship 검토용) |
 | `sdd config ux-mode [interactive\|text\|toggle\|effective]` | AskUserQuestion 모드 설정 (`effective`: auto→text 해석값) |
 | `sdd config director-mode [on\|off\|toggle]` | 디렉터 모드 설정 조회/변경 |
-| `sdd config models` | director / worker / scout 모델 매핑 조회 (`.harness-kit/harness.config.json`) |
+| `sdd config models` | director / worker / scout 모델 매핑 조회 (`.claude/harness.json`) |
 | `sdd config precheck list` | 등록된 precheck 명령 목록 출력 |
 | `sdd config precheck add <command>` | precheck 명령 추가 (중복 시 warn + skip). 활성 spec task.md 마커 자동 동기화 |
 | `sdd config precheck remove <index>` | precheck 명령 제거 (1-기반 인덱스). 마커 자동 동기화 |
@@ -544,7 +557,7 @@ HARNESS_HOOK_MODE=off git commit -m "..."
 
 ## ⚙️ Precheck 설정
 
-PR 전 lint, type-check 등을 **`hk-ship` 전 자동 실행**하도록 `installed.json`의 `precheck` 배열에 명령을 등록합니다.
+PR 전 lint, type-check 등을 **`hk-ship` 전 자동 실행**하도록 프로젝트 설정(`.claude/harness.json`)의 `precheck` 배열에 명령을 등록합니다. 팀원·새 clone 도 같은 목록을 씁니다.
 
 ```bash
 # 명령 추가
@@ -555,6 +568,7 @@ sdd config precheck add "npm run typecheck"
 sdd config precheck list
 # 1. npm run lint
 # 2. npm run typecheck
+sdd config precheck list --raw   # 한 줄에 명령 하나 (스크립트용)
 
 # 제거 (1-기반 인덱스)
 sdd config precheck remove 1

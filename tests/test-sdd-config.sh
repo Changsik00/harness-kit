@@ -3,8 +3,8 @@
 # spec-x-governance-ask-user-guideline: sdd config ux-mode 커맨드 검증
 #
 # 4 시나리오:
-#   T1: sdd config ux-mode text        → installed.json uxMode=text 갱신
-#   T2: sdd config ux-mode interactive → installed.json uxMode=interactive 갱신
+#   T1: sdd config ux-mode text        → harness.local.json uxMode=text 갱신
+#   T2: sdd config ux-mode interactive → harness.local.json uxMode=interactive 갱신
 #   T3: sdd config ux-mode (인자 없음) → 현재 설정 출력
 #   T4: 잘못된 값                       → 오류 메시지 출력
 
@@ -46,23 +46,29 @@ run_sdd() {
   ( cd "$fx" && HARNESS_DRIFT_FETCH=0 bash "$SDD" "$@" 2>&1 )
 }
 
+# 저장값 — 개인·기기 설정 .claude/harness.local.json (spec-31-02). 키·파일 없음 = 기본값 interactive
 get_ux_mode() {
   local fx="$1"
-  jq -r '.uxMode // empty' "$fx/.harness-kit/installed.json" 2>/dev/null || echo ""
+  local f="$fx/.claude/harness.local.json"
+  if [ -f "$f" ]; then
+    jq -r '.uxMode // "interactive"' "$f" 2>/dev/null || echo ""
+  else
+    echo "interactive"
+  fi
 }
 
 # ─────────────────────────────────────────────────────────
-# T1: sdd config ux-mode text → installed.json uxMode=text
+# T1: sdd config ux-mode text → harness.local.json uxMode=text
 # ─────────────────────────────────────────────────────────
 echo ""
-echo "T1: sdd config ux-mode text → installed.json uxMode=text"
+echo "T1: sdd config ux-mode text → harness.local.json uxMode=text"
 F1=$(make_fixture)
 FIXTURES_TO_CLEAN+=("$F1")
 
 run_sdd "$F1" config ux-mode text >/dev/null
 ACTUAL=$(get_ux_mode "$F1")
 if [ "$ACTUAL" = "text" ]; then
-  ok "installed.json uxMode=text 갱신됨"
+  ok "harness.local.json uxMode=text 갱신됨"
 else
   fail "uxMode 갱신 실패 — 예상: text, 실제: $ACTUAL"
 fi
@@ -80,7 +86,7 @@ run_sdd "$F2" config ux-mode text >/dev/null
 run_sdd "$F2" config ux-mode interactive >/dev/null
 ACTUAL2=$(get_ux_mode "$F2")
 if [ "$ACTUAL2" = "interactive" ]; then
-  ok "installed.json uxMode=interactive 복원됨"
+  ok "harness.local.json uxMode=interactive 복원됨"
 else
   fail "uxMode 복원 실패 — 예상: interactive, 실제: $ACTUAL2"
 fi
@@ -132,7 +138,7 @@ ACTUAL5A=$(get_ux_mode "$F5")
 if [ "$ACTUAL5A" = "text" ] && echo "$OUT5A" | grep -q "text"; then
   ok "toggle: interactive → text 반전 + 출력에 새 값 포함"
 else
-  fail "toggle interactive→text 실패 — installed: $ACTUAL5A, 출력: $OUT5A"
+  fail "toggle interactive→text 실패 — 저장값: $ACTUAL5A, 출력: $OUT5A"
 fi
 
 # 한 번 더 toggle → interactive 복원
@@ -141,7 +147,7 @@ ACTUAL5B=$(get_ux_mode "$F5")
 if [ "$ACTUAL5B" = "interactive" ] && echo "$OUT5B" | grep -q "interactive"; then
   ok "toggle: text → interactive 복원 + 출력에 새 값 포함"
 else
-  fail "toggle text→interactive 실패 — installed: $ACTUAL5B, 출력: $OUT5B"
+  fail "toggle text→interactive 실패 — 저장값: $ACTUAL5B, 출력: $OUT5B"
 fi
 
 # ─────────────────────────────────────────────────────────

@@ -40,7 +40,7 @@ fi
 
 판단 순서:
 1. `.husky/pre-push`, `lefthook.yml` 등 기존 git pre-push hook 설정이 있으면 → `git push` 시 자동 실행되므로 **여기서는 skip**
-2. `installed.json`의 `precheck` 배열에 typecheck 관련 명령이 있으면 → 2-D에서 실행되므로 **여기서는 skip**
+2. `./.harness-kit/bin/sdd config precheck list --raw` 에 typecheck 관련 명령이 있으면 → 2-D에서 실행되므로 **여기서는 skip**
 3. 위 둘 다 없을 때 에이전트가 직접 판단하여 실행:
    - `turbo.json`에 typecheck task 있으면 → `$PM turbo run typecheck`
    - `package.json` scripts에 `typecheck` / `type-check` 있으면 → `$PM run typecheck`
@@ -56,12 +56,12 @@ has_test=$(jq -r '.scripts.test // empty' package.json 2>/dev/null)
 [ -n "$has_test" ] && $PM run test
 ```
 
-### 2-D. Precheck 명령 (installed.json 등록 항목)
+### 2-D. Precheck 명령 (프로젝트 설정 등록 항목)
 
-`.harness-kit/installed.json` 에 `precheck` 배열이 있으면 순서대로 실행:
+`sdd config precheck add` 로 등록한 명령(프로젝트 설정)이 있으면 순서대로 실행:
 
 ```bash
-prechecks=$(jq -r '.precheck[]? // empty' .harness-kit/installed.json 2>/dev/null)
+prechecks=$(./.harness-kit/bin/sdd config precheck list --raw)
 while IFS= read -r cmd; do
   [ -z "$cmd" ] && continue
   echo "▶ precheck: $cmd"

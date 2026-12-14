@@ -6,6 +6,7 @@ sources:
   - sources/bin/sdd
   - sources/bin/lib/common.sh
   - sources/bin/lib/state.sh
+  - sources/bin/lib/config.sh
   - sources/bin/lib/extend.sh
   - sources/hooks/_lib.sh
   - sources/hooks/post-commit-verify.sh
@@ -14,8 +15,8 @@ sources:
   - CHANGELOG.md
 covers:
   - .harness-kit/installed.json
-  - .harness-kit/harness.config.json
   - sources/bin/lib/state.sh
+  - sources/bin/lib/config.sh
 linked:
   - "[[wiki/components/sdd-cli]]"
   - "[[wiki/components/hooks]]"
@@ -39,21 +40,23 @@ SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기�
 
 | 파일 | 무엇의 SSOT | 쓰는 주체 | 읽는 주체 | git (이 저장소) |
 |---|---|---|---|---|
-| `.claude/state/current.json` | 런타임 SDD 상태: `phase`·`spec`·`branch`·`baseBranch`·`planAccepted`·`lastTestPass`·`mode`, auto 의 `autoFailCount` | install(초기화, 절 17), sdd `state_set`(`lib/state.sh`), update(복원), `post-commit-verify`(`autoFailCount`) | hooks `hook_state`(`_lib.sh`), sdd | 무시 (`.claude/state/`) |
+| `.claude/state/current.json` | 런타임 SDD 상태: `phase`·`spec`·`branch`·`baseBranch`·`planAccepted`·`lastTestPass`·`mode`, auto 의 `autoFailCount`. 사용자 소유 | install(없을 때만, 절 17), sdd `state_set`(`lib/state.sh` — 없으면 기본 state 생성), update(복원), `post-commit-verify`(`autoFailCount`) | hooks `hook_state`(`_lib.sh`), sdd | 무시 (`.claude/state/`) |
 | `.claude/state/intent.yaml` | turbo 의도 선언(목표·검증 명령·파일) | `sdd intent` (`clear` 는 삭제) | `post-commit-verify` | 무시 |
-| `.harness-kit/installed.json` | 설치 메타 + 사용자 설정: `kitVersion`·`kitOrigin`·`installedAt`·`installedCommands`, `uxMode`·`directorMode`·`precheck`·`extensions` | install(덮어쓰기), `sdd config`(ux-mode·director-mode·precheck), `sdd extend`(extensions) | sdd(status·version·doctor), `check-kit-version`, `post-commit-verify`(precheck), uninstall(백업본의 installedCommands) | 추적 |
-| `.harness-kit/harness.config.json` | 프로젝트 설정: `backlogDir`·`specsDir` prefix, `gitignore`, `models`(director/worker/scout) | install(덮어쓰기), 사람(`models` 는 직접 편집 — `sdd config models` 는 조회 전용) | sdd(`config models`, 경로), update(prefix·gitignore 재전달) | 추적 |
+| `.harness-kit/installed.json` | 설치 메타: `kitVersion`·`kitOrigin`·`installedAt`·`installedCommands`. 키트 소유 | install(덮어쓰기) | sdd(status·version), `check-kit-version`, uninstall(백업본의 installedCommands) | 추적 |
+| .claude/harness.json | 프로젝트 설정: `backlogDir`·`specsDir` prefix, `gitignore`, `precheck`, `models`(director/worker/scout). 사용자 소유, 기본값과 다른 값만 | install(없고 기본값 아닌 값이 있을 때만), `sdd config precheck`, 사람(`models` 는 직접 편집 — `sdd config models` 는 조회 전용) | sdd(경로·`config`), install(prefix·gitignore), `post-commit-verify`(precheck) | 추적 (이 저장소는 모두 기본값이라 파일 없음) |
+| .claude/harness.local.json | 개인·기기 설정: `uxMode`·`directorMode`·`extensions`. 사용자 소유, 기본값과 다른 값만 | `sdd config`(ux-mode·director-mode), `sdd extend`(extensions) | sdd(config·status·doctor·drift 확장 권장) | 무시 (install 이 줄 추가) |
 | `.harness-kit/cache.json` | kit 새 버전 확인 24h 캐시 | `check-kit-version`(SessionStart), `sdd status`(`_drift_kit_version`) | 같은 둘 | 무시 |
 | `.claude/settings.json` | Claude Code 권한·hook 배선 | install(머지), update(사용자 hook 복원) | Claude Code | 추적 |
 
 - `.harness-kit/` 은 대상 프로젝트에서는 기본적으로 통째로 gitignore 된다(install `--gitignore` 기본값). 이 저장소처럼 이미 추적 중이면(self-host) 무시 줄을 넣지 않는다(install 절 16).
-- `models` 를 지정하지 않으면 sdd 안의 기본값(director=opus, worker=sonnet, scout=haiku)을 쓴다(`_config_models`).
+- 설정 기본값은 코드 한 곳(`lib/config.sh` `hk_cfg_default`)에 있다 — uxMode `interactive`, directorMode `false`, precheck `[]`, gitignore `true`, prefix 없음, models director=opus·worker=sonnet·scout=haiku. 기본값으로 되돌리면 키를 지우고, 빈 파일은 지운다(`hk_cfg_set`).
+- 기존 설치의 설정은 install 이 어떤 파일도 쓰기 전에 옮긴다(`hk_cfg_migrate`, 절 4b) — 대상에 있는 키는 덮지 않고, 기본값은 버리고, 옛 .harness-kit/harness.config.json 은 지운다. 여러 번 실행해도 같다(spec-31-02).
 
 ### 설계 규칙
 
 - **추적 파일에는 자주 바뀌는 값을 두지 않는다**: 버전 확인 캐시를 tracked 인 `installed.json` 에서 `cache.json` 으로 옮겼다. 매 SessionStart 마다 drift 가 생겼기 때문이다(spec-17-03, `check-kit-version.sh` 머리 주석).
 - **kitVersion 의 SSOT 는 `installed.json`**: `current.json` 은 gitignore 라 다른 머신에서 없을 수 있다(0.9.0). 판단(2026-12-14): 이 근거는 `.harness-kit/` 를 추적하는 모드에서만 성립한다 — 대상 프로젝트 기본 모드에선 `installed.json` 도 gitignore 다(위 목록 첫 항목). → [[wiki/components/install-update]] 반복·미결 4
-- **설정 변경은 sdd 로**: 사람이 손으로 고치는 것은 `harness.config.json` 의 `models` 뿐이다(`_config_models` 주석 "조회 전용 — 변경은 … 직접 편집 (SSOT)").
+- **설정 변경은 sdd 로**: 사람이 손으로 고치는 것은 프로젝트 설정의 `models`·prefix 뿐이다(`_config_models` 주석 "조회 전용 — 변경은 … 직접 편집"). 커맨드·거버넌스 문서는 파일 대신 `sdd config … effective`·`precheck list --raw` 로 읽는다.
 
 ## 변경 이력
 
@@ -65,17 +68,18 @@ SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기�
 | 2026-05-19 (0.13.1) | `harness.config.json` 에 절대경로 `rootDir` → 제거 | 머신마다 다른 값이 커밋됨 | CHANGELOG (#143) |
 | 2026-06-04 (0.16.0) | 모델명을 거버넌스에 하드코딩 → `harness.config.json` `models` 역할 매핑 | 모델 세대 교체에 거버넌스 불변 | CHANGELOG 0.16.0 (#179) |
 | 2026-06-19~22 (phase-24) | state 에 auto 용 `autoFailCount` 추가 | 정지규칙 ③ (연속 검증 실패 hard-stop) | `post-commit-verify.sh`, [[ADR-009]] |
+| 2026-12-14 (phase-31 spec-31-02) | 사용자 설정이 키트 디렉토리 두 파일(installed.json·harness.config.json)에 섞임, install 이 덮어씀 → 범위별 사용자 소유 두 파일(.claude/harness.json 추적·.claude/harness.local.json 무시), installed.json 은 설치 메타만. state 도 사용자 소유(install 은 없을 때만, kitVersion·installedAt 사본 삭제, sdd 가 쓸 때 없으면 생성) | update 가 사용자 설정을 지움(2026-12-13 재현), 기본 모드에서 프로젝트 설정이 git 에 없음 | [[ADR-010]], `sources/bin/lib/config.sh` |
 
 ## 반복·미결
 
-1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. **상태: 미결** — 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] proposed, `backlog/phase-31.md` spec-31-02). 2026-12-14 개정: 한 파일이 아니라 **범위 분리** — 기본 모드에서 `.harness-kit/` 는 gitignore 라 그 안의 설정은 새 clone·팀원에게 없고, 설정마다 범위(프로젝트·개인·기기)가 다르다. 프로젝트 설정(prefix·precheck·models)은 추적 파일, 개인 설정(uxMode·directorMode)은 로컬 파일 — 위치 .claude/harness.json·.claude/harness.local.json — 2026-12-14 spec-31-01 에서 확정(Claude Code 문서상 이름 충돌 없음, 로컬 파일 gitignore 줄은 키트가 추가; 범위 결정은 사용자). → [[wiki/components/install-update]], [[wiki/threads]]
+1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. 경과: 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] 당시 proposed, `backlog/phase-31.md` spec-31-02). 2026-12-14 개정: 한 파일이 아니라 **범위 분리** — 기본 모드에서 `.harness-kit/` 는 gitignore 라 그 안의 설정은 새 clone·팀원에게 없고, 설정마다 범위(프로젝트·개인·기기)가 다르다. 프로젝트 설정(prefix·precheck·models)은 추적 파일, 개인 설정(uxMode·directorMode)은 로컬 파일 — 위치 .claude/harness.json·.claude/harness.local.json — 2026-12-14 spec-31-01 에서 확정(Claude Code 문서상 이름 충돌 없음, 로컬 파일 gitignore 줄은 키트가 추가; 범위 결정은 사용자). **2026-12-14 install 쪽 해소 (spec-31-02)**: 설정이 위 두 파일로 옮겨져 install 이 덮지 않는다(현재 설계 표). **상태: 진행 중** — update 경로(uninstall+install)는 spec-31-04 에서 install 재실행으로 바뀌며 검증된다. → [[wiki/components/install-update]], [[wiki/threads]]
 
 ## 기술 부채
 
-- **state 에 kitVersion·installedAt 사본이 남아 있다**: install 이 `current.json` 에도 두 필드를 쓴다(절 17). `sdd version` 은 `installed.json` 을 읽지만 `sdd status --json` 은 state 를 그대로 내보낸다. 이 저장소 2026-12-13 실측: `status --json` kitVersion `0.15.0`, `installed.json` `0.22.0`. 0.9.0 의 SSOT 결정이 출력 한 곳에 반영되지 않았다. → phase-31 spec-31-02 에서 state 사본 제거.
-- **`installed.json` 이 설치 메타와 사용자 설정을 함께 담는다**: 키트가 덮어쓰는 값과 사용자가 정한 값이 한 파일에 섞여 있어, 위 반복·미결 1 의 직접 원인이 된다. 2026-12-13 결정 방향: 분리 — `installed.json` 은 설치 메타만(키트 소유), 사용자 설정은 `harness.config.json`(사용자 소유) ([[ADR-010]] proposed). 기각안: update 가 사용자 키를 복원(목록 보완). 2026-12-14 개정: 사용자 설정은 범위별 두 파일로(위 반복·미결 1).
+- ~~state 에 kitVersion·installedAt 사본이 남아 있다~~ → **해소 (2026-12-14 spec-31-02)**: install 이 더는 쓰지 않고, `hk_cfg_migrate` 가 기존 사본을 지운다. 원 기록 — install 이 `current.json` 에도 두 필드를 썼다(절 17). `sdd status --json` 이 state 를 그대로 내보내 이 저장소 2026-12-13 실측 kitVersion `0.15.0` vs `installed.json` `0.22.0`.
+- ~~`installed.json` 이 설치 메타와 사용자 설정을 함께 담는다~~ → **해소 (2026-12-14 spec-31-02)**: `installed.json` 은 설치 메타만(키트 소유), 사용자 설정은 범위별 두 파일. 기각안: update 가 사용자 키를 복원(목록 보완).
 - **빈 `.harness-kit/lib/`**: install 절 8 이 만들지만 무엇도 쓰지 않는다(이 저장소 2026-12-13 빈 디렉토리). 용도 기록 미확인.
-- **state 파일이 없으면 `sdd phase done` 이 부분 실패한다** (Icebox, 2026-06-01). → [[wiki/components/sdd-cli]]. 2026-12-14: state 를 사용자 소유("부재 = 기본값, 쓸 때 없으면 생성")로 바꾸는 phase-31 spec-31-02 에 흡수 예정.
+- ~~state 파일이 없으면 `sdd phase done` 이 부분 실패한다~~ (Icebox, 2026-06-01) → **해소 (2026-12-14 spec-31-02)**: `state_set` 이 파일이 없으면 기본 state 를 만든다(`state_ensure`). → [[wiki/components/sdd-cli]]
 
 ## 관련 결정
 

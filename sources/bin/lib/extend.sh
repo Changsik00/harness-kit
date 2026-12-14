@@ -52,11 +52,12 @@ _extend_serena() {
     shift || true
   done
 
-  local installed_json="$SDD_ROOT/.harness-kit/installed.json"
+  # 설치 흔적은 개인·기기 설정 (.claude/harness.local.json) — MCP 등록이 머신 단위라서 (spec-31-02)
+  local local_cfg="$SDD_CFG_LOCAL"
 
   # 제거 경로
   if [ "$remove" = "true" ]; then
-    _extend_serena_remove "$installed_json"
+    _extend_serena_remove "$local_cfg"
     return $?
   fi
 
@@ -100,7 +101,7 @@ _extend_serena() {
   # 멱등성: 이미 등록돼 있으면 중복 설치 건너뜀
   if claude mcp get serena >/dev/null 2>&1; then
     warn "serena 가 이미 등록되어 있습니다 — 중복 설치를 건너뜁니다."
-    _extend_record "$installed_json" "$scope"
+    _extend_record "$local_cfg" "$scope"
     _extend_fragment_inject
     echo "제거하려면: sdd extend serena --remove"
     return 0
@@ -112,7 +113,7 @@ _extend_serena() {
     err "claude mcp add 실패 — 수동 등록이 필요할 수 있습니다."
     return 1
   fi
-  _extend_record "$installed_json" "$scope"
+  _extend_record "$local_cfg" "$scope"
   _extend_fragment_inject
   ok "serena 등록 완료 (scope=$scope)."
   echo ""
@@ -182,30 +183,24 @@ _extend_fragment_strip() {
   ' "$frag" > "$tmp" && mv "$tmp" "$frag" || rm -f "$tmp"
 }
 
-# installed.json 에 설치 흔적 기록 (진짜 등록 SSOT 는 `claude mcp list`)
+# 개인·기기 설정에 설치 흔적 기록 (진짜 등록 SSOT 는 `claude mcp list`)
 _extend_record() {
-  local installed_json="$1" scope="$2"
-  [ -f "$installed_json" ] || return 0
-  local now tmp
+  local cfg="$1" scope="$2"
+  local now ext
   now=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "")
-  tmp=$(jq --arg s "$scope" --arg t "$now" \
-        '.extensions = ((.extensions // {}) + {serena: {scope: $s, installedAt: $t}})' \
-        "$installed_json" 2>/dev/null) || return 0
-  echo "$tmp" > "$installed_json"
+  ext=$(hk_cfg_json "$cfg" extensions | jq -c --arg s "$scope" --arg t "$now" \
+        '. + {serena: {scope: $s, installedAt: $t}}' 2>/dev/null) || return 0
+  hk_cfg_set "$cfg" extensions "$ext" || return 0
 }
 
 _extend_serena_remove() {
-  local installed_json="$1"
+  local cfg="$1" ext
   if command -v claude >/dev/null 2>&1; then
     claude mcp remove serena >/dev/null 2>&1 || true
   fi
-  if [ -f "$installed_json" ]; then
-    local tmp
-    tmp=$(jq 'if .extensions then .extensions |= del(.serena) else . end
-              | if (.extensions == {}) then del(.extensions) else . end' \
-          "$installed_json" 2>/dev/null) || tmp=""
-    [ -n "$tmp" ] && echo "$tmp" > "$installed_json"
-  fi
+  # 빈 extensions 는 기본값이라 hk_cfg_set 이 키를 지운다
+  ext=$(hk_cfg_json "$cfg" extensions | jq -c 'del(.serena)' 2>/dev/null) || ext=""
+  [ -n "$ext" ] && { hk_cfg_set "$cfg" extensions "$ext" || true; }
   _extend_fragment_strip
   ok "serena 제거 완료."
 }
