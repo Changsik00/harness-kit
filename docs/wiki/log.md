@@ -3,7 +3,7 @@ kind: catalog
 sources: []
 linked:
   - "[[wiki/index]]"
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # Wiki Ingest Log
@@ -23,6 +23,11 @@ updated: 2026-12-13
 > 2026-10-20 이전 항목은 append-only 시절 형식(`추가된 내용 요약`, decisions·patterns 대상)이다. spec-30-01 부터 위 형식.
 
 ---
+
+### 2026-12-15 — phase-31 아카이브 인제스트
+- **대상**: archive/specs/spec-31-01-delivery-model-research, spec-31-02-settings-scope-split, spec-31-03-settings-hook-identify, spec-31-04-update-inplace + phase-FF(uninstall 경계) (phase-31 머지 #249 직후)
+- **갱신된 wiki 페이지**: direction.md, threads.md, components/install-update.md, components/state-config.md, components/sdd-cli.md, components/hooks.md, components/governance-commands.md(분량 수치), components/docs-wiki.md(개수), index.md
+- **변경 요약**: 주요 주장은 spec 중에 이미 반영돼 있어 *놓친 페이지 정정*이 중심 — sdd-cli `config`·`extend` 가 쓰는 파일 "installed.json" → "범위별 설정 두 파일", state-config 의 "update(복원)" 제거·빈 lib 부채 해소, hooks 의 Stop·Notification 되돌림 부채 해소, index 의 ADR-010 "proposed" → "accepted". 방향 층: update 덮어쓰기 "미결" → "해소", 연혁에 phase-31. 외부 검증 스레드에 "설치 경로를 바꾼 릴리스 전 nextmarket-api 확인" 결정 추가(미결 유지). archive 로 바뀐 경로 정정. `covers:` 매핑 불가 1건: `sources/migrations/`(주석만 바뀌어 반영할 내용 없음, 매핑 추가는 사용자 확인 대기). 사본·`tests/` 는 phase-28 인제스트의 사용자 결정(버림)을 따름.
 
 ### 2026-12-15 — spec-31-04 update = install 재실행 반영 (인제스트 아님)
 - **대상**: `specs/spec-31-04-update-inplace/spec.md`, ADR-010 Status·Decision(파생 내용)·Alternatives(`.claude/rules/`·별도 파일)
