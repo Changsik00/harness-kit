@@ -21,15 +21,16 @@
 ## Task 2: install 이 키트 파일을 제자리에서 교체
 
 ### 2-1. 구현 (TDD Green: 케이스 5·8·9, install 재실행)
-- [ ] `install.sh` 절 7: 이전 설치가 있으면 `.harness-kit/agent·hooks·bin` 비우기(`--no-hooks` 면 hooks 제외), 커맨드 명단 차이 삭제(명단 없으면 `hk-*.md` 중 새 키트에 없는 것), 빈 `.harness-kit/lib` 제거
-- [ ] `install.sh` 절 8: `.harness-kit/lib` 생성 제거
-- [ ] `install.sh` 절 11b: pre-commit 블록이 있으면 블록 안 교체, 내용만 덮어쓰기
-- [ ] `install.sh` 절 15: `CLAUDE.md` 내용만 덮어쓰기
-- [ ] `install.sh` 절 17: 같은 버전이면 `installedAt` 유지
-- [ ] `install.sh` 절 3.5·4 문구
-- [ ] 깨지는 기존 테스트 갱신
-- [ ] 테스트 실행 → 해당 케이스 Pass
-- [ ] Commit: `fix(spec-31-04): replace kit files in place on reinstall`
+- [x] `install.sh` 절 7: 이전 설치가 있으면 `.harness-kit/agent·hooks·bin` 비우기(`--no-hooks` 면 hooks 제외), 커맨드 명단 차이 삭제(명단 없으면 `hk-*.md` 중 새 키트에 없는 것), 빈 `.harness-kit/lib` 제거
+- [x] `install.sh` 절 8: `.harness-kit/lib` 생성 제거
+- [x] `install.sh` 절 11b: pre-commit 블록이 있으면 블록 안 교체, 내용만 덮어쓰기
+- [x] `install.sh` 절 15: `CLAUDE.md` 내용만 덮어쓰기
+- [x] `install.sh` 절 17: 같은 버전이면 `installedAt` 유지
+- [x] `install.sh` 절 3.5·4 문구
+- [x] (발견) `install.sh` 절 4b: `$HK_CFG_PROJECT_REL·` → `${HK_CFG_PROJECT_REL}·` — UTF-8 로캘 bash 가 `·` 첫 바이트를 변수 이름으로 읽어 `--dry-run` 이 항상 실패(31-02 부터). 테스트 케이스 11 추가
+- [x] 깨지는 기존 테스트 갱신 — 해당 없음: install 을 쓰는 19개 그대로 PASS
+- [x] 테스트 실행 → 해당 케이스 Pass (5-4·5-7·8-4·9 install·11)
+- [x] Commit: `fix(spec-31-04): replace kit files in place on reinstall`
 
 ---
 

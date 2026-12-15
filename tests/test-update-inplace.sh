@@ -19,6 +19,7 @@ set -uo pipefail
 #   8) 파일 권한 보존 (settings.json·CLAUDE.md·pre-commit)
 #   9) git pre-commit 블록 교체 (블록 밖 사용자 줄 보존)
 #  10) 복원 단계 없음 — 백업 디렉토리 0개, state 바이트 동일
+#  11) install --dry-run — 기존 설치에서 변경 0, 종료 0 (UTF-8 로캘에서 변수 뒤 멀티바이트 문자 회귀)
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -329,6 +330,16 @@ update_in "$F10"
 assert "10-1 백업 디렉토리 0개" \
   test "$(find "$F10" -maxdepth 1 -name '.harness-*backup-*' | wc -l | tr -d ' ')" = "0"
 assert "10-2 state 바이트 동일" same_cksum "$F10/.claude/state/current.json" "$ST10"
+
+# ─────────────────────────────────────────────────────────
+echo "▶ 11) install --dry-run — 기존 설치에서 아무것도 바꾸지 않음 (UTF-8 로캘)"
+F11="$(new_install)"
+plant_stale "$F11"
+SNAP11="$(snapshot "$F11")"
+OUT11="$(LC_CTYPE=en_US.UTF-8 bash "$INSTALL" --dry-run "$F11" 2>&1)"; RC11=$?
+assert "11-1 종료 코드 0"                test "$RC11" = "0"
+assert "11-2 파일 변경 0"                test "$(snapshot "$F11")" = "$SNAP11"
+assert "11-3 지울 키트 디렉토리를 출력"  grep -q "\[dry-run\] rm -rf .*\.harness-kit/agent" <<<"$OUT11"
 
 echo ""
 echo "═══════════════════════════════════════════"
