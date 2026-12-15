@@ -76,16 +76,16 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS
-- [ ] `sdd doctor` → 원본↔사본 일치, 새 FAIL 없음
-- [ ] 수동 검증 1·2: v0.22.0 설치 scratch → 새 키트 update → 보존·전달 확인, 재 update 변경 0, uninstall 결과
-- [ ] 수동 검증 3: 이 저장소 `./install.sh --yes .` → 추적 변경 0
+- [x] **전체 테스트 실행** (`bash tests/run.sh`) → 모두 PASS (92/92)
+- [x] `sdd doctor` → 원본↔사본 일치, 새 FAIL 없음 (기존 WARN 2건만)
+- [x] 수동 검증 1·2: v0.22.0 설치 scratch → 새 키트 update → 보존·전달 확인, 재 update 변경 0, uninstall 결과 (state 는 기본 uninstall 이 지움 — walkthrough 발견 사항, Icebox)
+- [x] 수동 검증 3: 이 저장소 `./install.sh --yes .` → 추적 변경 0 (첫 실행은 낡은 `installed.json` 명단 정정, 두 번째부터 0)
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-31-04): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-31-04): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
