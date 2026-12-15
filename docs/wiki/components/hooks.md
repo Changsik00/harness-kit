@@ -22,7 +22,7 @@ linked:
   - "[[ADR-009]]"
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # 컴포넌트 — hooks (안전 가드)
@@ -111,7 +111,7 @@ updated: 2026-12-13
 - ~~Plan Accept 판정 이중 구현~~ → **해소 (phase-30)**: 위 반복·미결 1번.
 - hook 은 에이전트의 의도를 읽지 못한다 — askquestion 에서 routine 과 정지규칙 ① 을 구분하려고 stderr 지침으로 우회(spec-25-01). 구조적 한계로 수용.
 - 설치 경로 3중: `sources/hooks/` → `.harness-kit/hooks/` → `settings.json` 참조. 사본 불일치는 phase-28 의 drift 검사가 감시하나, `settings.json` 머지 결과는 검사 대상이 아니다 (install.sh 절 11·13, `_source_sync_report` 의 비교 6쌍 — spec-28-02).
-- update 가 키트의 `Stop`·`Notification` hook 변경을 되돌린다 — `post-commit-verify`·`notify-on-input-wait` 가 이 이벤트에 걸려 있어 직접 영향을 받는다. 상세·재현 → [[wiki/components/install-update]] §기술 부채 (2026-12-13).
+- ~~update 가 키트의 `Stop`·`Notification` hook 변경을 되돌린다~~ → **해소 (2026-12-15 spec-31-04)**: update 의 hook 복원 단계가 없어져 `post-commit-verify`·`notify-on-input-wait` 변경이 기존 설치에 전달된다. install·uninstall 은 키트 hook 을 명령 경로(`.harness-kit/hooks/`)로 식별해 그것만 교체·제거하므로(spec-31-03), 사용자 hook 스크립트는 그 디렉토리 밖에 둬야 한다 → [[wiki/components/install-update]].
 - shellcheck 미설치로 hook 스크립트 lint 가 건너뛰어진다 (`check-staged-lint` 가 커밋마다 "shellcheck 미설치 — Shell lint skip" 경고, 2026-12-13 확인).
 - lefthook 네이티브 통합 미착수: install 이 `.git/hooks/pre-commit` 에 append 하는 방식(install.sh 절 11b)은 lefthook 이 디스패처를 재생성하면 덮인다 (`backlog/queue.md` Icebox, GitHub #161 제안 #2).
 

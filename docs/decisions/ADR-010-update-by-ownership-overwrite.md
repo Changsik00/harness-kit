@@ -106,6 +106,6 @@ Accepted (2026-12-14, spec-31-02 — 첫 구현: 설정·state 행). Proposed 20
 ## 🔗 Related
 
 - spec-09-05-update-rewrite, spec-15-01-upgrade-danger-audit (§5 4분류, P2), spec-15-05, spec-15-06
-- `backlog/phase-31.md` — 결정 기록 "update 설계의 전제"·"설정 위치·범위"·"배포 모델·버전 분열"
+- `archive/backlog/phase-31.md` — 결정 기록 "update 설계의 전제"·"설정 위치·범위"·"배포 모델·버전 분열"
 - `backlog/queue.md` Icebox: update 의 Stop·Notification 되돌림 / 사용자 설정 초기화, in-place 리팩토링(P2) → phase-31 로 흡수
 - [[wiki/components/install-update]], [[wiki/components/state-config]], [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다"

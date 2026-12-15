@@ -27,7 +27,7 @@ linked:
   - "[[ADR-004]]"
   - "[[ADR-008]]"
   - "[[ADR-009]]"
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # 컴포넌트 — 거버넌스·커맨드·템플릿
@@ -54,7 +54,7 @@ updated: 2026-12-14
 | 단계 | 무엇을 | 언제 | 크기 |
 |---|---|---|---|
 | 1. 항상 | `CLAUDE.fragment.md` — 핵심 규칙 요약 + wiki 조회 순서 | 모든 세션 | 148w / 목표 ≤150w (`test-two-tier-loading.sh` Check 4) |
-| 2. 필요 시 | constitution + agent + align 전체 | `/hk-align` 이 `@.harness-kit/agent/*.md` 로 로드 | 7,902w (constitution 2,957 + agent 4,945, 2026-12-13 `wc -w`) + align 688 |
+| 2. 필요 시 | constitution + agent + align 전체 | `/hk-align` 이 `@.harness-kit/agent/*.md` 로 로드 | 7,894w (constitution 2,957 + agent 4,937, 2026-12-15 `wc -w`) + align 688 |
 
 fragment 와 CLAUDE.md 에는 `@agent/` import 를 두지 않는다(Check 1·2). 거버넌스 전체가 항상 로드되는 것을 막는 장치다.
 
@@ -116,7 +116,7 @@ fragment 와 CLAUDE.md 에는 `@agent/` import 를 두지 않는다(Check 1·2).
 
 ## 반복·미결
 
-1. **단어 상한 상향이 되풀이된다.** 5,000 → 6,000 → 7,000(soft) → 8,000(hard). 현재 7,902w 로 hard 까지 98w 남았다. 6,000 때 남긴 "무절제 상향 금지" 다음 단계에서 다시 올렸다. constitution §13 의 Rule Prune 은 *검토 후보 조건*만 정하고 실행 기록은 없다(판단: 기록 부재). **상태: 미결** → [[wiki/threads]] (F7).
+1. **단어 상한 상향이 되풀이된다.** 5,000 → 6,000 → 7,000(soft) → 8,000(hard). 현재 7,894w(2026-12-15) 로 hard 까지 106w 남았다. 6,000 때 남긴 "무절제 상향 금지" 다음 단계에서 다시 올렸다. constitution §13 의 Rule Prune 은 *검토 후보 조건*만 정하고 실행 기록은 없다(판단: 기록 부재). **상태: 미결** → [[wiki/threads]] (F7).
 2. **규약 변경이 다른 자산으로 전파되지 않는다.** plan→spec 통합(0.17.0)이 커맨드·가이드·훅 메시지에 미전파(0.19.0 #199 에서 정리), 루트 `doctor.sh` 가 폐기된 `plan.md` 를 필수 템플릿으로 검사(0.20.1 #204, 목록 정합 테스트로 봉인), pre-push gate 의 pnpm 명령 하드코딩이 키트로 역류(0.15.0 #171). **상태: 수용** (판단) — 사례마다 테스트로 봉인했고, phase-28 의 원본↔사본 drift 검사와 phase-30 사실 검증이 일반 대응이다.
 
 ## 기술 부채

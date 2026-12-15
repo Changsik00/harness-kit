@@ -27,7 +27,7 @@ linked:
   - "[[wiki/components/sdd-cli]]"
   - "[[ADR-001]]"
   - "[[ADR-003]]"
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # 컴포넌트 — 문서·wiki 계층
@@ -53,7 +53,7 @@ updated: 2026-12-13
 | `docs/wiki/` | 합성 지식 — 3층 + 출처별 로그 | `schema.md` 가 규약 | [[wiki/schema]] |
 | `docs/design/`, `docs/` 루트 | 설계 스냅샷, 살아 있는 운영 문서 | `docs/README.md` 판단 순서 | `docs/README.md` |
 
-실측(2026-12-13, phase-30 archive 후): `archive/specs/` 157개, `archive/backlog/` 29개, ADR 9개, RCA 1개.
+실측(2026-12-15, phase-31 archive 후): `archive/specs/` 161개, `archive/backlog/` 30개, ADR 10개, RCA 1개.
 
 ### 지식 유형 어휘 (closure)
 

@@ -7,7 +7,7 @@ linked:
   - "[[wiki/patterns]]"
   - "[[wiki/direction]]"
   - "[[wiki/threads]]"
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # Wiki Index
@@ -27,7 +27,7 @@ updated: 2026-12-13
 | [[wiki/components/hooks]] | synthesis | 구현 층 — hooks 현재 설계·변경 이력·반복·미결 |
 | [[wiki/components/sdd-cli]] | synthesis | 구현 층 — sdd 서브커맨드와 각자 쓰는 파일, 구조·설계 규칙 |
 | [[wiki/components/governance-commands]] | synthesis | 구현 층 — 거버넌스·슬래시 커맨드·템플릿, 두 단계 로딩, 단어 예산 |
-| [[wiki/components/install-update]] | synthesis | 구현 층 — install/update/uninstall 쓰기 정책, 보존 장치, 원본↔사본 drift |
+| [[wiki/components/install-update]] | synthesis | 구현 층 — install/update/uninstall 쓰기 정책, 소유권 경계, 원본↔사본 drift |
 | [[wiki/components/state-config]] | synthesis | 구현 층 — 상태·설정 파일별 SSOT·쓰는 주체·읽는 주체 |
 | [[wiki/components/docs-wiki]] | synthesis | 구현 층 — 문서 위치 규칙, 지식 유형 어휘, wiki 3층, doctor 검사기 |
 | [[wiki/threads]] | synthesis | 이슈 스레드 층 — 번복·반복·미결 레지스트리 (상태·경과·관련 페이지) |
@@ -47,7 +47,7 @@ updated: 2026-12-13
 | [[ADR-007]] | extend — 외부 도구 opt-in 통합 규약 | decision | 2026-06-14 | accepted |
 | [[ADR-008]] | 외부 확장(MCP) 조건부 우선 사용 | tradeoff | 2026-06-14 | accepted |
 | [[ADR-009]] | 거버넌스를 신뢰도·blast-radius 기준으로 재배분 + 자율(auto) 모드 | decision | 2026-06-19 | accepted |
-| [[ADR-010]] | update 는 키트 소유 영역 덮어쓰기 — 소유권 경계로 복원 단계를 없앤다 | decision | 2026-12-13 | proposed |
+| [[ADR-010]] | update 는 키트 소유 영역 덮어쓰기 — 소유권 경계로 복원 단계를 없앤다 | decision | 2026-12-13 | accepted |
 
 ## RCA 인벤토리
 

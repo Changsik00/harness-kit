@@ -14,11 +14,15 @@ sources:
   - sources/bin/sdd
   - archive/backlog/phase-09.md
   - archive/backlog/phase-15.md
+  - archive/backlog/phase-31.md
   - archive/specs/spec-09-05-update-rewrite/walkthrough.md
   - archive/specs/spec-15-01-upgrade-danger-audit/spec.md
   - archive/specs/spec-15-01-upgrade-danger-audit/walkthrough.md
   - archive/specs/spec-28-02-source-sync-drift/spec.md
   - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
+  - archive/specs/spec-31-01-delivery-model-research/spec.md
+  - archive/specs/spec-31-03-settings-hook-identify/walkthrough.md
+  - archive/specs/spec-31-04-update-inplace/walkthrough.md
   - CHANGELOG.md
 covers:
   - install.sh
@@ -30,6 +34,7 @@ covers:
   - sources/claude-fragments/settings.json.fragment
   - sources/claude-fragments/settings.retired.json
   - sources/bin/lib/settings.sh
+  - sources/migrations/
 linked:
   - "[[wiki/direction]]"
   - "[[wiki/components/hooks]]"
@@ -113,10 +118,10 @@ install 이 사용자 영역(설정 두 파일·state·사용자 hook·권한·�
 
 ## 반복·미결
 
-1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). **상태: 미결** (판단) — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형이 2건 더 재현됐다(아래 기술 부채 첫 항목 Stop·Notification 되돌림, [[wiki/components/state-config]] 반복·미결 1 사용자 설정 초기화) → [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다". 2026-12-13 방향 결정: [[ADR-010]](당시 proposed) — 소유권 경계로 복원 단계를 없앤다, `backlog/phase-31.md` 초안. 2026-12-14 전제 재검토로 ADR-010 개정 — 아래 4, 설정 범위 분리. 2026-12-14 ADR-010 Accepted: spec-31-02 가 설정·state 를 사용자 소유로 옮겨 install 이 덮지 않는다. 남은 것: `settings.json` 키트 항목(spec-31-03), update = install 재실행(spec-31-04). 2026-12-14 spec-31-03: `settings.json` 키트 항목을 명령으로 식별(install·uninstall), 키트가 뺀 권한은 은퇴 목록으로 제거 — 남은 것은 update.sh 의 복원 단계(spec-31-04). **2026-12-15 처분: 해소** — spec-31-04 가 복원 단계를 지우고 update 를 install 재실행으로 바꿨다. 성공 기준 4 의 6 케이스를 기존 설치 fixture 로 고정(`tests/test-update-inplace.sh`), v0.22.0 실제 설치에서 update 로 설정·hook·serena 블록 보존 확인. 남은 경계 문제는 uninstall 쪽(아래 기술 부채).
-2. **경계 정책 문서가 없다.** phase-15 성공 기준 3 은 `docs/design/upgrade-policy.md` 였으나 작성되지 않았다. 분류표(OVERWRITE / MERGE / SKIP-IF-EXISTS / APPEND-IDEMPOTENT)는 archive 된 spec-15-01 §5 에만 있고 이 페이지의 표가 현재판이다. phase-15 의 "검증 결과" 절도 비어 있다. **상태: 진행 중** — [[ADR-010]] 의 소유권 표(키트 소유 / 사용자 소유 / 섞인 파일)가 정책 문서를 대신한다. 2026-12-14 Accepted(spec-31-02 가 설정·state 행 구현, 위 install 표가 현재판). 섞인 파일(`settings.json`) 행은 spec-31-03 에서 구현(hook 식별 + 권한 은퇴 목록, ADR-010 결정 표에 permissions 행 추가). **2026-12-15 처분: 해소** — spec-31-04 로 키트 소유 행(통째 교체·명단 차이 삭제)과 파생 내용(serena 재생성)까지 구현돼 ADR-010 소유권 표가 정책 문서 역할을 한다. 별도 `upgrade-policy.md` 는 만들지 않는다.
-3. **uninstall+install 모델 자체.** spec-15-01 은 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 in-place upgrade 리팩토링을 P2·별도 research 로 미뤘다. 이후 Icebox·후속 phase 어디에도 등록되지 않은 것을 2026-12-13 wiki 작성 중 발견해 Icebox 에 등록했고, 같은 날 [[ADR-010]](당시 proposed)·`backlog/phase-31.md` 초안(spec-31-04 "update = install 재실행")으로 흡수했다. ~~**상태: 미결**~~ → **2026-12-15 처분: 해소** — spec-31-04: update = install 재실행, uninstall·백업·복원 단계 제거 → [[wiki/threads]].
-4. **설치가 두 모드로 갈리고, 결정들이 한쪽만 가정했다** (2026-12-14 전제 재검토에서 확인). install 기본값(절 5b, `--yes` 포함)은 `.harness-kit/` 를 gitignore 하는 것이고, 이 저장소만 self-host 라 추적한다. 그런데 0.9.0(kitVersion 기준 = `installed.json`), 0.13.1(rootDir 이 커밋됨), spec-17-03(추적 파일 drift)은 추적 모드를 가정했다. 기본 모드에서는 ① `.harness-kit/` 안 설정이 새 clone·팀원에게 없고 ② `.claude/commands/`·`settings.json` hook 등록·`CLAUDE.md` 블록은 추적되는데 스크립트는 무시돼, 한 머신의 update 커밋이 다른 머신에 새 등록 + 옛 스크립트 조합(버전 분열)을 만든다. 새 clone 의 `settings.json` 은 없는 hook 스크립트를 상대 경로로 가리킨다. **상태: 미결** — 설정은 범위 분리로 방향 결정([[ADR-010]] 2026-12-14 개정). 배포 방식은 spec-31-01 리서치 뒤 **프로젝트 안 복사 유지**로 결정(2026-12-14 사용자) — Claude Code plugin 은 조건부 Go(SessionStart 주입·`bin/` PATH 는 시제품 확인, 권한·git pre-commit 은 프로젝트에 남고 커맨드가 `/<plugin>:<name>` 이 됨)였으나 실사용이 혼자·머신 1대라 이득이 잠재적. 따라서 머신 간 버전 분열은 남고, plugin 전환(후속 후보, `backlog/queue.md` 대기 Phase)이 그 해법.
+1. **"update 후 기존 사용자 환경이 조용히 깨진다" 가 반복됐다.** state 필드 소실(#82), 템플릿 미복사(#83), 미리 쓴 phase 무시(#84), `.gitignore` 중복 → phase-15 가 stateful fixture 로 대응. 근본 원인은 "사용자 영역과 키트 영역의 명시적 경계 정책 부재"(spec-15-01 §4.2). ~~**상태: 미결** (판단)~~ — 개별 버그는 고정됐으나 아래 2·3 이 남았고, 2026-12-13 에 같은 유형이 2건 더 재현됐다(아래 기술 부채 첫 항목 Stop·Notification 되돌림, [[wiki/components/state-config]] 반복·미결 1 사용자 설정 초기화) → [[wiki/threads]] "update 가 사용자 영역을 덮어쓴다". 2026-12-13 방향 결정: [[ADR-010]](당시 proposed) — 소유권 경계로 복원 단계를 없앤다, `archive/backlog/phase-31.md`. 2026-12-14 전제 재검토로 ADR-010 개정 — 아래 4, 설정 범위 분리. 2026-12-14 ADR-010 Accepted: spec-31-02 가 설정·state 를 사용자 소유로 옮겨 install 이 덮지 않는다. 남은 것: `settings.json` 키트 항목(spec-31-03), update = install 재실행(spec-31-04). 2026-12-14 spec-31-03: `settings.json` 키트 항목을 명령으로 식별(install·uninstall), 키트가 뺀 권한은 은퇴 목록으로 제거 — 남은 것은 update.sh 의 복원 단계(spec-31-04). **2026-12-15 처분: 해소** — spec-31-04 가 복원 단계를 지우고 update 를 install 재실행으로 바꿨다. 성공 기준 4 의 6 케이스를 기존 설치 fixture 로 고정(`tests/test-update-inplace.sh`), v0.22.0 실제 설치에서 update 로 설정·hook·serena 블록 보존 확인. uninstall 쪽 경계도 같은 날 phase-FF 로 해소(아래 기술 부채). main 머지 #249.
+2. **경계 정책 문서가 없다.** phase-15 성공 기준 3 은 `docs/design/upgrade-policy.md` 였으나 작성되지 않았다. 분류표(OVERWRITE / MERGE / SKIP-IF-EXISTS / APPEND-IDEMPOTENT)는 archive 된 spec-15-01 §5 에만 있고 이 페이지의 표가 현재판이다. phase-15 의 "검증 결과" 절도 비어 있다. ~~**상태: 진행 중**~~ — [[ADR-010]] 의 소유권 표(키트 소유 / 사용자 소유 / 섞인 파일)가 정책 문서를 대신한다. 2026-12-14 Accepted(spec-31-02 가 설정·state 행 구현, 위 install 표가 현재판). 섞인 파일(`settings.json`) 행은 spec-31-03 에서 구현(hook 식별 + 권한 은퇴 목록, ADR-010 결정 표에 permissions 행 추가). **2026-12-15 처분: 해소** — spec-31-04 로 키트 소유 행(통째 교체·명단 차이 삭제)과 파생 내용(serena 재생성)까지 구현돼 ADR-010 소유권 표가 정책 문서 역할을 한다. 별도 `upgrade-policy.md` 는 만들지 않는다.
+3. **uninstall+install 모델 자체.** spec-15-01 은 "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 in-place upgrade 리팩토링을 P2·별도 research 로 미뤘다. 이후 Icebox·후속 phase 어디에도 등록되지 않은 것을 2026-12-13 wiki 작성 중 발견해 Icebox 에 등록했고, 같은 날 [[ADR-010]](당시 proposed)·`archive/backlog/phase-31.md`(spec-31-04 "update = install 재실행")으로 흡수했다. ~~**상태: 미결**~~ → **2026-12-15 처분: 해소** — spec-31-04: update = install 재실행, uninstall·백업·복원 단계 제거 → [[wiki/threads]].
+4. **설치가 두 모드로 갈리고, 결정들이 한쪽만 가정했다** (2026-12-14 전제 재검토에서 확인). install 기본값(절 5b, `--yes` 포함)은 `.harness-kit/` 를 gitignore 하는 것이고, 이 저장소만 self-host 라 추적한다. 그런데 0.9.0(kitVersion 기준 = `installed.json`), 0.13.1(rootDir 이 커밋됨), spec-17-03(추적 파일 drift)은 추적 모드를 가정했다. 기본 모드에서는 ① `.harness-kit/` 안 설정이 새 clone·팀원에게 없고 ② `.claude/commands/`·`settings.json` hook 등록·`CLAUDE.md` 블록은 추적되는데 스크립트는 무시돼, 한 머신의 update 커밋이 다른 머신에 새 등록 + 옛 스크립트 조합(버전 분열)을 만든다. 새 clone 의 `settings.json` 은 없는 hook 스크립트를 상대 경로로 가리킨다. **상태: 미결** — 설정은 범위 분리로 방향 결정([[ADR-010]] 2026-12-14 개정). 배포 방식은 spec-31-01 리서치 뒤 **프로젝트 안 복사 유지**로 결정(2026-12-14 사용자) — Claude Code plugin 은 조건부 Go(SessionStart 주입·`bin/` PATH 는 시제품 확인, 권한·git pre-commit 은 프로젝트에 남고 커맨드가 `/<plugin>:<name>` 이 됨)였으나 실사용이 혼자·머신 1대라 이득이 잠재적. 따라서 머신 간 버전 분열은 남고, plugin 전환(후속 후보, `backlog/queue.md` 대기 Phase)이 그 해법. 2026-12-15 새 clone 확인(phase-31 통합 시나리오 3): 커밋한 프로젝트 설정은 clone 에 그대로 오고 개인 설정은 기본값이며, install 한 번이면 `settings.json` hook 이 가리키는 파일이 모두 생긴다 — 설정 쪽은 해소, 남은 미결은 머신 간 키트 버전 분열.
 
 ## 기술 부채
 
@@ -128,6 +133,7 @@ install 이 사용자 영역(설정 두 파일·state·사용자 hook·권한·�
 - ~~옛 설정 파일(.harness-kit/harness.config.json) 덮어쓰기~~ → **해소 (2026-12-14 spec-31-02)**: 사용자 설정을 사용자 소유 두 파일(.claude/harness.json·.claude/harness.local.json)로 옮겨 install 이 쓰지 않는다. 남았던 틈(0.22.0 설치를 update 하면 uninstall 이 `installed.json` 을 먼저 지워 개인 설정을 잃음)은 2026-12-15 spec-31-04 로 해소 — update 가 uninstall 을 부르지 않는다.
 - ~~install 재실행 때 `CLAUDE.md` 권한 600, `--dry-run` 이 UTF-8 로캘에서 실패~~ → **해소 (2026-12-15 spec-31-04)**: 절 15 가 `mktemp` 파일을 `mv` 하던 것을 내용만 덮어쓰기로. 절 4b 출력의 `$HK_CFG_PROJECT_REL·` 에서 bash 가 `·` 첫 바이트를 변수 이름으로 읽어 `--dry-run` 이 항상 죽던 것(31-02 부터)을 `${…}` 로 — install `--dry-run` 을 돌리는 테스트가 없어 못 잡았다(케이스 11 추가).
 - ~~uninstall 의 사용자 소유 경계~~ → **해소 (2026-12-15 phase-31 phase-FF, 사용자 결정)**: uninstall 이 기본으로 state 를 남기고(`--purge-state` 로 삭제, `--keep-state` 는 하위 호환), `.gitignore` 는 지운 것의 줄(`.harness-kit/`·`.harness-backup-*/`)만 지운다. 남는 파일을 지키는 줄(`.claude/state/`·`.claude/harness.local.json`·`.env.telegram`·`.env.discord`)과 헤더는 의도적으로 남김 — 지우면 남은 개인 설정·토큰 파일이 git 에 올라갈 수 있다. `tests/test-uninstall-user-owned.sh`. 원 기록 — 31-02 가 넣은 줄이 블록 중간에 있어 블록 인식이 끊겨 줄 3개가 우연히 남았고, 기본 uninstall 이 state 를 지웠다(ADR-010 과 불일치).
+- **첫 install 뒤 다시 install 하면 `settings.json` 권한 순서·서식이 한 번 바뀐다** (2026-12-15 phase-31 시나리오 3 에서 발견, 그 전부터 있던 동작): 파일이 없으면 fragment 를 그대로 복사하고, 있으면 병합 경로(`hk_settings_merge` 의 `unique`)가 정렬한다(절 13). 내용은 같고 그 뒤로는 안정. 새 clone 에서 처음 install 한 사람에게 추적 파일 diff 가 한 번 생긴다 (`backlog/queue.md` Icebox).
 - **Linux 는 best-effort·미검증** (install.sh 머리 주석). → [[wiki/threads]]
 
 ## 관련 결정
