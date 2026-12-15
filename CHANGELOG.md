@@ -5,6 +5,40 @@ harness-kit의 주요 변경 사항을 버전별로 정리합니다.
 
 ---
 
+## [0.23.0] — 2026-12-15
+
+> **update 재설계 (phase-31) + 지식으로서의 wiki (phase-30)** — update 가 사용자 설정을 지우거나 키트 변경을 되돌리던 문제를 구조로 해결(update = install 재실행), wiki 사실 주장을 코드와 대조.
+
+> **업데이트 시 바뀌는 것**: ① `installed.json` 과 `.harness-kit/harness.config.json` 의 설정이 `.claude/harness.json`·`.claude/harness.local.json` 으로 **자동 이전**됩니다. `installed.json` 에서 `uxMode`·`precheck` 등을 직접 읽던 외부 스크립트는 `sdd config …` 로 바꿔야 합니다. ② 키트가 예전에 넣었다가 뺀 권한이 `.claude/settings.json` 에서 지워집니다(지운 목록을 출력). ③ `.harness-kit/agent·bin·hooks` 는 통째로 교체되므로 그 안을 직접 고친 내용은 남지 않습니다.
+
+### Added
+- **범위별 설정 파일 (phase-31)** — 프로젝트 설정은 `.claude/harness.json`(git 추적: prefix·gitignore·precheck·models), 개인·기기 설정은 `.claude/harness.local.json`(gitignore: uxMode·directorMode·extensions). 둘 다 사용자 소유라 update 가 덮어쓰지 않고, 프로젝트 설정은 새 clone 에도 적용됨. 0.22.0 이하 설정은 install 이 자동 이전. (#246)
+- **`sdd config precheck list --raw`·`sdd config ux-mode effective`** — 설정 파일 위치를 몰라도 되는 읽기 명령. (#246)
+- **wiki 사실 검증 (phase-30)** — `<!-- verify: <키> -->` 마커가 붙은 wiki 표(hook 기본값·hook 분류·서브커맨드·커맨드 목록)를 코드와 대조하고 출처 경로·크기 상한을 검사, 불일치를 `sdd doctor`(W-5)·`sdd status` 가 경고. (#240, #242)
+- **`/hk-wiki-lint` 커맨드** — 모순·대체됐는데 현재형인 주장·장기 보류·출처 없는 주장을 점검(보고서만, 파일 수정 없음). (#240)
+- **wiki 컴포넌트 페이지 템플릿** — `templates/wiki-component.md`. (#239)
+- **ADR `type:` 어휘 검사 (phase-29)** — `decision | invariant | convention | tradeoff` 밖의 값을 `sdd doctor` 가 경고. (#238)
+
+### Fixed
+- **update 가 사용자 설정을 초기화** — uxMode·precheck·directorMode·models 등이 update 때 기본값으로 돌아가던 문제. (#246, #248)
+- **키트의 Stop·Notification hook 변경이 기존 설치에 전달되지 않음** — update 가 옛 배열을 복원하던 문제. 키트 hook 을 이벤트 이름이 아닌 명령으로 식별해 그것만 교체하고, 사용자 hook 은 어느 이벤트에 있든 보존. (#247, #248)
+- **키트가 뺀 권한이 기존 설치에 계속 남음** — 은퇴 목록(34개)으로 제거. (#247)
+- **update 후 serena 안내 블록 소실, `settings.json` 파일 모드가 600 으로 바뀜**. (#247, #248)
+- **state 파일이 없으면 `sdd` 쓰기 명령이 실패** — 기본 state 를 만들고 진행. (#246)
+- **ADR 검사기 정확도 (phase-29)** — frontmatter 밖의 `id:` 줄을 읽던 문제, 모노레포 alias 경로(`@app/foo/bar.ts`)를 npm 패키지로 오인해 건너뛰던 문제. (#238)
+- **`sdd hooks` 가 hook 11개 중 4개만 표시** — hook 파일의 선언에서 읽도록 변경. (#243)
+- **doctor wikilink 오탐** — `[[spec-NN-NN]]` 을 `archive/specs/` 로 해소. (#243)
+- **`/hk-wiki-ingest` 가 가장 오래된 날짜를 마지막 인제스트로 집음**. (#244)
+
+### Changed
+- **update = install 재실행 (phase-31, ADR-010)** — uninstall·백업·복원 단계를 없애고 migration → install → doctor 로 단순화. 키트에서 빠진 커맨드·파일은 지워지고 git pre-commit 블록은 교체됨. (#248)
+- **uninstall 이 작업 상태를 기본으로 보존** — `.claude/state/` 까지 지우려면 `--purge-state`. `.gitignore` 에서도 토큰 파일(`.env.telegram`/`.env.discord`)·개인 설정을 보호하는 줄은 남김. (#249)
+- **wiki 3층 구조 (phase-30)** — 방향(`direction.md`)·구현(`components/`)·이슈(`threads.md`). `/hk-wiki-ingest` 는 덧붙이기 대신 영향받은 컴포넌트 페이지를 제자리에서 고치고 변경 이력을 남기며, 기존 주장과 충돌하면 먼저 사용자에게 확인. 에이전트가 spec 착수 전 wiki 를 먼저 보도록 `CLAUDE.fragment.md` 에 질의 규칙 추가. (#238, #239)
+- **Plan Accept 안전 경로 단일화** — `check-plan-accept` 와 git pre-commit 이 같은 목록(`_plan_accept_paths.sh`)을 공유. (#243)
+- **문서 정정** — README·project-guide 의 hook 설명·경로·명령 목록을 실제 동작에 맞춤. (#243, #244)
+
+---
+
 ## [0.22.0] — 2026-10-21
 
 > **docs-freshness (phase-28)** — 문서 낡음·원본↔사본 drift 를 `sdd doctor`/`status` 가 감지 + 검사기 오탐 교정.
