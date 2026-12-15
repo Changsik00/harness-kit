@@ -89,5 +89,5 @@
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-31-04-update-inplace`
-- [ ] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`)
+- [x] `git push -u origin spec-31-04-update-inplace`
+- [x] PR 생성 (base: `phase-31-update-by-overwrite`, `/hk-pr-gh`) — #248
