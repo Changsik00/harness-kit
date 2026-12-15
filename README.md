@@ -426,7 +426,7 @@ sdd archive --keep=2
 | `install.sh [TARGET]` | 설치 (`--dry-run`, `--force`, `--yes`, `--no-gitignore`, `--export-format=cursor\|copilot`) |
 | `curl -fsSL ... get.sh \| bash -s -- --update` | **권장** — 원격에서 직접 갱신 (로컬 clone 불필요) |
 | `update.sh [TARGET]` | 로컬 clone 보유 시 갱신 — 버전별 정리 + install 재실행(제자리). 사용자 설정·state·사용자 hook 은 건드리지 않음 |
-| `uninstall.sh [TARGET]` | 제거 (작업 산출물 보존) |
+| `uninstall.sh [TARGET]` | 키트 소유만 제거 — 작업 산출물·설정 두 파일·state·사용자 hook·권한은 보존 (`--purge-state` 면 state 도 삭제) |
 | `doctor.sh [TARGET]` | 점검 (의존성, 구조, 권한, hook, state) |
 | `cleanup.sh [TARGET]` | 버전별 deprecated 파일 정리 |
 
@@ -652,7 +652,7 @@ Discord도 동일하게 `.env.discord`(`DISCORD_BOT_TOKEN` / `DISCORD_CHANNEL_ID
 
 **Q. settings.json에 추가한 권한이 update 시 사라지나요?**
 
-아닙니다. 권한은 합집합으로 병합됩니다. 예외는 키트가 예전 버전에서 넣었다가 뺀 규칙(은퇴 목록)뿐이고, 지운 규칙은 install 출력에 나옵니다. hook 도 키트 항목만 교체되고 사용자가 추가한 hook 은 남습니다. uninstall 은 키트 hook 만 지우고 권한은 그대로 둡니다.
+아닙니다. 권한은 합집합으로 병합됩니다. 예외는 키트가 예전 버전에서 넣었다가 뺀 규칙(은퇴 목록)뿐이고, 지운 규칙은 install 출력에 나옵니다. hook 도 키트 항목만 교체되고 사용자가 추가한 hook 은 남습니다. uninstall 은 키트 hook 만 지우고 권한은 그대로 둡니다. 설정 두 파일과 state, 그리고 `.gitignore` 에서 그 파일들과 토큰 파일(`.env.telegram`·`.env.discord`)을 지키는 줄도 남깁니다(state 까지 지우려면 `--purge-state`).
 
 **Q. Phase base branch 모드는 언제 쓰나요?**
 

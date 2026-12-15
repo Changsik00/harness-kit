@@ -57,7 +57,7 @@ updated: 2026-12-15
 | `get.sh` | curl 한 줄 원격 설치 (`--update`, `--uninstall` 위임) — 0.7.0 |
 | `install.sh` | 설치. `--dry-run`·`--no-hooks`·`--yes`·`--[no-]gitignore`·`--prefix`·`--export-format=cursor\|copilot` |
 | `update.sh` | 갱신 = **install 재실행** — v0.3 잔재 제거 → 버전별 migration(`cleanup.sh`, install 전) → `install.sh --yes`(제자리) → doctor. uninstall·백업·복원 단계 없음 (spec-31-04, 머리 주석) |
-| `uninstall.sh` | 키트 영역 제거, 실제 토큰 파일·사용자 권한은 보존. update 는 더 이상 부르지 않는다 |
+| `uninstall.sh` | 키트 소유만 제거. 사용자 소유(설정 두 파일·state·사용자 hook·권한·실제 토큰 파일)와 그것을 지키는 `.gitignore` 줄은 남긴다 — state 는 `--purge-state` 때만 삭제(phase-31 phase-FF). update 는 더 이상 부르지 않는다 |
 | `doctor.sh` | 설치 결과 점검 (install/update 말미). `sdd doctor` 와 별개 |
 
 ### 무엇을 어디에, 어떻게 쓰나 (install.sh)
@@ -109,6 +109,7 @@ install 이 사용자 영역(설정 두 파일·state·사용자 hook·권한·�
 | 2026-12-14 (phase-31 spec-31-03) | settings.json hooks 는 이벤트 이름 단위로 키트 권위, 권한은 합집합, uninstall 은 `del(.hooks)` → 키트 항목을 명령으로 식별해 그것만 교체·제거, 키트가 뺀 권한은 은퇴 목록으로 제거 | 같은 이벤트 사용자 hook 소실, 고친 권한 규칙이 기존 설치에 안 감(재현) | [[ADR-010]], `sources/bin/lib/settings.sh` |
 | 2026-12-14 (phase-31 spec-31-02) | install 이 설정·state 를 덮어씀 → 설정은 사용자 소유 두 파일(없을 때만·기본값 아닌 값만), state 는 없을 때만, 쓰기 전 이전(절 4b) | update 가 사용자 설정을 지움, 기본 모드에서 프로젝트 설정이 git 에 없음 | [[ADR-010]], `sources/bin/lib/config.sh` |
 | 2026-12-15 (phase-31 spec-31-04) | update = uninstall → install → 복원 → install 재실행(제자리). install 이 키트 디렉토리를 비우고 다시 복사·커맨드 명단 차이 삭제·pre-commit 블록 교체·serena 블록 재생성, 같은 버전이면 `installedAt` 유지, migration 은 install 전 | 복원 단계가 Stop·Notification 키트 변경을 되돌림, uninstall 이 설정 이전 전에 `installed.json` 을 지움, serena 블록 소실, 권한 600 | [[ADR-010]], `tests/test-update-inplace.sh` |
+| 2026-12-15 (phase-31 phase-FF) | uninstall 이 기본으로 state 삭제·`.gitignore` 키트 블록을 연속된 알려진 줄까지 삭제 → state 기본 보존(`--purge-state`), 지운 것의 줄만 삭제 | ADR-010 의 사용자 소유(state)와 불일치, 줄 3개가 우연히 남던 동작을 규칙으로 | [[ADR-010]], `tests/test-uninstall-user-owned.sh` |
 
 ## 반복·미결
 
@@ -126,7 +127,7 @@ install 이 사용자 영역(설정 두 파일·state·사용자 hook·권한·�
 - ~~install 머지 뒤 `settings.json` 권한이 600~~ → **해소 (2026-12-14 spec-31-03)**: `mktemp` 파일을 `mv` 하던 것을 내용만 덮어쓰기로.
 - ~~옛 설정 파일(.harness-kit/harness.config.json) 덮어쓰기~~ → **해소 (2026-12-14 spec-31-02)**: 사용자 설정을 사용자 소유 두 파일(.claude/harness.json·.claude/harness.local.json)로 옮겨 install 이 쓰지 않는다. 남았던 틈(0.22.0 설치를 update 하면 uninstall 이 `installed.json` 을 먼저 지워 개인 설정을 잃음)은 2026-12-15 spec-31-04 로 해소 — update 가 uninstall 을 부르지 않는다.
 - ~~install 재실행 때 `CLAUDE.md` 권한 600, `--dry-run` 이 UTF-8 로캘에서 실패~~ → **해소 (2026-12-15 spec-31-04)**: 절 15 가 `mktemp` 파일을 `mv` 하던 것을 내용만 덮어쓰기로. 절 4b 출력의 `$HK_CFG_PROJECT_REL·` 에서 bash 가 `·` 첫 바이트를 변수 이름으로 읽어 `--dry-run` 이 항상 죽던 것(31-02 부터)을 `${…}` 로 — install `--dry-run` 을 돌리는 테스트가 없어 못 잡았다(케이스 11 추가).
-- **uninstall 의 사용자 소유 경계** (2026-12-15 발견, Icebox): ① `.gitignore` 키트 줄 3개(`.claude/harness.local.json`·`.env.telegram`·`.env.discord`)가 남는다 — 31-02 가 넣은 줄이 블록 중간에 있어 uninstall 의 블록 인식이 끊김. 다 지우면 남아 있는 토큰 파일·개인 설정이 git 에 노출되므로 방향 결정 필요. ② 기본 uninstall 이 `.claude/state/` 를 지운다(`--keep-state` 때만 보존) — ADR-010 의 "state 는 사용자 소유" 와 다르다. update 와는 무관(update 는 uninstall 을 부르지 않음).
+- ~~uninstall 의 사용자 소유 경계~~ → **해소 (2026-12-15 phase-31 phase-FF, 사용자 결정)**: uninstall 이 기본으로 state 를 남기고(`--purge-state` 로 삭제, `--keep-state` 는 하위 호환), `.gitignore` 는 지운 것의 줄(`.harness-kit/`·`.harness-backup-*/`)만 지운다. 남는 파일을 지키는 줄(`.claude/state/`·`.claude/harness.local.json`·`.env.telegram`·`.env.discord`)과 헤더는 의도적으로 남김 — 지우면 남은 개인 설정·토큰 파일이 git 에 올라갈 수 있다. `tests/test-uninstall-user-owned.sh`. 원 기록 — 31-02 가 넣은 줄이 블록 중간에 있어 블록 인식이 끊겨 줄 3개가 우연히 남았고, 기본 uninstall 이 state 를 지웠다(ADR-010 과 불일치).
 - **Linux 는 best-effort·미검증** (install.sh 머리 주석). → [[wiki/threads]]
 
 ## 관련 결정

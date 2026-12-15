@@ -53,7 +53,7 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 | 키트 소유 | `.harness-kit/` 의 agent·hooks·bin·`CLAUDE.fragment.md`, `installed.json`(설치 메타: kitVersion·kitOrigin·installedAt·설치 명단만), 버전 확인 캐시, `.claude/commands/` 중 설치 명단에 있는 파일 | 통째 덮어쓰기. 이전 명단에 있었는데 새 키트에 없는 파일은 삭제 — install 이 agent·bin·hooks 를 비우고 다시 복사, 커맨드는 이전 `installedCommands` 와 비교해 삭제 (spec-31-04) |
 | 사용자 소유 — 프로젝트 설정 (git 추적) | prefix·gitignore 선택·`precheck`·`models` — 위치: .claude/harness.json | 쓰지 않음. 없을 때만 생성. 기본값은 파일이 아니라 코드에 |
 | 사용자 소유 — 개인·기기 설정 (gitignore) | `uxMode`·`directorMode`·확장 설치 기록 — 위치: .claude/harness.local.json (gitignore 줄은 키트가 추가) | 쓰지 않음. 없을 때만 생성 |
-| 사용자 소유 — 작업 상태·산출물 | `.claude/state/`(gitignore), backlog·specs·docs·archive | 쓰지 않음. state 는 없으면 sdd 가 기본값으로 생성 |
+| 사용자 소유 — 작업 상태·산출물 | `.claude/state/`(gitignore), backlog·specs·docs·archive | 쓰지 않음. state 는 없으면 sdd 가 기본값으로 생성. uninstall 도 지우지 않음(`--purge-state` 때만, 2026-12-15 phase-FF) |
 | 섞인 파일 | `.claude/settings.json` hooks | 이벤트 이름이 아니라 **명령 경로(`.harness-kit/hooks/`)** 로 키트 항목을 식별해 그 항목만 교체. 다른 항목은 어느 이벤트에 있든 보존 (경로 밖 키트 명령은 fragment·은퇴 목록과 정확히 같을 때 — spec-31-03) |
 | | `.claude/settings.json` permissions | **은퇴 목록**(키트가 넣었다 뺀 규칙, `sources/claude-fragments/settings.retired.json`)을 지우고 fragment 와 합집합. uninstall 은 권한을 건드리지 않음 (2026-12-14 결정, spec-31-03) |
 | | `CLAUDE.md`, `.gitignore`, git `pre-commit` | 마커 블록 안만 교체 (pre-commit 은 spec-31-04 부터 — 그전엔 블록이 있으면 건너뜀). 내용만 덮어써 권한 유지 |
@@ -97,6 +97,7 @@ Accepted (2026-12-14, spec-31-02 — 첫 구현: 설정·state 행). Proposed 20
 - 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 .harness-kit/harness.config.json 하나에" 는 대안으로 내렸다.
 - 2026-12-14 2차 개정: spec-31-01 리서치 반영 — 배포 방식 "보류" → "복사 유지"(plugin 조건부 Go·후속), 설정 위치 확정.
 - 2026-12-14 spec-31-03: `settings.json` 행 구현 + permissions 결정(은퇴 목록) — 결정 표에 permissions 행 추가, Consequences 의 열린 질문 해소. 재현 근거: 0.6.3 설치를 update 해도 #96·spec-25-04 가 뺀 deny 4개가 남았다.
+- 2026-12-15 phase-31 phase-FF (phase-ship 때 사용자 결정): uninstall 도 소유권 표를 따름 — 기본으로 state 보존(`--purge-state` 로 삭제), `.gitignore` 는 지운 것의 줄만 지우고 남는 사용자 파일을 지키는 줄은 남김.
 - 2026-12-15 spec-31-04: 키트 소유 행·update 구현 — update = install 재실행(uninstall·백업·복원 단계 제거), install 이 키트 디렉토리를 비우고 다시 복사·커맨드 명단 차이 삭제·pre-commit 블록 교체·serena 블록 재생성, migration 은 install 전. 파생 내용 처리 확정(재생성), .claude/rules/ 비채택(Alternatives). 소유권 표의 모든 행 구현 완료.
 - 2026-12-14 Accepted: spec-31-02 가 소유권 표의 설정·state 행을 구현 — 프로젝트 설정 .claude/harness.json·개인·기기 설정 .claude/harness.local.json(둘 다 사용자 소유, 기본값과 다른 값만), `installed.json` 은 설치 메타만, state 는 없을 때만 생성. 나머지 행(`settings.json` 키트 항목 식별, update = install 재실행)은 spec-31-03·31-04.
 
