@@ -359,20 +359,21 @@ sdd archive --keep=2
 │   │   └── templates/              #     산출물 양식 10개 (spec, task, walkthrough, phase, adr, wiki-component 등)
 │   ├── bin/                        #   에이전트 전용 메타 명령
 │   │   ├── sdd                     #     메인 메타 명령
-│   │   └── lib/{common,state,extend}.sh
+│   │   └── lib/{common,config,state,extend}.sh
 │   ├── hooks/                      #   안전 가드 hook 16개 + 공유 헬퍼 (→ 🔒 Hook 모드)
 │   │   ├── check-branch.sh         #     main 보호
 │   │   ├── check-plan-accept.sh    #     PLANNING 모드 가드
 │   │   ├── check-secrets.sh        #     시크릿 커밋 차단
 │   │   └── ...                     #     check-*.sh, pre-commit.sh, post-commit-verify.sh 등
-│   ├── installed.json              #   설치 버전 + 사용자 설정 (uxMode 등)
-│   ├── harness.config.json         #   모델 매핑 (director / worker / scout)
+│   ├── installed.json              #   설치 메타 (버전·출처·커맨드 명단 — 키트 소유)
 │   └── CLAUDE.fragment.md          #   CLAUDE.md @import 대상
 │
 ├── .claude/                        # Claude Code 통합
 │   ├── settings.json               #   permissions + hooks (jq 머지)
 │   ├── commands/                   #   슬래시 커맨드 23개 (hk.md, hk-*.md → ⌨ 명령 요약)
-│   └── state/current.json          #   런타임 state (gitignore)
+│   ├── harness.json                #   프로젝트 설정 (git 추적, 기본값과 다를 때만 생김)
+│   ├── harness.local.json          #   개인·기기 설정 (gitignore, sdd config 가 만듦)
+│   └── state/current.json          #   런타임 state (gitignore, 없을 때만 생성)
 │
 ├── backlog/                        # phase 정의 (평면 파일)
 │   ├── queue.md                    #   대시보드 — 진행 중 Phase/Icebox
@@ -394,11 +395,25 @@ sdd archive --keep=2
 └── CLAUDE.md                       # @import 3줄 추가
 ```
 
+### 설정 저장 위치
+
+설정은 범위별로 두 파일에 나뉘고, 둘 다 사용자 소유라 install 이 덮어쓰지 않습니다. 기본값은 코드에 있어 파일에는 기본값과 다른 값만 남습니다(기본값으로 되돌리면 키가 지워짐).
+
+| 파일 | 범위 | 키 | git |
+|---|---|---|---|
+| `.claude/harness.json` | 프로젝트 (팀·새 clone 공유) | `backlogDir`·`specsDir`(prefix), `gitignore`, `precheck`, `models` | 추적 — 커밋하세요 |
+| `.claude/harness.local.json` | 개인·기기 | `uxMode`, `directorMode`, `extensions` | 무시 (install 이 `.gitignore` 줄 추가) |
+
+변경은 `sdd config …` 로 합니다(`models`·prefix 는 직접 편집). 0.22.0 이하 설치의 설정(`installed.json` 의 사용자 키, 옛 `.harness-kit/harness.config.json`)은 install 이 쓰기 전에 이 두 파일로 옮깁니다.
+
 ### 사용자 보존 (멱등성)
 
-- `.claude/settings.json` 기존 `permissions`, `env`는 **합쳐짐**, hooks만 키트가 권위
-- `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조)
-- 두 번째 install 시 중복 없음
+- `.claude/settings.json`: 키트 hook 만 교체하고 사용자 hook 은 어느 이벤트에 있든 보존. 권한은 합쳐지되 키트가 예전에 넣었다 뺀 규칙(`sources/claude-fragments/settings.retired.json`)은 지움(지운 규칙은 install 이 출력). `env` 등 그 밖의 키는 보존. 사용자 hook 스크립트는 `.harness-kit/hooks/` 밖에 두세요 — 그 경로를 부르는 hook 은 키트 항목으로 봅니다
+- 설정 두 파일과 `.claude/state/current.json` 은 있으면 쓰지 않음
+- `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조). git `pre-commit` 도 키트 블록 안만 교체
+- 키트 소유 파일은 update(= install 재실행) 때 통째 교체: `.harness-kit/` 의 `agent/`·`bin/`·`hooks/` 는 비우고 다시 복사하고, 키트에서 빠진 슬래시 커맨드는 지웁니다(설치 명단 기준 — 직접 만든 커맨드는 그대로). 이 파일들을 손으로 고치거나 그 디렉토리에 파일을 두지 마세요 — 바꾸고 싶은 값은 설정 파일이나 `sdd` 명령으로
+- serena 를 켰다면(`/hk-extend`) 상시 규칙 블록은 update 때 개인 설정의 기록에서 다시 만들어집니다
+- install·update 를 다시 실행해도 결과가 같음 (중복 없음, 두 번째 update 는 변경 0)
 
 ---
 
@@ -410,8 +425,8 @@ sdd archive --keep=2
 |---|---|
 | `install.sh [TARGET]` | 설치 (`--dry-run`, `--force`, `--yes`, `--no-gitignore`, `--export-format=cursor\|copilot`) |
 | `curl -fsSL ... get.sh \| bash -s -- --update` | **권장** — 원격에서 직접 갱신 (로컬 clone 불필요) |
-| `update.sh [TARGET]` | 로컬 clone 보유 시 갱신 (state 보존) |
-| `uninstall.sh [TARGET]` | 제거 (작업 산출물 보존) |
+| `update.sh [TARGET]` | 로컬 clone 보유 시 갱신 — 버전별 정리 + install 재실행(제자리). 사용자 설정·state·사용자 hook 은 건드리지 않음 |
+| `uninstall.sh [TARGET]` | 키트 소유만 제거 — 작업 산출물·설정 두 파일·state·사용자 hook·권한은 보존 (`--purge-state` 면 state 도 삭제) |
 | `doctor.sh [TARGET]` | 점검 (의존성, 구조, 권한, hook, state) |
 | `cleanup.sh [TARGET]` | 버전별 deprecated 파일 정리 |
 
@@ -467,7 +482,7 @@ sdd archive --keep=2
 | `sdd decision list [--phase]` | 결정 로그 조회 (`--phase`: phase 전체 spec rollup — phase-ship 검토용) |
 | `sdd config ux-mode [interactive\|text\|toggle\|effective]` | AskUserQuestion 모드 설정 (`effective`: auto→text 해석값) |
 | `sdd config director-mode [on\|off\|toggle]` | 디렉터 모드 설정 조회/변경 |
-| `sdd config models` | director / worker / scout 모델 매핑 조회 (`.harness-kit/harness.config.json`) |
+| `sdd config models` | director / worker / scout 모델 매핑 조회 (`.claude/harness.json`) |
 | `sdd config precheck list` | 등록된 precheck 명령 목록 출력 |
 | `sdd config precheck add <command>` | precheck 명령 추가 (중복 시 warn + skip). 활성 spec task.md 마커 자동 동기화 |
 | `sdd config precheck remove <index>` | precheck 명령 제거 (1-기반 인덱스). 마커 자동 동기화 |
@@ -544,7 +559,7 @@ HARNESS_HOOK_MODE=off git commit -m "..."
 
 ## ⚙️ Precheck 설정
 
-PR 전 lint, type-check 등을 **`hk-ship` 전 자동 실행**하도록 `installed.json`의 `precheck` 배열에 명령을 등록합니다.
+PR 전 lint, type-check 등을 **`hk-ship` 전 자동 실행**하도록 프로젝트 설정(`.claude/harness.json`)의 `precheck` 배열에 명령을 등록합니다. 팀원·새 clone 도 같은 목록을 씁니다.
 
 ```bash
 # 명령 추가
@@ -555,6 +570,7 @@ sdd config precheck add "npm run typecheck"
 sdd config precheck list
 # 1. npm run lint
 # 2. npm run typecheck
+sdd config precheck list --raw   # 한 줄에 명령 하나 (스크립트용)
 
 # 제거 (1-기반 인덱스)
 sdd config precheck remove 1
@@ -636,7 +652,7 @@ Discord도 동일하게 `.env.discord`(`DISCORD_BOT_TOKEN` / `DISCORD_CHANNEL_ID
 
 **Q. settings.json에 추가한 권한이 update 시 사라지나요?**
 
-아닙니다. `permissions.allow/deny`는 합집합으로 병합됩니다. `hooks` 섹션만 키트가 덮어씁니다.
+아닙니다. 권한은 합집합으로 병합됩니다. 예외는 키트가 예전 버전에서 넣었다가 뺀 규칙(은퇴 목록)뿐이고, 지운 규칙은 install 출력에 나옵니다. hook 도 키트 항목만 교체되고 사용자가 추가한 hook 은 남습니다. uninstall 은 키트 hook 만 지우고 권한은 그대로 둡니다. 설정 두 파일과 state, 그리고 `.gitignore` 에서 그 파일들과 토큰 파일(`.env.telegram`·`.env.discord`)을 지키는 줄도 남깁니다(state 까지 지우려면 `--purge-state`).
 
 **Q. Phase base branch 모드는 언제 쓰나요?**
 

@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-(active phase 없음. `bin/sdd phase new <slug>` 로 시작)
+- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 4 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -20,8 +20,8 @@
 
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
-- ~~[spec-x 예정 — spec-30-03 후] update 가 키트 Stop·Notification hook 변경을 되돌림~~ → **phase-32 로 승격** (2026-12-13, 방향 번복: 복원 목록 보완 → 키트 소유 영역 덮어쓰기, ADR-010 proposed). 원 기록 — `update.sh` 1a 가 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 사용자 hook 으로 백업 → `.hooks + $saved` 로 새 키트 위에 덮음. fragment 도 `Stop`·`Notification` 을 쓰므로 업데이트 전 배열이 이김(2026-12-13 scratch 설치로 재현). 영향: 키트가 이 이벤트에 hook 추가·변경 시 기존 사용자에 미전달(예: 0.17.0 `post-commit-verify`). 수정 방향: 키트 이벤트 키를 fragment 에서 읽어 판정 + stateful 회귀 테스트. **같은 원인 2건째**: update 가 `installed.json` 사용자 설정(`uxMode`·`precheck`, 코드상 `directorMode`·`extensions` 도)을 초기화 — install 이 덮어쓰고 update 가 복원하지 않음(2026-12-13 재현: uxMode text→interactive, precheck 소실). `harness.config.json` `models` 사용자 값도 같은 경로(코드 확인). (함께 묶기로 했던 문서의 옛 hook 경로는 2026-12-13 문서 정리에서 먼저 해소.) 상세 → `docs/wiki/components/install-update.md` §기술 부채. (2026-12-13 사용자 결정: spec-30-03 후 spec-x)
-- ~~update uninstall+install 모델의 in-place 리팩토링 (spec-15-01 P2, 기록 누락분)~~ → **phase-32 spec-32-03 으로 흡수** (2026-12-13). 원 기록 — "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 별도 research 로 미뤄졌으나 어디에도 등록되지 않았던 항목. 2026-12-13 wiki 작성 중 발견해 등록
+- ~~[spec-x 예정 — spec-30-03 후] update 가 키트 Stop·Notification hook 변경을 되돌림~~ → **phase-31 로 승격** → ✓ **해소** (2026-12-15 spec-31-03·31-04 — 키트 hook 명령 식별 + update 복원 단계 제거, 설정 초기화는 31-02. `tests/test-update-inplace.sh` 케이스 1·3·4) (2026-12-13, 방향 번복: 복원 목록 보완 → 키트 소유 영역 덮어쓰기, ADR-010 proposed). 원 기록 — `update.sh` 1a 가 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 사용자 hook 으로 백업 → `.hooks + $saved` 로 새 키트 위에 덮음. fragment 도 `Stop`·`Notification` 을 쓰므로 업데이트 전 배열이 이김(2026-12-13 scratch 설치로 재현). 영향: 키트가 이 이벤트에 hook 추가·변경 시 기존 사용자에 미전달(예: 0.17.0 `post-commit-verify`). 수정 방향: 키트 이벤트 키를 fragment 에서 읽어 판정 + stateful 회귀 테스트. **같은 원인 2건째**: update 가 `installed.json` 사용자 설정(`uxMode`·`precheck`, 코드상 `directorMode`·`extensions` 도)을 초기화 — install 이 덮어쓰고 update 가 복원하지 않음(2026-12-13 재현: uxMode text→interactive, precheck 소실). `harness.config.json` `models` 사용자 값도 같은 경로(코드 확인). (함께 묶기로 했던 문서의 옛 hook 경로는 2026-12-13 문서 정리에서 먼저 해소.) 상세 → `docs/wiki/components/install-update.md` §기술 부채. (2026-12-13 사용자 결정: spec-30-03 후 spec-x)
+- ~~update uninstall+install 모델의 in-place 리팩토링 (spec-15-01 P2, 기록 누락분)~~ → **phase-31 spec-31-04 으로 흡수** (2026-12-13) → ✓ **해소** (2026-12-15, update = install 재실행). 원 기록 — "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 별도 research 로 미뤄졌으나 어디에도 등록되지 않았던 항목. 2026-12-13 wiki 작성 중 발견해 등록
 
 - ~~`sdd doctor` wikilink 검사기가 `[[ADR-NNN]]` 을 못 찾음~~ → ✓ **phase-28** phase-FF `wikilink-adr-prefix` 로 해소 (접두 매칭, 고아 65→30. 잔여는 archive 된 spec 참조·예시 플레이스홀더). 2026-10-20
 - **turbo 모드 deprecate 검토** — auto 도입 후 turbo 와 메커니즘이 겹침(둘 다 Plan Accept 생략 + post-commit-verify). 차이는 attended/unattended 단 하나라 `auto ≈ turbo + 무인 안전망`. turbo 의 고유 니치(사람 옆 + 질문받기 + 비가역 경고)가 *별도 모드*까지 가치 있는지 재검토. ADR-009 는 "attended vs unattended 는 질적으로 다른 축"이라 남겼으나 거버넌스 단순화 방향과 충돌. deprecate 시 ADR-009 갱신 + `sdd mode` 정리 필요. (2026-06-22 0.20.0 릴리스 중 사용자 제기)
@@ -30,13 +30,15 @@
 - ~~hook 우회 변형 명시 테스트 (phase-25 W1 잔여)~~ → ✓ 해소 (`test-stop-rules.sh` W1-a/b/c 로 고정). 2026-10-21 확인
 - **GitHub #212 칸1 — 뮤테이션 테스트** — 비용 사다리의 중간 칸. "심은 버그를 테스트가 잡나"의 *수치* 답("테스트가 올바른가"의 정량 지표). 컴퓨트 비싸고 **중요 모듈 한정**이라 phase-25(칸0 상시 + 칸2 위험비례) 에 안 넣고 보류. **phase-26(테스트 신뢰 심화) 후보** — 칸0/칸2 운영 데이터가 쌓인 뒤 ROI 판단. (출처 #212 비용 사다리, 2026-06-22 phase-25 착수 시 분리)
 - **PR 을 `sdd ship` 없이 머지하면 phase.md spec 이 `Active` 로 stale 잔존** — gh pr create 로 직접 머지 시 spec 표가 Merged 로 안 바뀌고, 비활성 spec 은 `sdd ship`(active spec 대상)으로도 못 고쳐 수동 보정 필요(phase-24 24-01·24-02 에서 2회 발생, 2026-06-21). `sdd status` 가 git↔phase.md 불일치는 감지하나 *자동 보정 명령*(예: `sdd reconcile` 또는 `sdd ship <spec-id>`)이 없음. 검토 권장
+- **첫 install 뒤 다시 install 하면 `.claude/settings.json` 권한 순서·서식이 한 번 바뀜** (2026-12-15 phase-31 phase-ship 시나리오 3 에서 발견, main 에도 있던 동작) — 첫 install 은 fragment 를 그대로 복사하고, 이후 install 은 병합 경로(`hk_settings_merge` 의 `unique`)를 타 정렬된다. 내용은 같고 한 번 정렬된 뒤엔 안정. 새 clone 에서 처음 install 한 팀원에게 추적 파일 diff 가 한 번 생기는 잡음. 첫 install 도 병합 경로로 쓰면 해소(작음, FF 후보)
 - kit 새 버전 알림이 `sdd status` drift 섹션 한 줄에 그쳐 사용자 도달이 약함 — SessionStart 시 자동 노출 또는 알림 시각 강화 필요
 - ~~ADR frontmatter `type:` 값 유효성 미검증 (phase-27 W3)~~ → ✓ **phase-29** `_check_adr_type_closure`
 - ~~`_adr_field` frontmatter 경계 미인식 (phase-27 W4)~~ → ✓ **phase-29** awk 블록 한정 + 인라인 주석 제거
 - ~~stale-ADR 오탐 제외 패턴 `^@` 과광범위 (phase-27 W5)~~ → ✓ **phase-29** `^@[^/]+/[^/]+$` 로 한정
 - ~~ADR 템플릿 footgun~~ → ✓ **phase-29** 허용값 힌트를 frontmatter 밖 주석으로 이동
-- **`sdd phase done` (및 state_set 호출부 전반) state 파일 부재 시 exit 1** — `.claude/state/current.json` 없으면 queue 갱신만 되고 state 리셋에서 죽는 부분 실패. graceful 처리(파일 없으면 자동 생성 또는 skip) 필요. 2026-06-01 도그푸딩 중 발견
-- **릴리스 절차에 self `update.sh` re-sync 단계 검토** — version 만 올리고 자기 자신에 install 재실행을 안 하면 도그푸딩 `.harness-kit/`·`.claude/` 설치본이 `sources/` 원본보다 drift (0.15.x 에서 실제 발생, update.sh 로 수습). `docs/release-strategy.md` 에 self re-sync 또는 drift 검사 게이트 추가 검토 — **부분 해소**: spec-28-02 로 `sdd doctor`/`status` 가 원본↔사본 drift 를 감지(경고). 릴리스 절차 문서의 re-sync 단계 명시는 미처리
+- ~~**`sdd phase done` (및 state_set 호출부 전반) state 파일 부재 시 exit 1**~~ → **phase-31 spec-31-02 로 흡수** (2026-12-14) — state 를 사용자 소유로 바꾸며 `state_set` 이 파일 부재 시 기본 state 를 만든다. 원 기록 — `.claude/state/current.json` 없으면 queue 갱신만 되고 state 리셋에서 죽는 부분 실패. graceful 처리(파일 없으면 자동 생성 또는 skip) 필요. 2026-06-01 도그푸딩 중 발견
+- ~~**릴리스 절차에 self `update.sh` re-sync 단계 검토**~~ → ✓ **phase-31 spec-31-04 로 해소** (2026-12-15) — update 가 제자리 install 재실행이 되어 이 저장소에 실행해도 추적 파일 변경이 없다(두 번째 실행부터 변경 0 확인). `docs/release-strategy.md` 절차 2 의 `installed.json` 수동 갱신을 `./update.sh --yes .` 로 바꿈. 원 기록 — version 만 올리고 자기 자신에 install 재실행을 안 하면 도그푸딩 설치본이 `sources/` 원본보다 drift (0.15.x 에서 실제 발생). spec-28-02 로 drift 감지는 먼저 해소
+- ~~**uninstall 이 사용자 소유가 된 파일을 어떻게 다룰지**~~ → ✓ **phase-31 phase-FF 로 해소** (2026-12-15, phase-ship 때 사용자 결정) — ① `.gitignore` 의 남는 파일을 지키는 줄은 의도적으로 남김(지운 것의 줄만 삭제) ② uninstall 기본이 state 보존(`--purge-state` 로 삭제). 원 기록 — 31-02 가 넣은 줄 때문에 블록 인식이 끊겨 줄 3개가 남았고, 기본 uninstall 이 state 를 지워 ADR-010·phase-31 시나리오 2 와 달랐다
 - **GitHub #167/#168** — stale ADR 오탐(npm/IAM) + docs integrity 도구군(ADR index 생성·integrity check·archive 잔여 감지). 둘 다 `sdd doctor`/stale 검사 영역 — 묶어서 doctor 강화 phase 로 승격 권장
 - (phase-16 W9) ADR 승격 가이드 ROI metric — *측정 누적 (3 개월+) 선행 필요*. phase-17 종료 후 spec 의 ADR 승격 ratio 데이터 보고 결정
 - ~~`tests/test-uninstall-cmd-list.sh` Scenario 1 pre-existing FAIL~~ → ✓ 해소 확인 (2026-10-20 전체 테스트 PASS 84 / FAIL 0)
@@ -64,8 +66,8 @@
 > 다음에 진행할 phase 를 자유롭게 메모합니다 (사람이 직접 편집).
 > 자동 갱신되지 않습니다 — Icebox 와 동일한 정책.
 
-- **phase-31** — 외부 하네스 벤치마킹 도입 (draft: [`phase-31.md`](phase-31.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-31-01) + 경량 prove 리서치(spec-31-02). phase-30 완료 후 `sdd phase activate phase-31`. (2026-12-13 사용자 결정)
-- **phase-32** — update = 키트 소유 영역 덮어쓰기 (draft: [`phase-32.md`](phase-32.md), [ADR-010](../docs/decisions/ADR-010-update-by-ownership-overwrite.md) proposed) — 소유권 경계·설정 분리(32-01), settings.json 키트 항목 경로 식별(32-02), update = install 재실행(32-03). Icebox update spec-x 2건 + P2 흡수. **phase-31 과의 순서 미정** (2026-12-13).
+- **phase-32** — 외부 하네스 벤치마킹 도입 (draft: [`phase-32.md`](phase-32.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-32-01) + 경량 prove 리서치(spec-32-02). phase-31(update 재설계) 완료 후 `sdd phase activate phase-32`. (2026-12-13 사용자 결정 · 2026-12-14 순서 변경 — update 재설계를 먼저 하고 번호도 맞바꿈, 작성 당시 번호는 phase-31)
+- **(후보, 번호 미정) Claude Code plugin 배포 전환** — spec-31-01 판정 조건부 Go(2026-12-14). 키트 코드를 프로젝트 밖(plugin)으로 옮겨 머신 안 버전 분열·update 복사·자기 저장소 `cp` 를 원리적으로 없앰. 조건(입력): ① 권한은 `settings.json` 에 남음 ② git pre-commit 안정 경로 ③ 커맨드 `/<plugin>:<name>` ④ 거버넌스 본문의 `.harness-kit/` 경로 ⑤ 전환 비용(구조 재배치·기존 설치 이전·테스트 재작성·압축 뒤 재주입 실측). **착수 계기**: 여러 머신·팀 사용이 생기거나 phase-31 뒤에도 update 통증이 재발할 때. 근거 → `specs/spec-31-01-delivery-model-research/spec.md` § 결과 (머지 후 archive 경로). (2026-12-14 사용자 결정: 복사 유지 + plugin 후속)
 
 ## ✅ 완료
 

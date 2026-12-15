@@ -24,6 +24,31 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-15 — spec-31-04 update = install 재실행 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-04-update-inplace/spec.md`, ADR-010 Status·Decision(파생 내용)·Alternatives(`.claude/rules/`·별도 파일)
+- **갱신된 wiki 페이지**: components/install-update.md(진입점·install 표 절 7·11b·15·17·"update 의 보존 장치" → "update = install 재실행"·원본↔사본 자기 동기화·반복·미결 1·2·3 처분·부채 3건), components/state-config.md(반복·미결 1 처분), threads.md("update 가 사용자 영역을 덮어쓴다" → 해소 절로)
+- **변경 요약**: update "uninstall → install → state·hook 복원" → "migration → install 재실행(제자리)". install 재실행 "키트에서 뺀 파일 잔존·pre-commit 블록 건너뜀·serena 블록 소실" → "키트 디렉토리 통째 교체·커맨드 명단 차이 삭제·블록 교체·serena 재생성". 새 미결: uninstall 의 사용자 소유 경계(Icebox).
+
+### 2026-12-15 — spec-31-03 settings.json 키트 항목 식별 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-03-settings-hook-identify/spec.md`, ADR-010 Status(permissions 결정)
+- **갱신된 wiki 페이지**: components/install-update.md(install 표 `settings.json` 행·update 보존 표·반복·미결 1·2·기술 부채 4건), threads.md("update 가 사용자 영역을 덮어쓴다")
+- **변경 요약**: settings.json hooks "이벤트 이름 단위 키트 권위, uninstall 은 `del(.hooks)`" → "키트 항목을 명령으로 식별해 그것만 교체·제거". 권한 "합집합(키트가 뺀 규칙 잔존)" → "은퇴 목록 제거 후 합집합". Stop·Notification 되돌림은 update 경로만 남음(31-04).
+
+### 2026-12-14 — spec-31-02 설정 범위 분리 구현 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-02-settings-scope-split/spec.md`, ADR-010 Accepted
+- **갱신된 wiki 페이지**: components/state-config.md(파일 표·설계 규칙·반복·미결 1·부채 3건 해소), components/install-update.md(install 표·update 보존 표·반복·미결 1~3·부채), components/sdd-cli.md(반복·미결 3 해소), components/governance-commands.md(models 위치), direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다")
+- **변경 요약**: 사용자 설정 "installed.json·harness.config.json 에 섞여 install 이 덮어씀" → "범위별 사용자 소유 두 파일(.claude/harness.json·.claude/harness.local.json), installed.json 은 설치 메타만". state "install 이 덮어씀 + kitVersion 사본" → "없을 때만 생성, sdd 가 쓸 때 없으면 생성". update 경로 검증은 spec-31-04 로 남음.
+
+### 2026-12-14 — spec-31-01 배포 모델 리서치 결과 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-01-delivery-model-research/spec.md` § 결과, ADR-010 2차 개정, `backlog/phase-31.md`
+- **갱신된 wiki 페이지**: direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다"), components/install-update.md(반복·미결 4, 부채 설정 위치), components/state-config.md(반복·미결 1)
+- **변경 요약**: 배포 방식 "리서치로 보류" → "프로젝트 안 복사 유지, Claude Code plugin 은 조건부 Go 후속 후보"(사용자 결정). 설정 위치 "잠정" → 확정(.claude/harness.json·.claude/harness.local.json). 머신 간 버전 분열은 미결로 남음.
+
+### 2026-12-14 — phase-31 전제 재검토 반영 (인제스트 아님)
+- **대상**: ADR-010 개정, `backlog/phase-31.md` 재구성 (사용자 요청 "가설·제약 전면 검토")
+- **갱신된 wiki 페이지**: direction.md(5번), threads.md("update 가 사용자 영역을 덮어쓴다"), components/install-update.md(설치 표 `.gitignore` 기본값, 반복·미결 4 신설), components/state-config.md(설계 규칙 판단, 반복·미결 1·부채)
+- **변경 요약**: 사용자 설정 위치 "`.harness-kit/harness.config.json` 하나" → "범위 분리(프로젝트 = 추적 파일, 개인 = 로컬 파일, 이름 잠정)". 근거: 대상 프로젝트 기본 모드에서 `.harness-kit/` 는 gitignore. 버전 분열·배포 방식은 리서치 spec-31-01 로 보류. phase-31 spec 번호 31-01~03 → 31-02~04 (위키 참조 갱신).
+
 ### 2026-12-13 — phase-30 아카이브 인제스트 + 문서 정리
 - **대상**: archive/specs/spec-30-01-wiki-three-layer-schema, spec-30-02-wiki-knowledge-lint, spec-30-03-wiki-component-pages (phase-30 머지 #243 직후)
 - **갱신된 wiki 페이지**: direction.md, threads.md, components/governance-commands.md, components/docs-wiki.md, components/sdd-cli.md, components/hooks.md(머리말), components/install-update.md(부채 해소)

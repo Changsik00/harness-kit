@@ -4,7 +4,7 @@ sources:
   - docs/wiki/direction.md
   - docs/wiki/components/
   - archive/backlog/phase-30.md
-  - backlog/phase-31.md
+  - backlog/phase-32.md
   - backlog/queue.md
   - archive/backlog/phase-03.md
   - archive/backlog/phase-05.md
@@ -22,7 +22,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/components/docs-wiki]]"
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # 이슈 스레드 — 무엇이 번복·반복·미결인가
@@ -42,11 +42,6 @@ updated: 2026-12-13
 - **상태**: 미결
 - **경과**: CLAUDE.md 원칙 5 "휴리스틱은 1주 경고 후 차단 승격" 아래 대부분의 hook 이 2026-04~05 에 warn 으로 도입됨 → 0.20.0 에서 "결정론적·fail-safe 는 즉시/모드 차등" 으로 정제 → 2026-10-22 각 hook 이 왜 warn 인지 분류표로 문서화(phase-30 F2 처분). 그 사이 승격이 실제로 일어난 기록은 0건. 남은 승격 후보 2개(check-commit-msg 는 첫 줄 검사로 엄격화가 선행, check-task-checkbox)에 이행 계획이 없다. 판단: 분류표가 미승격을 *설명*하지만 원칙 5 의 문구와 운영이 다르다는 점은 남아 있다.
 - **관련 페이지**: [[wiki/components/hooks]] (반복·미결 3·5), [[wiki/direction]] (원칙 5)
-
-### update 가 사용자 영역을 덮어쓴다 (반복)
-- **상태**: 미결
-- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-32.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. phase-31 과의 순서는 미정.
-- **관련 페이지**: [[wiki/components/install-update]], [[wiki/components/state-config]], [[ADR-010]]
 
 ### 검사기가 이름과 다른 것을 잰다
 - **상태**: 미결
@@ -82,7 +77,7 @@ updated: 2026-12-13
 
 ### 크로스 에이전트 호환 No-Go
 - **상태**: 수용 (No-Go 결정 — 재검토 조건 미기록)
-- **경과**: phase-05 spec-05-01(spec-kit 벤치마크)이 병렬 태스크 표시 Go, 다중 산출물 Conditional Go, 멀티 에이전트 지원 등은 No-Go(현재)로 결론. spec-05-02(AGENTS.md 호환)는 만들어지지 않았다. 2026-10-22 phase-05 파일 상태를 "Done (리서치)" 로 정정. 재검토 조건은 기록되지 않았다. 2026-12-13 phase-31 초안이 외부 하네스(deepklarity/harness-kit) 벤치마킹을 다시 시작했다 — 05-01 과 같은 "선별 도입" 형식의 후속 사례.
+- **경과**: phase-05 spec-05-01(spec-kit 벤치마크)이 병렬 태스크 표시 Go, 다중 산출물 Conditional Go, 멀티 에이전트 지원 등은 No-Go(현재)로 결론. spec-05-02(AGENTS.md 호환)는 만들어지지 않았다. 2026-10-22 phase-05 파일 상태를 "Done (리서치)" 로 정정. 재검토 조건은 기록되지 않았다. 2026-12-13 벤치마킹 phase 초안(현 phase-32, 작성 당시 phase-31)이 외부 하네스(deepklarity/harness-kit) 벤치마킹을 다시 시작했다 — 05-01 과 같은 "선별 도입" 형식의 후속 사례.
 - **관련 페이지**: [[wiki/direction]] (열린 질문)
 
 ### 규약 변경이 다른 자산으로 전파되지 않음
@@ -116,3 +111,8 @@ updated: 2026-12-13
 - **상태**: 해소 (phase-30 — 구조·도구·페이지 완료, 2026-12-13 main 머지 #243 · archive · 새 규약 인제스트 2회)
 - **경과**: phase-19(2026-05-28) wiki 레이어를 append-only 출처별 로그로 시작 → phase-28 신선도 검사 → 2026-10-22 "요약 색인에 머문다" 는 지적 → spec-30-01 3층 구조·제자리 갱신 규약, spec-30-02 사실 검증·의미 lint, spec-30-03 컴포넌트 페이지 6개와 이 페이지. `decisions.md`·`patterns.md` 는 삭제하지 않고 격하 보존. 2026-12-13 phase-28 인제스트가 새 규약 첫 실사용 — 이력 보존·매핑 불가 질문은 동작, `covers:` 매핑이 내용 소관 페이지를 놓치는 공백 발견([[wiki/components/docs-wiki]] 기술 부채).
 - **관련 페이지**: [[wiki/components/docs-wiki]], [[wiki/schema]]
+
+### update 가 사용자 영역을 덮어쓴다 (반복)
+- **상태**: 해소 (phase-31 spec-31-04, 2026-12-15 — main 머지는 phase ship 때)
+- **경과**: 2026-04 update 후 기존 사용자 환경이 조용히 깨지는 버그 4건(#82~#84, `.gitignore` 중복) → phase-15(2026-04-29~30)가 stateful fixture·회귀 테스트로 대응. 근본 원인으로 지목된 "사용자/키트 영역 경계 정책" 문서는 작성되지 않았고, in-place upgrade 리팩토링(P2)은 어디에도 등록되지 않았다. 2026-12-13 같은 유형 2건 재현: ① update 가 키트의 Stop·Notification hook 변경을 되돌림, ② `installed.json` 사용자 설정(uxMode·precheck 등) 초기화. spec-30-03 후 spec-x 로 처리하기로 결정(2026-12-13 사용자), P2 는 Icebox 등록. 같은 날 **방향 번복**: spec-x(복원 목록 보완) → "update = 키트 소유 영역 덮어쓰기" (사용자 확인 — 키트 소유만 덮어쓰고 사용자 소유는 쓰지 않음, 전부 덮어쓰기 아님). 복원 목록 보완은 다음 새 키에서 재발하는 방식이라 기각. [[ADR-010]](proposed), `backlog/phase-31.md` 초안이 spec-x 2건과 P2 를 흡수. 확정되면 spec-09-05·15-05·15-06 의 복원 방식이 대체된다. 2026-12-14 순서 결정: 이 작업을 벤치마킹보다 먼저 하고, 번호도 실행 순서대로 맞바꿈(update 재설계 = phase-31, 벤치마킹 = phase-32 — 2026-12-13 커밋·PR #244 에는 옛 번호). phase-31 활성화. 2026-12-14 **전제 재검토**: 착수 직후 사용자 요청으로 ADR-010 의 전제를 다시 점검 — 대상 프로젝트는 기본적으로 `.harness-kit/` 를 gitignore 해(이 저장소만 self-host 추적) 그 안의 설정이 새 clone·팀원에게 없고, 설정 범위(프로젝트·개인·기기)가 섞였으며, 추적되는 등록과 무시되는 스크립트가 머신 간 버전 분열을 만든다는 것을 놓쳤다. ADR-010 개정(설정 범위 분리 — 사용자 결정), 배포 방식(Claude Code plugin 포함)은 리서치 spec-31-01 을 먼저 하고 기존 spec 을 31-02~04 로 밀었다. 2026-12-14 **리서치 결과**(spec-31-01): plugin 배포는 조건부 Go — 권한은 plugin 으로 넣을 수 없어 `settings.json` 에 남고, git pre-commit 은 Claude 밖이라 안정 경로가 없고, 커맨드가 네임스페이스를 얻는다. 실사용(nextmarket-api: gitignore 모드·혼자·머신 1대)에선 머신 간 분열이 잠재 문제라 **복사 유지 + plugin 후속 후보**로 결정(사용자). 31-02~04 는 원안 유지 — plugin 전환 때도 재사용. 2026-12-14 **spec-31-02**: 설정을 범위별 사용자 소유 두 파일(프로젝트 .claude/harness.json 추적·개인 .claude/harness.local.json 무시)로, `installed.json` 은 설치 메타만, state 도 사용자 소유 — install 이 더는 덮지 않는다. ADR-010 Accepted. 남은 것: `settings.json` 키트 항목(31-03), update = install 재실행(31-04). **spec-31-03**: install·uninstall 이 `settings.json` 키트 hook 을 명령으로 식별해 그것만 교체·제거(같은 이벤트 사용자 hook 보존). 조사 중 같은 유형 3건째 확인 — 권한 머지가 합집합이라 키트가 고쳐 뺀 deny(#96 `Edit(~/**)`, spec-25-04 `git reset --hard`)가 기존 설치에 남음(0.6.3 → 현재 update 재현) → 은퇴 목록으로 제거(사용자 결정). Stop·Notification 되돌림은 update.sh 복원 단계 탓이라 31-04 로. 2026-12-15 **spec-31-04**: update = install 재실행 — uninstall·백업·복원 단계를 지우고, install 이 키트 디렉토리를 통째 교체·키트에서 뺀 커맨드를 명단으로 삭제·serena 블록을 설정에서 재생성. 성공 기준 4 의 6 케이스(키트 hook 전달·사용자 hook·설정 보존·뺀 커맨드 제거·serena·멱등)를 기존 설치 fixture 로 고정, 실제 v0.22.0 설치에서 update 로 확인. 남은 것은 이 스레드 밖: uninstall 의 사용자 소유 경계(`.gitignore` 잔존 줄·state 기본 삭제, Icebox), 머신 간 버전 분열(plugin 후속).
+- **관련 페이지**: [[wiki/components/install-update]], [[wiki/components/state-config]], [[ADR-010]]

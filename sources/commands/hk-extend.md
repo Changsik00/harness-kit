@@ -17,12 +17,12 @@ harness-kit 에 외부 도구를 **opt-in** 으로 붙입니다 (여전히 사�
 
 ### 2. 스코프 질문
 
-설치 스코프를 사용자에게 묻습니다. `.harness-kit/installed.json` 의 `uxMode` 에 따라:
+설치 스코프를 사용자에게 묻습니다. `./.harness-kit/bin/sdd config ux-mode effective` 출력에 따라:
 
-- `uxMode: interactive` → `AskUserQuestion` 패널로, 옵션 2개:
+- `interactive` → `AskUserQuestion` 패널로, 옵션 2개:
   - **이 프로젝트, 나만** (`local`, 권장) — gitignore 되는 개인 설정. 켠 나만 비용 부담.
   - **내 모든 프로젝트** (`user`) — 모든 프로젝트에서 활성.
-- `uxMode: text` (또는 필드 없음) → 평문으로:
+- `text` → 평문으로:
   ```
   Serena 를 어디에 설치할까요?
     1) 이 프로젝트, 나만 (local, 권장)

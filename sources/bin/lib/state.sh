@@ -10,11 +10,34 @@ state_get() {
   fi
 }
 
+# 기본 state (JSON) — install.sh 절 17 과 같은 모양. state 는 사용자 소유라
+# 없어도 동작해야 한다: 읽기는 키 부재 = 기본값, 쓰기는 파일이 없으면 이 값으로 만든다 (spec-31-02).
+state_default_json() {
+  cat <<'JSON'
+{
+  "phase": null,
+  "spec": null,
+  "branch": null,
+  "baseBranch": null,
+  "mode": "governed",
+  "planAccepted": false,
+  "lastTestPass": null
+}
+JSON
+}
+
+# state 파일이 없으면 기본 state 로 생성
+state_ensure() {
+  [ -f "$SDD_STATE" ] && return 0
+  mkdir -p "$(dirname "$SDD_STATE")" || die "state 디렉토리 생성 실패: $(dirname "$SDD_STATE")"
+  state_default_json > "$SDD_STATE" || die "state 파일 생성 실패: $SDD_STATE"
+}
+
 # 단일 키 쓰기 (jq 로 in-place)
 # 단순화: bool/null 만 raw 로, 그 외(문자열·숫자·타임스탬프 등)는 모두 --arg 로 안전 처리.
 state_set() {
   local key="$1" val="$2"
-  [ -f "$SDD_STATE" ] || die "state 파일 없음: $SDD_STATE"
+  state_ensure
   local tmp
   tmp="$(mktemp)"
   case "$val" in

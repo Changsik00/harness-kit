@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # harness-kit Migration: → 0.4.0
 #
-# 이 파일은 update.sh 에 의해 source 됩니다.
+# 이 파일은 cleanup.sh 가 source 합니다 (update.sh 가 install 전에 cleanup.sh 를 부름 — 순서 계약은 cleanup.sh 머리 주석).
 # 직접 실행하지 마세요.
 #
 # 변경 내용:
@@ -13,7 +13,7 @@
 
 # ──────────────────────────────────────────────
 # 삭제할 파일 목록 (TARGET 기준 상대 경로, 한 줄에 하나)
-# layout migration 은 update.sh 에서 처리됨; 여기서는 구 commands 정리
+# v0.3 레이아웃 잔재 제거는 update.sh 2단계; 여기서는 구 commands 정리
 # ──────────────────────────────────────────────
 migration_cleanup() {
   cat <<'EOF'

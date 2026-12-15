@@ -55,10 +55,12 @@ s1_after=$(jq -c '{phase, spec, branch, baseBranch, planAccepted, lastTestPass}'
   && ok "S1: 6 state 필드 보존" \
   || fail "S1: 필드 손상 — before=$s1_before after=$s1_after"
 
-s1_kit_ver=$(jq -r '.kitVersion' "$F1/.claude/state/current.json")
-[ "$s1_kit_ver" = "$(jq -r '.version' "$ROOT/version.json")" ] \
-  && ok "S1: kitVersion 갱신 ($s1_kit_ver)" \
-  || fail "S1: kitVersion=$s1_kit_ver"
+# kitVersion 은 installed.json (SSOT), state 에는 사본 없음 (spec-31-02)
+s1_kit_ver=$(jq -r '.kitVersion' "$F1/.harness-kit/installed.json")
+s1_state_has=$(jq -r 'has("kitVersion")' "$F1/.claude/state/current.json")
+[ "$s1_kit_ver" = "$(jq -r '.version' "$ROOT/version.json")" ] && [ "$s1_state_has" = "false" ] \
+  && ok "S1: kitVersion 갱신 ($s1_kit_ver, installed.json) + state 사본 없음" \
+  || fail "S1: installed kitVersion=$s1_kit_ver, state 사본=$s1_state_has"
 
 [ -f "$F1/backlog/phase-08.md" ] \
   && ok "S1: backlog/phase-08.md 보존" \
@@ -211,7 +213,7 @@ bash "$ROOT/update.sh" --yes "$F6" >/dev/null 2>&1
 
 s6_custom=$(jq -r '._testCustomField // empty' "$F6/.claude/state/current.json")
 s6_num=$(jq -r '._testNumber // empty' "$F6/.claude/state/current.json")
-s6_kit_ver=$(jq -r '.kitVersion' "$F6/.claude/state/current.json")
+s6_kit_ver=$(jq -r '.kitVersion' "$F6/.harness-kit/installed.json")
 
 [ "$s6_custom" = "preserved" ] \
   && ok "S6: 임의 신규 필드 _testCustomField 보존 (exclusion 동작)" \
@@ -222,7 +224,7 @@ s6_kit_ver=$(jq -r '.kitVersion' "$F6/.claude/state/current.json")
   || fail "S6: _testNumber 손실"
 
 [ "$s6_kit_ver" = "$(jq -r '.version' "$ROOT/version.json")" ] \
-  && ok "S6: install-managed kitVersion 갱신" \
+  && ok "S6: install-managed kitVersion 갱신 (installed.json)" \
   || fail "S6: kitVersion 미갱신"
 
 # ─────────────────────────────────────────────────────────

@@ -46,15 +46,16 @@ git -C "$FIXTURE_A" config user.email "test@local" && git -C "$FIXTURE_A" config
 bash "$INSTALL" --yes "$FIXTURE_A" > /dev/null 2>&1
 
 check
-if [ -f "$FIXTURE_A/.harness-kit/harness.config.json" ]; then
-  pass "harness.config.json 생성됨"
+# 기본값뿐이면 프로젝트 설정 파일을 만들지 않는다 (spec-31-02)
+if [ ! -f "$FIXTURE_A/.claude/harness.json" ] && [ ! -f "$FIXTURE_A/.harness-kit/harness.config.json" ]; then
+  pass "설정 파일 미생성 (기본값뿐 — .claude/harness.json 없음, 옛 harness.config.json 없음)"
 else
-  fail "harness.config.json 미생성"
+  fail "기본값뿐인데 설정 파일이 생성됨"
 fi
 
 check
 if command -v jq >/dev/null 2>&1; then
-  rd=$(jq -r '.rootDir // empty' "$FIXTURE_A/.harness-kit/harness.config.json" 2>/dev/null || echo "")
+  rd=$(jq -r '.rootDir // empty' "$FIXTURE_A/.claude/harness.json" "$FIXTURE_A/.harness-kit/installed.json" 2>/dev/null || echo "")
   if [ -z "$rd" ]; then
     pass "rootDir 필드 없음 (파일시스템 앵커링 — 절대경로 미저장)"
   else
@@ -93,10 +94,10 @@ git -C "$FIXTURE_B" config user.email "test@local" && git -C "$FIXTURE_B" config
 bash "$INSTALL" --yes --prefix hk- "$FIXTURE_B" > /dev/null 2>&1 || true
 
 check
-if [ -f "$FIXTURE_B/.harness-kit/harness.config.json" ]; then
-  pass "harness.config.json 생성됨"
+if [ -f "$FIXTURE_B/.claude/harness.json" ]; then
+  pass ".claude/harness.json 생성됨 (prefix 는 기본값이 아님)"
 else
-  fail "harness.config.json 미생성"
+  fail ".claude/harness.json 미생성"
 fi
 
 check
@@ -124,13 +125,13 @@ fi
 # config 값 검증
 # ──────────────────────────────────────────────
 echo ""
-echo "▶ harness.config.json 값 검증"
+echo "▶ .claude/harness.json 값 검증"
 
 check
 if command -v jq >/dev/null 2>&1; then
-  rd=$(jq -r '.rootDir    // empty' "$FIXTURE_B/.harness-kit/harness.config.json" 2>/dev/null || echo "")
-  bd=$(jq -r '.backlogDir // empty' "$FIXTURE_B/.harness-kit/harness.config.json" 2>/dev/null || echo "")
-  sd=$(jq -r '.specsDir   // empty' "$FIXTURE_B/.harness-kit/harness.config.json" 2>/dev/null || echo "")
+  rd=$(jq -r '.rootDir    // empty' "$FIXTURE_B/.claude/harness.json" 2>/dev/null || echo "")
+  bd=$(jq -r '.backlogDir // empty' "$FIXTURE_B/.claude/harness.json" 2>/dev/null || echo "")
+  sd=$(jq -r '.specsDir   // empty' "$FIXTURE_B/.claude/harness.json" 2>/dev/null || echo "")
   ok=1
   [ -z "$rd" ]              || ok=0
   [ "$bd" = "hk-backlog" ] || ok=0

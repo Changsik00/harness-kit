@@ -2,13 +2,13 @@
 set -euo pipefail
 
 # test-update.sh
-# spec-9-005: update.sh = uninstall + install + cleanup 검증
+# spec-9-005: update.sh 기본 동작 검증 (spec-31-04 부터 update = install 재실행 — 상세는 test-update-inplace.sh)
 #
 # 검증 항목:
-#   1) update 후 .harness-kit/ 재생성 확인
+#   1) update 후 .harness-kit/ 유지 확인
 #   2) state(phase/spec) 보존 확인
-#   3) prefix 있는 경우 재설치 후 동일 prefix 유지
-#   4) .harness-uninstall-backup-* 정리 확인
+#   3) prefix 있는 경우 update 후 동일 prefix 유지 (.claude/harness.json)
+#   4) .harness-uninstall-backup-* 가 남지 않음 (update 는 백업을 만들지 않음)
 #   5) doctor 통과 (update 후 설치 상태 정상)
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -109,19 +109,19 @@ else
   pass "(jq 없음 — pa/lt 검증 스킵)"
 fi
 
-# 신규: kitVersion 동기화 검증 (state.json == installed.json == version.json)
+# kitVersion: installed.json == version.json, state 에는 사본 없음 (SSOT = installed.json, spec-31-02)
 check
 if command -v jq >/dev/null 2>&1 \
    && [ -f "$FIXTURE/.claude/state/current.json" ] \
    && [ -f "$FIXTURE/.harness-kit/installed.json" ] \
    && [ -f "$ROOT/version.json" ]; then
-  state_ver=$(jq -r '.kitVersion // empty' "$FIXTURE/.claude/state/current.json")
+  state_has=$(jq -r 'has("kitVersion")' "$FIXTURE/.claude/state/current.json")
   inst_ver=$(jq -r '.kitVersion // empty' "$FIXTURE/.harness-kit/installed.json")
   file_ver=$(jq -r '.version' "$ROOT/version.json")
-  if [ -n "$state_ver" ] && [ "$state_ver" = "$inst_ver" ] && [ "$state_ver" = "$file_ver" ]; then
-    pass "kitVersion 동기화: state=$state_ver installed=$inst_ver version.json=$file_ver"
+  if [ "$state_has" = "false" ] && [ -n "$inst_ver" ] && [ "$inst_ver" = "$file_ver" ]; then
+    pass "kitVersion: installed=$inst_ver == version.json, state 사본 없음"
   else
-    fail "kitVersion 불일치: state=$state_ver installed=$inst_ver version.json=$file_ver"
+    fail "kitVersion 불일치: state 사본=$state_has installed=$inst_ver version.json=$file_ver"
   fi
 else
   pass "(파일 누락 — kitVersion 검증 스킵)"
@@ -130,7 +130,7 @@ fi
 check
 backup_count=$(find "$FIXTURE" -maxdepth 1 -name '.harness-uninstall-backup-*' -type d 2>/dev/null | wc -l | tr -d ' ')
 if [ "$backup_count" -eq 0 ]; then
-  pass ".harness-uninstall-backup-* 정리됨"
+  pass ".harness-uninstall-backup-* 없음"
 else
   fail ".harness-uninstall-backup-* ${backup_count}개 남아있음"
 fi
@@ -166,15 +166,12 @@ else
 fi
 
 check
-if command -v jq >/dev/null 2>&1 && [ -f "$FIXTURE_B/.harness-kit/harness.config.json" ]; then
-  bd=$(jq -r '.backlogDir // empty' "$FIXTURE_B/.harness-kit/harness.config.json")
-  if [ "$bd" = "hk-backlog" ]; then
-    pass "harness.config.json backlogDir=hk-backlog 유지"
-  else
-    fail "harness.config.json backlogDir 손실: $bd"
-  fi
+# 프로젝트 설정은 .claude/harness.json (spec-31-02) — 예전엔 없는 .harness-kit/harness.config.json 을 보고 스킵 분기로 통과했음
+bd=$(jq -r '.backlogDir // empty' "$FIXTURE_B/.claude/harness.json" 2>/dev/null || true)
+if [ "$bd" = "hk-backlog" ]; then
+  pass ".claude/harness.json backlogDir=hk-backlog 유지"
 else
-  pass "(jq 없음 — config 검증 스킵)"
+  fail ".claude/harness.json backlogDir 손실: '$bd'"
 fi
 
 # ──────────────────────────────────────────────

@@ -256,7 +256,7 @@ When the project has static analysis tools configured (type-checker, linter), us
 
 ### 6.6 Role-Based Context Allocation
 
-Three named roles govern who runs which work. Actual model assignments are in `harness.config.json` `models` — not hardcoded here. Defaults (if key absent): director=opus, worker=sonnet, scout=haiku.
+Three named roles govern who runs which work. Actual model assignments are in `.claude/harness.json` `models` — not hardcoded here. Defaults (if key absent): director=opus, worker=sonnet, scout=haiku.
 
 | Role | Duties | Typical scope |
 |---|---|---|
@@ -403,10 +403,9 @@ At key decision points requiring user input, the Agent SHOULD use the `AskUserQu
 - A simple yes/no is sufficient
 - The existing text formats (`1)/2)`, `[Y/n]`) from constitution §5.2·§5.7 are still authoritative fallback rules
 
-**`uxMode` config field**: Before using `AskUserQuestion`, check `.harness-kit/installed.json`:
-- `"uxMode": "interactive"` (default) — use `AskUserQuestion` at preferred points above (SHOULD)
-- `"uxMode": "text"` — skip `AskUserQuestion`; fall back to text output for all decision points
-- Field absent — treat as `"interactive"` (backward-compatible default)
+**`uxMode` config field**: Before using `AskUserQuestion`, run `sdd config ux-mode effective`:
+- `interactive` (default) — use `AskUserQuestion` at preferred points above (SHOULD)
+- `text` — skip `AskUserQuestion`; fall back to text output for all decision points
 
 To change: `sdd config ux-mode [interactive|text|toggle]` (or run `/hk-ask-mode` — toggles the current value).
 

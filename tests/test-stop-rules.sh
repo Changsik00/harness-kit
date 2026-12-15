@@ -23,7 +23,8 @@ fail() { echo "  ❌ FAIL: $*"; FAIL=$(( FAIL + 1 )); }
 _set_mode()    { local t; t=$(mktemp); jq --arg v "$2" '.mode=$v' "$1/.claude/state/current.json" > "$t" && mv "$t" "$1/.claude/state/current.json"; }
 _set_count()   { local t; t=$(mktemp); jq --argjson v "$2" '.autoFailCount=$v' "$1/.claude/state/current.json" > "$t" && mv "$t" "$1/.claude/state/current.json"; }
 _get_count()   { jq -r '.autoFailCount // 0' "$1/.claude/state/current.json"; }
-_set_precheck(){ local t; t=$(mktemp); jq --arg c "$2" '.precheck=[$c]' "$1/.harness-kit/installed.json" > "$t" && mv "$t" "$1/.harness-kit/installed.json"; }
+# precheck 는 프로젝트 설정 .claude/harness.json (spec-31-02)
+_set_precheck(){ local t f="$1/.claude/harness.json"; t=$(mktemp); [ -f "$f" ] || echo '{}' > "$f"; jq --arg c "$2" '.precheck=[$c]' "$f" > "$t" && mv "$t" "$f"; }
 _commit_count(){ git -C "$1" log --oneline | wc -l | tr -d ' '; }
 _fresh_commit(){ echo "x$RANDOM" > "$1/f.txt"; git -C "$1" add f.txt; git -C "$1" commit -q -m "feat: change"; }
 _run_verify()  { ( cd "$1" && bash "$1/.harness-kit/hooks/post-commit-verify.sh" 2>&1 ); }

@@ -3,7 +3,7 @@
 # spec-23-01: _drift_extension_recommend() 검증
 #   T1: 코드 프로젝트(.ts tracked) + serena 미설치 → "확장 권장" 출력
 #   T2: tracked 코드 파일 없음 + 미설치 → 미출력
-#   T3: 코드 프로젝트 + serena 설치됨(installed.json .extensions.serena) → 미출력
+#   T3: 코드 프로젝트 + serena 설치됨(.claude/harness.local.json .extensions.serena) → 미출력
 #
 # bash 3.2+ 호환. fixture.sh 헬퍼 사용.
 
@@ -74,9 +74,8 @@ F3=$(make_fixture); FIXTURES_TO_CLEAN+=("$F3")
 printf 'export const x = 1\n' > "$F3/app.ts"
 git -C "$F3" add app.ts >/dev/null 2>&1
 git -C "$F3" commit -q -m "add code" >/dev/null 2>&1
-_tmp=$(mktemp)
-jq '.extensions.serena = {"scope":"local"}' "$F3/.harness-kit/installed.json" > "$_tmp"
-mv "$_tmp" "$F3/.harness-kit/installed.json"
+# 설치 흔적은 개인·기기 설정 .claude/harness.local.json (spec-31-02)
+printf '{"extensions":{"serena":{"scope":"local"}}}\n' > "$F3/.claude/harness.local.json"
 OUT3=$(run_sdd_status "$F3")
 if echo "$OUT3" | grep -q "$RECOMMEND"; then
   fail "설치됨인데 권장 출력됨"

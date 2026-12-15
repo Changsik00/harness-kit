@@ -13,6 +13,11 @@
 # 동작:
 #   sources/migrations/*.sh 에서 from < version <= to 범위의 파일을 찾아
 #   버전 오름차순으로 정렬 후 각 migration 의 cleanup / new_features 를 실행
+#
+# 순서 계약 (spec-31-04, ADR-010 "데이터 이전 시점"):
+#   update.sh 는 이 스크립트를 install(키트 파일 덮어쓰기) **전에** 부른다.
+#   옛 파일이 아직 남아 있으므로, 옛 위치의 데이터를 옮기는 migration 도 여기에 둔다.
+#   (사용자 설정 이전은 install 절 4b 의 hk_cfg_migrate 가 맡는다 — install 단독 실행에서도 돌아야 해서)
 
 set -euo pipefail
 

@@ -27,7 +27,7 @@ linked:
   - "[[ADR-004]]"
   - "[[ADR-008]]"
   - "[[ADR-009]]"
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # 컴포넌트 — 거버넌스·커맨드·템플릿
@@ -99,7 +99,7 @@ fragment 와 CLAUDE.md 에는 `@agent/` import 를 두지 않는다(Check 1·2).
 
 - **수단 우선순위**: bash > slash > skill > MCP (CLAUDE.md 원칙 2). 커맨드 본문은 호출 시에만 로드되므로 상시 비용이 없다.
 - **커맨드는 sdd 를 부른다**: 상태 전이는 커맨드가 직접 파일을 고치지 않고 `sdd` 서브커맨드로 위임한다(예: `/hk-plan-accept` → `sdd plan accept`, `/hk-align` → `sdd status`). 판단: 대부분의 커맨드가 이 형태이나 전수 확인은 하지 않았다.
-- **모델명 비하드코딩**: agent.md §6.6 은 director/worker/scout *역할*만 정하고 실제 모델은 `harness.config.json` `models` (0.16.0).
+- **모델명 비하드코딩**: agent.md §6.6 은 director/worker/scout *역할*만 정하고 실제 모델은 프로젝트 설정 `models` (0.16.0 — 당시 harness.config.json, 2026-12-14 spec-31-02 부터 .claude/harness.json).
 
 ## 변경 이력
 

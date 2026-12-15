@@ -2,7 +2,7 @@
 # tests/test-sdd-precheck-config.sh
 # spec-18-01: sdd config precheck list/add/remove 검증
 #
-# T1: precheck add → installed.json 배열에 항목 추가됨
+# T1: precheck add → .claude/harness.json 배열에 항목 추가됨
 # T2: precheck add 중복 → warn + skip (배열 변화 없음)
 # T3: precheck list → 번호와 명령 출력
 # T4: precheck remove 1 → 해당 항목 제거됨
@@ -44,19 +44,19 @@ run_sdd() {
 
 get_precheck_count() {
   local fx="$1"
-  jq '.precheck // [] | length' "$fx/.harness-kit/installed.json" 2>/dev/null || echo "0"
+  jq '.precheck // [] | length' "$fx/.claude/harness.json" 2>/dev/null || echo "0"
 }
 
 get_precheck_item() {
   local fx="$1" idx="$2"
-  jq -r --argjson i "$idx" '.precheck // [] | .[$i] // ""' "$fx/.harness-kit/installed.json" 2>/dev/null || echo ""
+  jq -r --argjson i "$idx" '.precheck // [] | .[$i] // ""' "$fx/.claude/harness.json" 2>/dev/null || echo ""
 }
 
 # ─────────────────────────────────────────────────────────
-# T1: precheck add → installed.json 배열에 항목 추가됨
+# T1: precheck add → .claude/harness.json 배열에 항목 추가됨
 # ─────────────────────────────────────────────────────────
 echo ""
-echo "T1: precheck add → installed.json 배열에 항목 추가됨"
+echo "T1: precheck add → .claude/harness.json 배열에 항목 추가됨"
 F1=$(make_fixture)
 FIXTURES_TO_CLEAN+=("$F1")
 
@@ -64,7 +64,7 @@ run_sdd "$F1" config precheck add "npm run lint" >/dev/null
 COUNT1=$(get_precheck_count "$F1")
 ITEM1=$(get_precheck_item "$F1" 0)
 if [ "$COUNT1" = "1" ] && [ "$ITEM1" = "npm run lint" ]; then
-  ok "installed.json precheck[0] = 'npm run lint'"
+  ok ".claude/harness.json precheck[0] = 'npm run lint'"
 else
   fail "add 실패 — count=$COUNT1, item=$ITEM1"
 fi
@@ -199,7 +199,7 @@ TASKEOF
 OUT7=$(run_sdd "$F7" config precheck add "npm run lint" 2>&1)
 COUNT7=$(get_precheck_count "$F7")
 if [ "$COUNT7" = "1" ] && echo "$OUT7" | grep -qi "warn\|마커\|없음\|skip"; then
-  ok "마커 없음: warn 출력 + installed.json 갱신 성공"
+  ok "마커 없음: warn 출력 + .claude/harness.json 갱신 성공"
 else
   fail "마커 없음 처리 실패 — count=$COUNT7, 출력: $OUT7"
 fi

@@ -18,14 +18,14 @@ err()  { echo "${C_RED}✗${C_RST} $*" >&2; }
 die()  { err "$*"; exit 1; }
 
 # 프로젝트 루트 찾기 (CWD 부터 위로 올라가며 .harness-kit/ 디렉토리가 있는 위치를 루트로 결정)
-# 파일시스템 앵커링 방식 — harness.config.json 의 rootDir 절대경로에 의존하지 않음.
-# rootDir 는 다른 디바이스/사용자 경로를 가리킬 수 있으므로 루트 탐지에 사용하지 않는다.
+# 파일시스템 앵커링 방식 — 설정 파일의 절대경로(옛 rootDir)에 의존하지 않음.
+# 표지: 설치 메타(installed.json) 또는 state. 사용자 설정 파일(.claude/harness*.json)은
+# 키트 없이 clone 에도 있으므로 표지로 쓰지 않는다.
 sdd_find_root() {
   local d="${1:-$PWD}"
   local depth=0
   while [ "$d" != "/" ] && [ $depth -lt 10 ]; do
-    if [ -f "$d/.harness-kit/harness.config.json" ] || \
-       [ -f "$d/.harness-kit/installed.json" ] || \
+    if [ -f "$d/.harness-kit/installed.json" ] || \
        [ -f "$d/.claude/state/current.json" ]; then
       echo "$d"
       return 0
@@ -43,15 +43,21 @@ SDD_SPECS="$SDD_ROOT/specs"
 SDD_AGENT="$SDD_ROOT/.harness-kit/agent"
 SDD_TEMPLATES="$SDD_ROOT/.harness-kit/agent/templates"
 
-# harness.config.json 읽기 (존재 시 경로 override)
-_HK_CONFIG="$SDD_ROOT/.harness-kit/harness.config.json"
-if [ -f "$_HK_CONFIG" ]; then
+# 사용자 설정 파일 (spec-31-02, ADR-010) — 둘 다 사용자 소유, 읽기/쓰기는 lib/config.sh
+#   프로젝트 설정  .claude/harness.json        (git 추적)  backlogDir·specsDir·gitignore·precheck·models
+#   개인·기기 설정 .claude/harness.local.json  (gitignore) uxMode·directorMode·extensions
+SDD_CFG_PROJECT="$SDD_ROOT/.claude/harness.json"
+SDD_CFG_LOCAL="$SDD_ROOT/.claude/harness.local.json"
+
+# prefix — 프로젝트 설정에 있으면 backlog/specs 경로 override
+if [ -f "$SDD_CFG_PROJECT" ]; then
   if command -v jq >/dev/null 2>&1; then
-    _bd=$(jq -r '.backlogDir // "backlog"' "$_HK_CONFIG" 2>/dev/null)
-    _sd=$(jq -r '.specsDir   // "specs"'  "$_HK_CONFIG" 2>/dev/null)
+    _bd=$(jq -r '.backlogDir // "backlog"' "$SDD_CFG_PROJECT" 2>/dev/null)
+    _sd=$(jq -r '.specsDir   // "specs"'  "$SDD_CFG_PROJECT" 2>/dev/null)
   else
-    _bd=$(grep -o '"backlogDir":"[^"]*"' "$_HK_CONFIG" 2>/dev/null | cut -d'"' -f4)
-    _sd=$(grep -o '"specsDir":"[^"]*"'   "$_HK_CONFIG" 2>/dev/null | cut -d'"' -f4)
+    # jq 없음 — 들여쓰기된 JSON 도 읽도록 공백 허용
+    _bd=$(grep -o '"backlogDir"[[:space:]]*:[[:space:]]*"[^"]*"' "$SDD_CFG_PROJECT" 2>/dev/null | sed 's/.*"\([^"]*\)"$/\1/')
+    _sd=$(grep -o '"specsDir"[[:space:]]*:[[:space:]]*"[^"]*"'   "$SDD_CFG_PROJECT" 2>/dev/null | sed 's/.*"\([^"]*\)"$/\1/')
   fi
   SDD_BACKLOG="$SDD_ROOT/${_bd:-backlog}"
   SDD_SPECS="$SDD_ROOT/${_sd:-specs}"

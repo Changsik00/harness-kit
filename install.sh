@@ -96,6 +96,16 @@ KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 KIT_VERSION="$(jq -r '.version' "$KIT_DIR/version.json" 2>/dev/null || echo "unknown")"
 
+# 사용자 설정 파일 함수 (spec-31-02, ADR-010) — source 만으로 부작용 없음
+# shellcheck source=sources/bin/lib/config.sh
+. "$KIT_DIR/sources/bin/lib/config.sh"
+# shellcheck source=sources/bin/lib/settings.sh
+. "$KIT_DIR/sources/bin/lib/settings.sh"
+# 확장 블록 문구 (hk_ext_fragment_sync, spec-31-04) — 함수 정의뿐
+# shellcheck source=sources/bin/lib/extend.sh
+. "$KIT_DIR/sources/bin/lib/extend.sh"
+HK_CFG_PROJECT="$TARGET/$HK_CFG_PROJECT_REL"
+
 # ============================================================
 # 3. 사전 점검
 # ============================================================
@@ -124,7 +134,7 @@ fi
 _pf_warn=0
 
 if [ -f "$TARGET/.harness-kit/installed.json" ]; then
-  warn "이미 설치됨 — update.sh 사용을 권장합니다"
+  warn "이미 설치됨 — 제자리 갱신합니다 (버전별 정리·점검까지 하려면 update.sh)"
   _pf_warn=$((_pf_warn + 1))
 fi
 
@@ -134,7 +144,7 @@ if [ -f "$TARGET/agent/constitution.md" ] || [ -f "$TARGET/scripts/harness/bin/s
 fi
 
 if [ -f "$TARGET/.claude/settings.json" ] && command -v jq >/dev/null 2>&1 && jq -e '.hooks' "$TARGET/.claude/settings.json" >/dev/null 2>&1; then
-  log "ℹ 기존 hooks 설정 있음 (키트가 덮어씀)"
+  log "ℹ 기존 hooks 설정 있음 (키트 항목만 교체, 사용자 hook 보존)"
 fi
 
 if [ "$_pf_warn" -gt 0 ] && [ "$ASSUME_YES" -eq 0 ] && [ "$FORCE" -eq 0 ] && [ "$DRY_RUN" -eq 0 ]; then
@@ -161,16 +171,26 @@ ${C_BLU}━━━━━━━━━━━━━━━━━━━━━━━━
   - backlog/                            (phase 정의 = todo list)
   - specs/                              (실제 spec 작업 = work log)
 
+기존 설치가 있으면 (제자리 갱신):
+  - .harness-kit/agent·bin·hooks/       (비우고 다시 복사 — 키트 소유, 직접 고치거나 둔 파일은 사라짐)
+  - .claude/commands/                   (키트에서 빠진 커맨드 삭제 — installed.json 명단 기준)
+
 생성할 파일:
-  - .harness-kit/installed.json         (설치 버전 기록)
+  - .harness-kit/installed.json         (설치 메타 — 키트 소유)
   - telegram.sh / discord.sh            (알림 채널 런처, 프로젝트 루트)
   - .env.telegram.example               (텔레그램 토큰 템플릿, 루트)
   - .env.discord.example                (디스코드 토큰 템플릿, 루트)
 
 머지/추가할 파일:
-  - .claude/settings.json               (jq 머지)
-  - CLAUDE.md                           (HARNESS-KIT 블록 추가)
-  - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord)
+  - .claude/settings.json               (머지 — 키트 hook·권한만 교체, 사용자 항목 보존)
+  - CLAUDE.md                           (HARNESS-KIT 블록 추가·교체)
+  - .git/hooks/pre-commit               (harness-kit 블록 추가·교체)
+  - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord + .claude/harness.local.json)
+
+사용자 소유 (있으면 쓰지 않음):
+  - .claude/harness.json                (프로젝트 설정, git 추적 — 기본값과 다른 값이 있을 때만 생성)
+  - .claude/harness.local.json          (개인·기기 설정, gitignore — sdd config 가 생성)
+  - .claude/state/current.json          (작업 상태, gitignore — 없을 때만 생성)
 
 모드: $([ $DRY_RUN -eq 1 ] && echo 'DRY RUN (실제 변경 없음)' || echo '실제 설치')
 Hooks: $([ $NO_HOOKS -eq 1 ] && echo '설치 안 함' || echo '설치')
@@ -186,21 +206,56 @@ if [ $ASSUME_YES -eq 0 ] && [ $DRY_RUN -eq 0 ]; then
 fi
 
 # ============================================================
-# 5. prefix UX — backlog/specs 경로 설정
+# 4b. 기존 설정 이전 (spec-31-02, ADR-010) — 어떤 파일도 쓰기 전에
+#     installed.json·.harness-kit/harness.config.json 의 사용자 설정 → .claude/harness*.json
+#     대상에 이미 있는 키는 덮지 않음, 기본값은 옮기지 않음, 여러 번 실행해도 같음
 # ============================================================
-if [ $ASSUME_YES -eq 0 ] && [ -z "$HK_PREFIX" ] && [ $DRY_RUN -eq 0 ]; then
+if [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} 기존 설정 이전 (installed.json·harness.config.json → ${HK_CFG_PROJECT_REL}·${HK_CFG_LOCAL_REL}, 있을 때만)"
+else
+  hk_cfg_migrate "$TARGET" || die "설정 이전 실패 — ${HK_CFG_PROJECT_REL}·${HK_CFG_LOCAL_REL} 와 .harness-kit/installed.json 을 확인하세요"
+fi
+
+# ============================================================
+# 5. prefix UX — backlog/specs 경로 설정
+#    프로젝트 설정(.claude/harness.json)이 있으면 그 값을 따른다 (사용자 소유 — 인자로 바꾸지 않음)
+# ============================================================
+_HK_CFG_EXISTS=0
+if [ -f "$HK_CFG_PROJECT" ]; then
+  _HK_CFG_EXISTS=1
+  _cfg_bd="$(hk_cfg_get "$HK_CFG_PROJECT" backlogDir)"
+  _cfg_sd="$(hk_cfg_get "$HK_CFG_PROJECT" specsDir)"
+  _cfg_gi="$(hk_cfg_get "$HK_CFG_PROJECT" gitignore)"
+  if [ -n "$HK_PREFIX" ] && { [ "${HK_PREFIX}backlog" != "$_cfg_bd" ] || [ "${HK_PREFIX}specs" != "$_cfg_sd" ]; }; then
+    warn "--prefix ${HK_PREFIX} 무시 — 기존 $HK_CFG_PROJECT_REL 의 경로(${_cfg_bd}, ${_cfg_sd})를 따릅니다. 바꾸려면 그 파일을 고치세요"
+  fi
+  if [ $HK_GITIGNORE -ne -1 ]; then
+    _arg_gi="true"; [ $HK_GITIGNORE -eq 0 ] && _arg_gi="false"
+    if [ "$_arg_gi" != "$_cfg_gi" ]; then
+      warn "gitignore 인자 무시 — 기존 $HK_CFG_PROJECT_REL 의 gitignore=${_cfg_gi} 를 따릅니다. 바꾸려면 그 파일을 고치세요"
+    fi
+  fi
+  BACKLOG_DIR="$_cfg_bd"
+  SPECS_DIR="$_cfg_sd"
+  if [ "$_cfg_gi" = "false" ]; then HK_GITIGNORE=0; else HK_GITIGNORE=1; fi
+  log "프로젝트 설정 사용: $HK_CFG_PROJECT_REL (backlog=${BACKLOG_DIR}, specs=${SPECS_DIR}, gitignore=${_cfg_gi})"
+fi
+
+if [ $_HK_CFG_EXISTS -eq 0 ] && [ $ASSUME_YES -eq 0 ] && [ -z "$HK_PREFIX" ] && [ $DRY_RUN -eq 0 ]; then
   echo ""
   printf "  backlog/, specs/ 기본 경로를 사용합니다.\n"
   printf "  변경하려면 prefix 입력 (예: hk-) [Enter = 기본값]: "
   read -r HK_PREFIX < /dev/tty 2>/dev/null || HK_PREFIX=""
 fi
 
-if [ -n "$HK_PREFIX" ]; then
-  BACKLOG_DIR="${HK_PREFIX}backlog"
-  SPECS_DIR="${HK_PREFIX}specs"
-else
-  BACKLOG_DIR="backlog"
-  SPECS_DIR="specs"
+if [ $_HK_CFG_EXISTS -eq 0 ]; then
+  if [ -n "$HK_PREFIX" ]; then
+    BACKLOG_DIR="${HK_PREFIX}backlog"
+    SPECS_DIR="${HK_PREFIX}specs"
+  else
+    BACKLOG_DIR="backlog"
+    SPECS_DIR="specs"
+  fi
 fi
 
 # ============================================================
@@ -237,8 +292,44 @@ do_cp()    { do_run "cp -f '$1' '$2'"; }
 do_cp_r()  { do_run "cp -rf '$1' '$2'"; }
 
 # ============================================================
-# 7. (백업 제거됨 — git history 가 보호하므로 불필요)
+# 7. 낡은 키트 파일 제거 (spec-31-04, ADR-010) — 이전 설치가 있을 때만
+#    키트 소유 디렉토리(agent·bin·hooks)는 비우고 다시 복사한다 → 키트에서 뺀 파일이 남지 않는다.
+#    커맨드는 이전 installed.json 명단 기준 — 명단 밖 사용자 커맨드는 보존.
+#    설정 이전(4b) 뒤·복사(8~) 전: 이전 명단은 절 17 이 installed.json 을 덮기 전에만 읽을 수 있다.
 # ============================================================
+_PREV_INSTALLED="$TARGET/.harness-kit/installed.json"
+if [ -f "$_PREV_INSTALLED" ]; then
+  log "낡은 키트 파일 제거 (이전 설치 있음)"
+  # 새 키트의 커맨드 이름 (한 줄에 하나)
+  _new_cmds=""
+  for f in "$KIT_DIR/sources/commands"/*.md; do
+    [ -e "$f" ] || continue
+    _new_cmds="${_new_cmds}$(basename "$f" .md)
+"
+  done
+  # 이전 명단 — 없으면(spec-15-03 이전 설치) 지금 있는 hk-*.md 전부가 후보
+  if jq -e '.installedCommands | type == "array"' "$_PREV_INSTALLED" >/dev/null 2>&1; then
+    _old_cmds="$(jq -r '.installedCommands[]' "$_PREV_INSTALLED" 2>/dev/null || true)"
+  else
+    _old_cmds="$(cd "$TARGET/.claude/commands" 2>/dev/null && ls hk-*.md 2>/dev/null | sed 's/\.md$//' || true)"
+  fi
+  while IFS= read -r _c; do
+    [ -n "$_c" ] || continue
+    if printf '%s' "$_new_cmds" | grep -qxF "$_c"; then continue; fi
+    [ -f "$TARGET/.claude/commands/$_c.md" ] || continue
+    do_run "rm -f '$TARGET/.claude/commands/$_c.md'"
+    if [ $DRY_RUN -eq 0 ]; then ok "키트에서 빠진 커맨드 삭제: $_c"; fi
+  done <<EOF
+$_old_cmds
+EOF
+  _kit_dirs="agent bin"
+  if [ $NO_HOOKS -eq 0 ]; then _kit_dirs="$_kit_dirs hooks"; fi  # --no-hooks 면 다시 복사하지 않으므로 둔다
+  for _d in $_kit_dirs; do
+    if [ -d "$TARGET/.harness-kit/$_d" ]; then do_run "rm -rf '$TARGET/.harness-kit/$_d'"; fi
+  done
+  # 쓰이지 않는 옛 디렉토리 — 비었을 때만
+  if [ -d "$TARGET/.harness-kit/lib" ]; then do_run "rmdir '$TARGET/.harness-kit/lib' 2>/dev/null || true"; fi
+fi
 
 # ============================================================
 # 8. 디렉토리 생성
@@ -247,7 +338,6 @@ log "디렉토리 생성"
 do_mkdir "$TARGET/.harness-kit/agent/templates"
 do_mkdir "$TARGET/.harness-kit/bin/lib"
 do_mkdir "$TARGET/.harness-kit/hooks"
-do_mkdir "$TARGET/.harness-kit/lib"
 do_mkdir "$TARGET/.claude/commands"
 do_mkdir "$TARGET/.claude/state"
 do_mkdir "$TARGET/$BACKLOG_DIR"
@@ -321,7 +411,18 @@ ${MARKER_END}"
   else
     if [ -f "$GIT_HOOK" ]; then
       if grep -q "$MARKER_START" "$GIT_HOOK" 2>/dev/null; then
-        ok ".git/hooks/pre-commit harness 블록 이미 존재 (건너뜀)"
+        # 블록 안을 현재 내용으로 교체 (spec-31-04) — 블록 밖 사용자 줄 보존, 중복 블록은 하나로.
+        # 내용만 덮어써 권한 유지.
+        _tmp_gh="$(mktemp)"
+        HK_BLOCK="$BLOCK" awk '
+          /^# harness-kit:start/ { if (!done) print ENVIRON["HK_BLOCK"]; done=1; skip=1; next }
+          skip && /^# harness-kit:end/ { skip=0; next }
+          skip { next }
+          { print }
+        ' "$GIT_HOOK" > "$_tmp_gh"
+        cat "$_tmp_gh" > "$GIT_HOOK"
+        rm -f "$_tmp_gh"
+        ok ".git/hooks/pre-commit harness 블록 갱신"
       else
         printf '\n%s\n' "$BLOCK" >> "$GIT_HOOK"
         ok ".git/hooks/pre-commit 에 harness 블록 추가"
@@ -392,37 +493,24 @@ fi
 log ".claude/settings.json 머지"
 SETTINGS="$TARGET/.claude/settings.json"
 FRAGMENT="$KIT_DIR/sources/claude-fragments/settings.json.fragment"
+RETIRED="$KIT_DIR/sources/claude-fragments/settings.retired.json"
 
 if [ $DRY_RUN -eq 1 ]; then
-  echo "${C_DIM}[dry-run]${C_RST} jq merge $FRAGMENT into $SETTINGS"
+  echo "${C_DIM}[dry-run]${C_RST} merge $FRAGMENT into $SETTINGS (키트 항목만 교체)"
 else
   if [ -f "$SETTINGS" ]; then
-    # 머지 전략 (사용자 친화):
-    #   - permissions.allow / permissions.deny / permissions.ask : 합집합 (union)
-    #   - hooks                                                   : 키트가 권위 (덮어쓰기)
-    #   - 그 외 사용자 키 (env, model, ...)                        : 사용자 보존
-    #
-    # 사용자가 hook 을 직접 추가하고 싶다면:
-    #   1) sources/claude-fragments/settings.json.fragment 를 직접 수정 (키트 PR)
-    #   2) install 후 .claude/settings.json 을 직접 수정 (단, update.sh 가 덮어씀)
-    tmp="$(mktemp)"
-    jq -s '
-      .[0] as $user | .[1] as $kit |
-      $user
-      | .permissions = (
-          ($user.permissions // {})
-          | .allow = (((.allow // []) + ($kit.permissions.allow // [])) | unique)
-          | (if $kit.permissions.deny then
-               .deny = (((.deny // []) + $kit.permissions.deny) | unique)
-             else . end)
-          | (if $kit.permissions.ask then
-               .ask = (((.ask // []) + $kit.permissions.ask) | unique)
-             else . end)
-        )
-      | (($kit.hooks // {}) as $kh | ($user.hooks // {}) as $uh
-         | .hooks = ($kh + ($uh | with_entries(select(.key as $k | ($kh | has($k)) | not)))))
-    ' "$SETTINGS" "$FRAGMENT" > "$tmp"
-    mv "$tmp" "$SETTINGS"
+    # 머지 (spec-31-03, lib/settings.sh):
+    #   - hooks       : 키트 hook 을 명령으로 식별해 그것만 교체 — 사용자 hook 은 어느 이벤트·그룹에 있든 보존
+    #   - permissions : 은퇴 목록(키트가 넣었다 뺀 규칙) 제거 후 fragment 와 합집합
+    #   - 그 외 키 (env, model, ...) : 보존
+    # 사용자 hook 스크립트는 .harness-kit/hooks/ 밖에 둔다 (그 디렉토리 경로는 키트 항목으로 식별).
+    _retired_found="$(hk_settings_retired_in "$SETTINGS" "$RETIRED")"
+    hk_settings_merge "$SETTINGS" "$FRAGMENT" "$RETIRED" \
+      || die "settings.json 머지 실패 — JSON 형식을 확인하세요: $SETTINGS"
+    if [ -n "$_retired_found" ]; then
+      warn "키트가 더 쓰지 않는 권한을 지웠습니다 (필요하면 직접 다시 추가):"
+      printf '%s\n' "$_retired_found" | sed 's/^/    /' >&2
+    fi
   else
     cp "$FRAGMENT" "$SETTINGS"
   fi
@@ -443,8 +531,9 @@ IMPORT_BLOCK="$(printf '<!-- HARNESS-KIT:BEGIN -->\n@.harness-kit/CLAUDE.fragmen
 if [ $DRY_RUN -eq 1 ]; then
   echo "${C_DIM}[dry-run]${C_RST} copy CLAUDE.fragment.md + insert @import into $CLAUDE_MD"
 else
-  # fragment 파일 복사
+  # fragment 파일 복사 — 키트 원본 + 설정에서 파생되는 블록(개인·기기 설정에 기록된 확장, spec-31-04)
   cp "$CLAUDE_FRAGMENT_SRC" "$CLAUDE_FRAGMENT_DEST"
+  hk_ext_fragment_sync "$CLAUDE_FRAGMENT_DEST" "$TARGET/$HK_CFG_LOCAL_REL"
 
   if [ -f "$CLAUDE_MD" ]; then
     if grep -qE '^<!-- HARNESS-KIT:BEGIN' "$CLAUDE_MD"; then
@@ -459,7 +548,9 @@ else
         skip { next }
         { print }
       ' "$CLAUDE_MD" > "$tmp"
-      mv "$tmp" "$CLAUDE_MD"
+      # 내용만 덮어써 권한 유지 (mktemp 파일을 mv 하면 600 이 됨 — spec-31-04)
+      cat "$tmp" > "$CLAUDE_MD"
+      rm -f "$tmp"
     else
       # 기존 블록 없음 → 끝에 append
       printf "\n%s\n" "$IMPORT_BLOCK" >> "$CLAUDE_MD"
@@ -520,6 +611,8 @@ else
   [ "$_hk_self_host" -eq 0 ] && _gi_ensure "$_hk_pat" "$_hk_line"
   _gi_ensure '^\.harness-backup-\*/$'  '.harness-backup-*/'
   _gi_ensure '^\.claude/state/$'       '.claude/state/'
+  # 개인·기기 설정 — 모드 무관 항상 (Claude Code 는 자기가 만든 settings.local.json 만 자동 gitignore)
+  _gi_ensure '^\.claude/harness\.local\.json$' '.claude/harness.local.json'
   # 알림 채널 토큰 파일 — 실수 커밋 방지 (uninstall.sh §7 이 함께 제거)
   _gi_ensure '^\.env\.telegram$'       '.env.telegram'
   _gi_ensure '^\.env\.discord$'        '.env.discord'
@@ -549,51 +642,64 @@ else
     _cmd_json="${_cmd_json}]"
   fi
   _kit_origin=$(git -C "$KIT_DIR" remote get-url origin 2>/dev/null || echo "https://github.com/Changsik00/harness-kit.git")
+  # installedAt = 이 버전을 처음 설치한 시각 — 같은 버전 재실행이면 그대로 둬 결과가 같게 (spec-31-04)
+  _installed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  if [ -f "$INSTALLED_JSON" ]; then
+    _prev_ver="$(jq -r '.kitVersion // empty' "$INSTALLED_JSON" 2>/dev/null || true)"
+    _prev_at="$(jq -r '.installedAt // empty' "$INSTALLED_JSON" 2>/dev/null || true)"
+    if [ "$_prev_ver" = "$KIT_VERSION" ] && [ -n "$_prev_at" ]; then _installed_at="$_prev_at"; fi
+  fi
   cat > "$INSTALLED_JSON" <<EOF
 {
   "kitVersion": "$KIT_VERSION",
   "kitOrigin": "$_kit_origin",
-  "installedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "uxMode": "interactive",
+  "installedAt": "$_installed_at",
   "installedCommands": $_cmd_json
 }
 EOF
   ok "installed.json 작성 완료"
 fi
 
-log "harness.config.json 작성"
-HK_CONFIG="$TARGET/.harness-kit/harness.config.json"
-if [ $DRY_RUN -eq 1 ]; then
-  echo "${C_DIM}[dry-run]${C_RST} write $HK_CONFIG"
+log "프로젝트 설정 ($HK_CFG_PROJECT_REL)"
+if [ $_HK_CFG_EXISTS -eq 1 ]; then
+  ok "$HK_CFG_PROJECT_REL 있음 — 쓰지 않음 (사용자 소유)"
+elif [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} $HK_CFG_PROJECT_REL — 기본값과 다른 값(prefix·gitignore)이 있으면 생성"
 else
+  # hk_cfg_set 은 기본값을 쓰지 않는다 — 기본값뿐이면 파일이 생기지 않음
   _gi_bool="true"; [ $HK_GITIGNORE -eq 0 ] && _gi_bool="false"
-  if [ -n "$HK_PREFIX" ]; then
-    printf '{"backlogDir":"%s","specsDir":"%s","gitignore":%s}\n' \
-      "$BACKLOG_DIR" "$SPECS_DIR" "$_gi_bool" > "$HK_CONFIG"
+  hk_cfg_set "$HK_CFG_PROJECT" backlogDir "\"$BACKLOG_DIR\"" \
+    && hk_cfg_set "$HK_CFG_PROJECT" specsDir "\"$SPECS_DIR\"" \
+    && hk_cfg_set "$HK_CFG_PROJECT" gitignore "$_gi_bool" \
+    || die "$HK_CFG_PROJECT_REL 작성 실패"
+  if [ -f "$HK_CFG_PROJECT" ]; then
+    ok "$HK_CFG_PROJECT_REL 작성 (git 에 커밋하세요 — 팀·새 clone 이 같은 설정을 씀)"
   else
-    printf '{"gitignore":%s}\n' "$_gi_bool" > "$HK_CONFIG"
+    ok "$HK_CFG_PROJECT_REL 생략 — 모두 기본값"
   fi
-  ok "harness.config.json 작성 완료"
 fi
 
-log "초기 state 파일 작성"
+# state 는 사용자 소유 (spec-31-02) — 없을 때만 만든다. 키트 버전은 installed.json 이 SSOT 라 넣지 않는다.
+# 모양은 sources/bin/lib/state.sh state_default_json 과 같다.
+log "state 파일 (.claude/state/current.json)"
 STATE_FILE="$TARGET/.claude/state/current.json"
-if [ $DRY_RUN -eq 1 ]; then
-  echo "${C_DIM}[dry-run]${C_RST} write $STATE_FILE"
+if [ -f "$STATE_FILE" ]; then
+  ok "state 있음 — 쓰지 않음 (사용자 소유)"
+elif [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} write $STATE_FILE (없을 때만)"
 else
   cat > "$STATE_FILE" <<EOF
 {
-  "kitVersion": "$KIT_VERSION",
   "phase": null,
   "spec": null,
   "branch": null,
   "baseBranch": null,
   "mode": "governed",
   "planAccepted": false,
-  "lastTestPass": null,
-  "installedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  "lastTestPass": null
 }
 EOF
+  ok "state 생성"
 fi
 
 # ============================================================
