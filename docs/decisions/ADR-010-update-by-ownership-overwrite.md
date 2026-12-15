@@ -15,7 +15,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 <!-- type: decision | invariant | convention | tradeoff · status: proposed | accepted | superseded | deprecated -->
 
@@ -50,16 +50,16 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 
 | 구분 | 대상 | update 동작 |
 |---|---|---|
-| 키트 소유 | `.harness-kit/` 의 agent·hooks·bin·`CLAUDE.fragment.md`, `installed.json`(설치 메타: kitVersion·kitOrigin·installedAt·설치 명단만), 버전 확인 캐시, `.claude/commands/` 중 설치 명단에 있는 파일 | 통째 덮어쓰기. 이전 명단에 있었는데 새 키트에 없는 파일은 삭제 |
+| 키트 소유 | `.harness-kit/` 의 agent·hooks·bin·`CLAUDE.fragment.md`, `installed.json`(설치 메타: kitVersion·kitOrigin·installedAt·설치 명단만), 버전 확인 캐시, `.claude/commands/` 중 설치 명단에 있는 파일 | 통째 덮어쓰기. 이전 명단에 있었는데 새 키트에 없는 파일은 삭제 — install 이 agent·bin·hooks 를 비우고 다시 복사, 커맨드는 이전 `installedCommands` 와 비교해 삭제 (spec-31-04) |
 | 사용자 소유 — 프로젝트 설정 (git 추적) | prefix·gitignore 선택·`precheck`·`models` — 위치: .claude/harness.json | 쓰지 않음. 없을 때만 생성. 기본값은 파일이 아니라 코드에 |
 | 사용자 소유 — 개인·기기 설정 (gitignore) | `uxMode`·`directorMode`·확장 설치 기록 — 위치: .claude/harness.local.json (gitignore 줄은 키트가 추가) | 쓰지 않음. 없을 때만 생성 |
 | 사용자 소유 — 작업 상태·산출물 | `.claude/state/`(gitignore), backlog·specs·docs·archive | 쓰지 않음. state 는 없으면 sdd 가 기본값으로 생성 |
 | 섞인 파일 | `.claude/settings.json` hooks | 이벤트 이름이 아니라 **명령 경로(`.harness-kit/hooks/`)** 로 키트 항목을 식별해 그 항목만 교체. 다른 항목은 어느 이벤트에 있든 보존 (경로 밖 키트 명령은 fragment·은퇴 목록과 정확히 같을 때 — spec-31-03) |
 | | `.claude/settings.json` permissions | **은퇴 목록**(키트가 넣었다 뺀 규칙, `sources/claude-fragments/settings.retired.json`)을 지우고 fragment 와 합집합. uninstall 은 권한을 건드리지 않음 (2026-12-14 결정, spec-31-03) |
-| | `CLAUDE.md`, `.gitignore`, git `pre-commit` | 지금처럼 마커 블록 안만 교체 |
+| | `CLAUDE.md`, `.gitignore`, git `pre-commit` | 마커 블록 안만 교체 (pre-commit 은 spec-31-04 부터 — 그전엔 블록이 있으면 건너뜀). 내용만 덮어써 권한 유지 |
 
-- **파생 내용**: 사용자 설정에서 만들어지는 키트 쪽 내용(예: serena 블록)은 덮어쓴 뒤 설정에서 다시 생성한다. 키트 fragment 와 분리된 별도 파일로 두는 안을 검토한다(spec-31-04) — 그러면 키트 소유 파일에 예외가 없다.
-- **데이터 이전 시점**: 기존 설치의 값을 옮기는 이전은 키트 소유 파일을 덮어쓰기 *전* 에 돈다.
+- **파생 내용**: 사용자 설정에서 만들어지는 키트 쪽 내용(예: serena 블록)은 덮어쓴 뒤 설정에서 다시 생성한다 — install 이 `CLAUDE.fragment.md` 를 키트 원본으로 복사한 뒤 개인·기기 설정에 기록된 확장의 블록을 넣는다(spec-31-04, 블록 문구는 `sources/bin/lib/extend.sh` 한 곳). fragment 는 "키트 원본 + 설정 파생 블록" 으로 설정만으로 정해지는 키트 소유 파일이다. 별도 파일 분리는 비채택(Alternatives).
+- **데이터 이전 시점**: 기존 설치의 값을 옮기는 이전은 키트 소유 파일을 덮어쓰기 *전* 에 돈다 — 사용자 설정은 install 절 4b, 버전별 migration(`cleanup.sh`)은 update 가 install 전에 부른다(spec-31-04).
 - **규칙**: 키트 소유 파일은 손으로 고치지 않는다. 바꾸고 싶은 값은 설정 파일 또는 sdd 명령으로.
 - **배포 방식 — 복사 유지** (2026-12-14, spec-31-01 판정 + 사용자 결정): 키트 코드를 프로젝트 안에 두고, 위 표가 update 를 정의한다(update = install 재실행). 기본 gitignore 모드도 유지한다. Claude Code plugin 배포는 **조건부 Go** 로 판정돼 후속 phase 후보로 둔다(아래 Alternatives) — 사용자 소유 행(설정 범위 분리)과 섞인 파일 처리는 그 전환에서도 그대로 쓰인다.
 
@@ -87,6 +87,8 @@ update 는 `uninstall --keep-state` → install → 복원 순서다(spec-09-05)
 - **사용자 설정을 .harness-kit/harness.config.json 하나에 모으기** (2026-12-13 초안): 이전이 가장 작다 — 비채택 이유(2026-12-14): 기본 모드에서 그 파일은 git 에 없어 새 clone·팀원에게 설정이 없고, 개인·프로젝트 설정이 섞인다.
 - **사용자 설정을 프로젝트 루트 새 파일로**: 초안에서 "phase-09 충돌 방어 방향과 반대" 로 기각. 2026-12-14 재평가 — 루트가 아니라 `.claude/` 아래에 두면 그 이유가 해당하지 않으므로, 범위 분리와 함께 `.claude/` 위치로 채택.
 - **Claude Code plugin 배포**: 키트 코드가 프로젝트 밖에 있어 덮어쓸 키트 파일·머신 안 버전 분열·자기 저장소 복사가 원리적으로 사라진다 — **조건부 Go, 지금은 비채택** (spec-31-01). 시제품으로 SessionStart 주입(상시 로드 대체)·Bash 도구의 plugin bin 디렉토리 PATH(sdd)는 확인했으나, 권한은 plugin 으로 넣을 수 없어 `settings.json` 에 남고, git pre-commit 은 Claude 밖이라 안정 경로가 없으며, 커맨드가 `/<plugin>:<name>` 이 되고, 전환 비용(구조 재배치·이전·테스트 재작성)이 크다. 실사용이 혼자·머신 1대라 이득이 잠재적이다. 재검토 계기: 여러 머신·팀 사용, 또는 phase-31 뒤 update 통증 재발.
+- **파생 블록을 키트 fragment 와 분리된 별도 파일로** (spec-31-04 검토): `CLAUDE.fragment.md` 가 원본↔사본 drift 검사 대상으로 돌아온다 — 비채택 이유(2026-12-15): 그 파일을 부를 `@import` 줄이 키트 fragment 에 있어야 해 확장을 안 켠 프로젝트에서 없는 파일을 가리키고, 기기 설정이라 gitignore 위치가 따로 필요하다. install 재생성으로 fragment 가 설정만으로 정해지므로 예외가 실질적으로 없다.
+- **상시 fragment 를 .claude/rules/ 의 키트 소유 rule 파일로** (spec-31-01 이 찾은 선택지 — `paths` 없는 rule 은 시작 시 `CLAUDE.md` 와 같은 우선순위로 로드): `CLAUDE.md` 라는 섞인 파일이 하나 준다 — 비채택 이유(2026-12-15, spec-31-04): `CLAUDE.md` 의 키트 몫은 마커 안 `@import` 한 줄이고 교체는 이미 멱등·테스트 고정이라 이득이 작다. 기본 모드에서 .claude/rules/ 파일은 추적되어 버전 분열 면적이 늘고, 기존 설치 전부의 블록 이전이 필요하다. plugin 전환 때 SessionStart 주입이 이 역할을 대신한다.
 
 ## 📌 Status
 
@@ -95,9 +97,10 @@ Accepted (2026-12-14, spec-31-02 — 첫 구현: 설정·state 행). Proposed 20
 - 2026-12-14 개정 (proposed 상태 제자리 수정): 전제 재검토 결과 반영 — git 추적 축, 설정 범위 분리(사용자 결정), 데이터 이전 시점, 배포 방식 보류. 초안의 "설정을 .harness-kit/harness.config.json 하나에" 는 대안으로 내렸다.
 - 2026-12-14 2차 개정: spec-31-01 리서치 반영 — 배포 방식 "보류" → "복사 유지"(plugin 조건부 Go·후속), 설정 위치 확정.
 - 2026-12-14 spec-31-03: `settings.json` 행 구현 + permissions 결정(은퇴 목록) — 결정 표에 permissions 행 추가, Consequences 의 열린 질문 해소. 재현 근거: 0.6.3 설치를 update 해도 #96·spec-25-04 가 뺀 deny 4개가 남았다.
+- 2026-12-15 spec-31-04: 키트 소유 행·update 구현 — update = install 재실행(uninstall·백업·복원 단계 제거), install 이 키트 디렉토리를 비우고 다시 복사·커맨드 명단 차이 삭제·pre-commit 블록 교체·serena 블록 재생성, migration 은 install 전. 파생 내용 처리 확정(재생성), .claude/rules/ 비채택(Alternatives). 소유권 표의 모든 행 구현 완료.
 - 2026-12-14 Accepted: spec-31-02 가 소유권 표의 설정·state 행을 구현 — 프로젝트 설정 .claude/harness.json·개인·기기 설정 .claude/harness.local.json(둘 다 사용자 소유, 기본값과 다른 값만), `installed.json` 은 설치 메타만, state 는 없을 때만 생성. 나머지 행(`settings.json` 키트 항목 식별, update = install 재실행)은 spec-31-03·31-04.
 
-번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었고, 그 보존 로직이 불완전했음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다.
+번복되는 기존 결정 (ADR 아님, spec 수준): spec-09-05 "update = uninstall + install" (근거가 원칙이 아니라 uninstall 의 보존 로직 재사용이었고, 그 보존 로직이 불완전했음), spec-15-05 state 복원, spec-15-06 사용자 hook 보존(이벤트 키 기준) — 셋 다 복원 단계가 사라져 대체된다(2026-12-15 spec-31-04 에서 실제로 제거).
 
 ## 🔗 Related
 

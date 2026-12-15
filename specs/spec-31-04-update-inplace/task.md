@@ -60,14 +60,15 @@
 ## Task 5: 결정·문서
 
 ### 5-1. ADR·phase·queue·wiki·README·릴리스 절차
-- [ ] `docs/decisions/ADR-010-*.md`: Status(31-04), Decision "파생 내용" 확정, Alternatives `.claude/rules/`
-- [ ] `backlog/phase-31.md`: 결정 기록 3행
-- [ ] `backlog/queue.md`: Icebox self re-sync 해소, uninstall `.gitignore` 잔존 줄 등록
-- [ ] `docs/wiki/components/install-update.md`·`state-config.md`·`threads.md`·`log.md`
-- [ ] `README.md`: `update.sh` 설명, "사용자 보존" 절
-- [ ] `docs/release-strategy.md`: 절차 2 자기 동기화
-- [ ] `sdd doctor` → wiki 사실 검증·stale ADR OK
-- [ ] Commit: `docs(spec-31-04): record in-place update and self-sync`
+- [x] `docs/decisions/ADR-010-*.md`: Status(31-04), Decision "파생 내용" 확정, Alternatives `.claude/rules/`
+- [x] `backlog/phase-31.md`: 결정 기록 — 3행 예정이었으나 🛑 5건을 모두 남겨 5행 (디렉토리 교체·파생 블록·`.claude/rules/`·migration 순서·자기 동기화)
+- [x] `backlog/queue.md`: Icebox self re-sync 해소, uninstall 의 사용자 소유 경계(`.gitignore` 잔존 줄 + 기본 uninstall 의 state 삭제 — 수동 검증 2 에서 발견) 등록
+- [x] `docs/wiki/components/install-update.md`·`state-config.md`·`threads.md`·`log.md`
+- [x] `README.md`: `update.sh` 설명, "사용자 보존" 절
+- [x] `docs/release-strategy.md`: 절차 2 자기 동기화
+- [x] `.harness-kit/installed.json`: 자기 동기화 결과(낡은 커맨드 명단 → 실제 명단), spec Proposed Changes 에 추가
+- [x] `sdd doctor` → wiki 사실 검증·stale ADR OK (ADR 의 없는 경로 `.claude/rules/` 는 백틱 없이)
+- [x] Commit: `docs(spec-31-04): record in-place update and self-sync`
 
 ---
 

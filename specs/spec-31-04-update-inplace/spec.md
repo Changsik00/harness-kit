@@ -146,8 +146,11 @@ flowchart LR
 #### [MODIFY] `update.sh`
 요구사항 7. 머리 주석의 "동작" 절도 바꾼다.
 
-#### [MODIFY] `cleanup.sh`, `sources/migrations/0.4.0.sh`
-머리 주석에 순서 계약(요구사항 8)을 적는다. 0.4.0 의 "layout migration 은 update.sh 에서 처리됨" 문구도 고친다.
+#### [MODIFY] `cleanup.sh`
+머리 주석에 순서 계약(요구사항 8)을 적는다.
+
+#### [MODIFY] `sources/migrations/0.4.0.sh`
+머리 주석의 호출 경로와 "layout migration 은 update.sh 에서 처리됨" 문구를 고친다.
 
 #### [NEW] `tests/test-update-inplace.sh`
 아래 검증 계획 케이스 1~10.
@@ -168,6 +171,9 @@ flowchart LR
 
 #### [MODIFY] 사본 동기화
 `.harness-kit/bin/lib/extend.sh`
+
+#### [MODIFY] `.harness-kit/installed.json`
+자기 동기화(`./install.sh --yes .`) 결과 — 손으로 관리하던 커맨드 명단이 낡아 있던 것을 실제 명단으로 맞춤(수동 검증 3 에서 발견).
 
 ## 검증 계획
 
