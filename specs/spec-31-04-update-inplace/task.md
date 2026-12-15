@@ -48,12 +48,12 @@
 ## Task 4: update = install 재실행
 
 ### 4-1. 구현 (TDD Green: 케이스 1~4·7·10)
-- [ ] `update.sh`: uninstall·1a·4b·state 백업 복원·백업 디렉토리 삭제·옛 설정 prefix 읽기 제거, v0.3 잔재 제거 단계, `cleanup.sh` 를 install 앞으로, 머리 주석
-- [ ] `cleanup.sh`·`sources/migrations/0.4.0.sh`: 순서 계약 주석
-- [ ] `tests/test-update.sh`: 시나리오 B 검사 대상 → `.claude/harness.json`, 머리 주석
-- [ ] 깨지는 기존 테스트 갱신
-- [ ] 테스트 실행 → `test-update-inplace.sh` 전체 Pass
-- [ ] Commit: `refactor(spec-31-04): make update rerun install without uninstall or restore`
+- [x] `update.sh`: uninstall·1a·4b·state 백업 복원·백업 디렉토리 삭제·옛 설정 prefix 읽기 제거, v0.3 잔재 제거 단계, `cleanup.sh` 를 install 앞으로, 머리 주석
+- [x] `cleanup.sh`·`sources/migrations/0.4.0.sh`: 순서 계약 주석
+- [x] `tests/test-update.sh`: 시나리오 B 검사 대상 → `.claude/harness.json`, 머리 주석
+- [x] 깨지는 기존 테스트 갱신 — 해당 없음: install·update·uninstall·cleanup·fixture 를 쓰는 45개 그대로 PASS
+- [x] 테스트 실행 → `test-update-inplace.sh` 전체 Pass (42/42)
+- [x] Commit: `refactor(spec-31-04): make update rerun install without uninstall or restore`
 
 ---
 
