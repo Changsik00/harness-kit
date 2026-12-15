@@ -18,7 +18,7 @@
 | **Phase ID** | `phase-31` |
 | **상태** | In Progress |
 | **시작일** | 2026-12-14 |
-| **목표 종료일** | - |
+| **목표 종료일** | 2026-12-15 |
 | **소유자** | changsik |
 | **Base Branch** | phase-31-update-by-overwrite |
 
@@ -123,7 +123,7 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 
 | 항목 | 요점 | 예상 commit |
 |---|---|:---:|
-| (없음 — 31-01 후 재검토) | | |
+| uninstall 사용자 소유 경계 (phase-ship 때 결정) | 기본 uninstall 이 state 보존(`--purge-state`), `.gitignore` 는 지운 것의 줄만 삭제, `tests/test-uninstall-user-owned.sh` | 1 (2d46149) |
 
 ## 📌 결정 기록 (Review)
 
@@ -151,6 +151,9 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 | 상시 fragment 를 `.claude/rules/` 로 (31-01 이 찾은 선택지) | 옮김 / 안 옮김 | **안 옮김** (2026-12-15, spec-31-04 Plan Accept) | `CLAUDE.md` 의 키트 몫은 마커 안 `@import` 한 줄이고 교체는 이미 멱등·테스트 고정이라 이득이 작음. 옮기면 기본 모드에서 추적되는 키트 파일이 늘어 버전 분열 면적이 커지고 기존 설치 전부의 블록 이전이 필요. plugin 으로 가면 SessionStart 주입이 대신함. 재검토 계기: plugin 전환 |
 | update 의 migration 순서 | install 뒤(예전) / install 전 | **install 전** (2026-12-15, spec-31-04 Plan Accept) | 데이터를 옮기는 migration 은 옛 파일이 남아 있을 때 돌아야 함(ADR-010 "데이터 이전 시점"). 지금 있는 0.4.0 은 파일 삭제뿐이라 순서 무관. 계약은 `cleanup.sh` 머리 주석 |
 | 자기 저장소 동기화 | 릴리스 때 `./update.sh --yes .` + task 중 `cp` 유지 / 매 task install 재실행 | **릴리스 때만 update** (2026-12-15, spec-31-04 Plan Accept) | update 가 제자리라 이 저장소에 돌려도 두 번째부터 변경 0(확인 — 첫 실행은 손으로 관리하던 `installed.json` 의 낡은 커맨드 명단을 실제로 맞춤). task 중엔 바꾼 파일만 `cp` 가 빠르고 원본↔사본 drift 검사가 누락을 잡음. Icebox "self re-sync" 흡수 |
+| uninstall 의 state (시나리오 2 부분 실패) | 기본값을 보존으로(`--purge-state` 로 삭제) / 시나리오 문구만 고침 | **기본 보존** (2026-12-15 phase-ship, 사용자) | ADR-010 이 state 를 사용자 소유로 정했고 시나리오 2 도 그렇게 적었음. 기본 uninstall 이 지우던 것은 spec-09-05 가 update 용으로 `--keep-state` 를 붙여 쓰던 시절의 잔재. phase-FF 로 처리, `--keep-state` 는 하위 호환 |
+| uninstall 뒤 `.gitignore` 에 남는 키트 줄 | 남기는 것을 의도로 / 파일이 없을 때만 줄 제거 / Icebox 유지 | **남기는 것을 의도로** (2026-12-15 phase-ship, 사용자) | 그 줄들은 uninstall 뒤에도 남는 사용자 파일(개인 설정·state·토큰)을 지킴. 규칙을 "지운 것의 줄만 지운다" 로 정리 — 위 행으로 state 를 남기게 되며 `.claude/state/` 줄도 남겨야 했음(안 그러면 state 가 추적 안 된 파일로 보임) |
+| nextmarket-api 실사용 확인 (위험 요소 "외부 검증 경로 없음") | Phase Done 조건에 추가 / 릴리스 전에 확인 / 확인 안 함 | **릴리스 전에 확인** (2026-12-15 phase-ship, 사용자) | phase 는 자동 테스트·실제 v0.22.0 scratch 검증으로 main 에 머지. 실사용 프로젝트 update 는 릴리스 절차의 조건부 항목으로(`docs/release-strategy.md` 절차 2) |
 
 ## 🧪 통합 테스트 시나리오 (간결)
 
@@ -193,15 +196,45 @@ bash tests/run.sh
 | 설정 파일을 `.claude/` 로 옮김 | Claude Code 가 쓰는 이름과 충돌하거나 향후 예약될 수 있음 | 31-01 에서 문서로 확인 — 현재 충돌 없음. 향후 예약 위험은 남음(낮음) |
 | 로컬 설정 파일이 커밋됨 | 개인 설정이 팀에 퍼짐 | Claude Code 는 자기가 만든 `settings.local.json` 만 자동 gitignore — `.claude/harness.local.json` gitignore 줄은 키트가 추가(31-02) |
 | 기존 설치 이전 순서 오류 | `installed.json` 이 먼저 덮이면 사용자 설정 영구 손실 | 이전을 덮어쓰기 *전* 단계로 고정, 0.22.0 fixture 로 테스트 (성공 기준 5) |
-| 외부 검증 경로 없음 (threads F8) | 기존 사용자 전체에 영향하는 변경을 실사용 프로젝트에서 못 봄 | 릴리스 전 nextmarket-api 수동 update 확인을 Phase Done 조건에 추가할지 phase-ship 전에 결정 (31-01 에서 다루지 않음 — Q4 로 nextmarket-api 가 기본 gitignore 모드 사용자임은 확인돼, 대표 시나리오로 쓸 수 있음) |
+| 외부 검증 경로 없음 (threads F8) | 기존 사용자 전체에 영향하는 변경을 실사용 프로젝트에서 못 봄 | **결정 (2026-12-15 phase-ship)**: Phase Done 조건이 아니라 릴리스 전에 확인 — `docs/release-strategy.md` 절차 2. 원 기록: 릴리스 전 nextmarket-api 수동 update 확인을 Phase Done 조건에 추가할지 phase-ship 전에 결정 (31-01 에서 다루지 않음 — Q4 로 nextmarket-api 가 기본 gitignore 모드 사용자임은 확인돼, 대표 시나리오로 쓸 수 있음) |
 | 거버넌스 단어 예산 (hard 까지 98w) | agent.md uxMode 안내 수정이 상한 초과 | 문구 길이 유지, 초과 시 sdd 위임 안내로 축약 |
 | 키트 파일 손 수정 손실 | 사용자가 거버넌스·hook 을 직접 고쳤다면 update 때 잃음 | 지금도 같음. README·update 출력에 규칙 명시 |
 
 ## 🏁 Phase Done 조건
 
-- [ ] 모든 SPEC 이 merge (base branch 모드: `phase-31-update-by-overwrite` → main)
-- [ ] 통합 테스트 전 시나리오 PASS
-- [ ] 성공 기준 정량 측정 결과 (본 문서 하단 "검증 결과" 섹션에 기록)
-- [ ] 사용자 최종 승인
+- [x] 모든 SPEC 이 merge (spec 4/4 → phase 브랜치. `phase-31-update-by-overwrite` → main 은 Phase PR)
+- [x] 통합 테스트 전 시나리오 PASS (시나리오 2 는 phase-FF 후 PASS)
+- [x] 성공 기준 정량 측정 결과 (본 문서 하단 "검증 결과" 섹션에 기록)
+- [x] 사용자 최종 승인 (2026-12-15 phase-ship Go)
 
 ## 📊 검증 결과 (phase 완료 시 작성)
+
+측정일 2026-12-15, 브랜치 `phase-31-update-by-overwrite` (spec 4개 머지 + phase-FF 1개).
+
+### 성공 기준
+
+| # | 기준 | 결과 | 증거 |
+|---|---|---|---|
+| 1 | 배포 모델 Go/No-Go, ADR-010 개정·Accepted | ✅ | spec-31-01 — plugin 조건부 Go(시제품: SessionStart 주입·`bin/` PATH 됨, 권한·git pre-commit 은 프로젝트 쪽에 남음) → 복사 유지 + plugin 후속. ADR-010 `status: accepted`(31-02) |
+| 2 | 새 clone — 프로젝트 설정 적용, 개인 설정은 git 밖 | ✅ | 아래 시나리오 3 (phase-ship 때 scratch 실행) |
+| 3 | update 경로 백업·복원 단계 0개 | ✅ | `update.sh` 에 uninstall·백업·복원 코드 없음(grep 0). `test-update-inplace.sh` 케이스 10 — 백업 디렉토리 0, state 바이트 동일 |
+| 4 | 회귀 6 케이스 | ✅ | `test-update-inplace.sh` 케이스 1(키트 Stop 전달)·2(사용자 hook)·3(설정)·5(뺀 커맨드·낡은 파일)·6(serena)·7(update 2회 변경 0) |
+| 5 | 0.22.0 → 설정 손실 0, 범위별 파일 | ✅ | 케이스 4 + spec-31-04 수동 검증 1(`git archive v0.22.0` 실제 설치 → update: uxMode·extensions 는 `.claude/harness.local.json`, precheck·models 는 `.claude/harness.json`, `installed.json` 은 메타 4키) |
+| 6 | Icebox 2건 + in-place(P2) 종료, wiki 반복·미결 1·2·3 처분 | ✅ | `backlog/queue.md` 두 항목 ✓ 해소, `docs/wiki/components/install-update.md` 반복·미결 1·2·3 해소, threads "update 가 사용자 영역을 덮어쓴다" 해소 |
+| 7 | 전체 테스트 회귀 0, 자기 동기화 후 원본↔사본 일치 | ✅ | phase-FF 후 base 브랜치 `tests/run.sh` PASS 93 / FAIL 0. 이 저장소 `./install.sh --yes .` 두 번째 실행 변경 0, `sdd doctor` 원본↔사본 일치 |
+
+### 통합 테스트 시나리오
+
+- **시나리오 1 (기존 설치 update)**: ✅ spec-31-04 수동 검증 1 — v0.22.0 실제 설치에 uxMode text·precheck·models·serena·사용자 Stop/PreToolUse hook·키트 Stop 명령 변경을 넣고 새 키트로 update. 설정이 범위별 두 파일로 옮겨지고, serena 블록·사용자 hook·state 가 남고, 키트 Stop 은 새 값. `tests/test-update-stateful.sh`·`test-update-inplace.sh` PASS.
+- **시나리오 2 (멱등성 + uninstall)**: ✅ (phase-FF 후) — 두 번째 update `diff -rq` 차이 0. uninstall 은 처음엔 state 를 지워 부분 실패였고, phase-ship 결정으로 기본 보존으로 고침(위 결정 기록). 이제 사용자 hook·설정 두 파일·state·`CLAUDE.md` 사용자 내용과 그 파일들을 지키는 `.gitignore` 줄이 남는다 — `tests/test-uninstall-user-owned.sh` 20/20.
+- **시나리오 3 (새 clone)**: ✅ scratch — A 에 `--prefix=hk-` 설치, precheck·models·uxMode text 설정 후 커밋 → bare 로 clone 한 B 에 install. `.claude/harness.json` A/B 동일, B 에 `.claude/harness.local.json` 없음(uxMode interactive 기본값), `hk-backlog` 사용, `settings.json` hook 이 가리키는 파일 14개 모두 존재. 단 B 의 추적 파일 `.claude/settings.json` 에 권한 정렬 diff 가 한 번 생김(내용 동일 — 아래 이월).
+
+### phase 중 발견 · 이월
+
+- install `--dry-run` 이 31-02 부터 UTF-8 로캘에서 항상 실패(변수 바로 뒤 `·`) → spec-31-04 에서 수정·테스트 추가
+- 재설치 때 `CLAUDE.md`·`settings.json` 권한이 600 이 됨(`mktemp`+`mv`) → 31-03·31-04 에서 내용만 덮어쓰기로
+- 이 저장소의 `installed.json` 커맨드 명단이 손 관리로 낡아 있었음 → 자기 동기화, 릴리스 절차를 `./update.sh --yes .` 로
+- 첫 install 뒤 재설치 때 `settings.json` 권한 순서·서식이 한 번 바뀜(main 에도 있던 동작) → `backlog/queue.md` Icebox
+- `check-scope` hook 이 Proposed Changes 제목 하나의 두 번째 경로를 못 읽음 → spec 쪽 제목 분리로 회피(hook 미수정, 경고 모드)
+- 실사용 프로젝트(nextmarket-api) update 확인 → 릴리스 전 (`docs/release-strategy.md` 절차 2)
+- Claude Code plugin 배포 → 후속 phase 후보 (spec-31-01 결과)

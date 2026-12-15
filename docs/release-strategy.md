@@ -12,6 +12,7 @@
    - `CHANGELOG.md` — 최상단에 `## [X.Y.Z] — YYYY-MM-DD` 섹션 추가. `Added` / `Fixed` / `Changed` 소제목으로 정리, 각 항목 끝에 `(#PR번호)` 인용
    - 자기 설치본 동기화 — `version.json` 을 고친 뒤 `./update.sh --yes .` 실행. `.harness-kit/`·`.claude/` 사본과 `installed.json`(`kitVersion`·`installedAt`·커맨드 명단)이 새 버전으로 맞춰진다(제자리 갱신이라 다른 추적 파일은 바뀌지 않음 — spec-31-04). 바뀐 파일을 이 commit 에 포함
    - (모델 매핑·세대 변경이 포함된 릴리스라면) [`assumption-registry.md`](assumption-registry.md) 재검토 여부 확인
+   - (install·update·uninstall 경로를 바꾼 릴리스라면) 실사용 프로젝트(nextmarket-api)에 이 브랜치의 키트로 `update.sh` 를 실행해 설정·state·사용자 hook 보존과 키트 변경 전달을 확인 — 자동 테스트는 fixture 만 본다 (phase-31 phase-ship 결정, 2026-12-15)
 3. push: `git push -u origin release-X.Y.Z`
 4. PR 생성:
    - 제목: `chore: release X.Y.Z`
