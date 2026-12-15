@@ -410,8 +410,10 @@ sdd archive --keep=2
 
 - `.claude/settings.json`: 키트 hook 만 교체하고 사용자 hook 은 어느 이벤트에 있든 보존. 권한은 합쳐지되 키트가 예전에 넣었다 뺀 규칙(`sources/claude-fragments/settings.retired.json`)은 지움(지운 규칙은 install 이 출력). `env` 등 그 밖의 키는 보존. 사용자 hook 스크립트는 `.harness-kit/hooks/` 밖에 두세요 — 그 경로를 부르는 hook 은 키트 항목으로 봅니다
 - 설정 두 파일과 `.claude/state/current.json` 은 있으면 쓰지 않음
-- `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조)
-- 두 번째 install 시 중복 없음
+- `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조). git `pre-commit` 도 키트 블록 안만 교체
+- 키트 소유 파일은 update(= install 재실행) 때 통째 교체: `.harness-kit/` 의 `agent/`·`bin/`·`hooks/` 는 비우고 다시 복사하고, 키트에서 빠진 슬래시 커맨드는 지웁니다(설치 명단 기준 — 직접 만든 커맨드는 그대로). 이 파일들을 손으로 고치거나 그 디렉토리에 파일을 두지 마세요 — 바꾸고 싶은 값은 설정 파일이나 `sdd` 명령으로
+- serena 를 켰다면(`/hk-extend`) 상시 규칙 블록은 update 때 개인 설정의 기록에서 다시 만들어집니다
+- install·update 를 다시 실행해도 결과가 같음 (중복 없음, 두 번째 update 는 변경 0)
 
 ---
 
@@ -423,7 +425,7 @@ sdd archive --keep=2
 |---|---|
 | `install.sh [TARGET]` | 설치 (`--dry-run`, `--force`, `--yes`, `--no-gitignore`, `--export-format=cursor\|copilot`) |
 | `curl -fsSL ... get.sh \| bash -s -- --update` | **권장** — 원격에서 직접 갱신 (로컬 clone 불필요) |
-| `update.sh [TARGET]` | 로컬 clone 보유 시 갱신 (state 보존) |
+| `update.sh [TARGET]` | 로컬 clone 보유 시 갱신 — 버전별 정리 + install 재실행(제자리). 사용자 설정·state·사용자 hook 은 건드리지 않음 |
 | `uninstall.sh [TARGET]` | 제거 (작업 산출물 보존) |
 | `doctor.sh [TARGET]` | 점검 (의존성, 구조, 권한, hook, state) |
 | `cleanup.sh [TARGET]` | 버전별 deprecated 파일 정리 |

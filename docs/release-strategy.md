@@ -10,7 +10,7 @@
 2. **Commit 1** — `chore: release X.Y.Z` 단일 commit 에 다음 파일을 묶어 변경:
    - `version.json` — `{"version": "X.Y.Z"}` 로 갱신
    - `CHANGELOG.md` — 최상단에 `## [X.Y.Z] — YYYY-MM-DD` 섹션 추가. `Added` / `Fixed` / `Changed` 소제목으로 정리, 각 항목 끝에 `(#PR번호)` 인용
-   - `.harness-kit/installed.json` — `kitVersion`, `installedAt` 갱신 (도그푸딩 동기화)
+   - 자기 설치본 동기화 — `version.json` 을 고친 뒤 `./update.sh --yes .` 실행. `.harness-kit/`·`.claude/` 사본과 `installed.json`(`kitVersion`·`installedAt`·커맨드 명단)이 새 버전으로 맞춰진다(제자리 갱신이라 다른 추적 파일은 바뀌지 않음 — spec-31-04). 바뀐 파일을 이 commit 에 포함
    - (모델 매핑·세대 변경이 포함된 릴리스라면) [`assumption-registry.md`](assumption-registry.md) 재검토 여부 확인
 3. push: `git push -u origin release-X.Y.Z`
 4. PR 생성:
@@ -34,4 +34,4 @@
 
 ## `.harness-kit/installed.json` 동기화 주의
 
-본 프로젝트는 도그푸딩이라 자기 자신을 install 한 상태입니다. release commit 시 `installed.json.kitVersion` 도 새 버전과 일치시켜야 `sdd status` 의 drift 검사가 정상.
+본 프로젝트는 도그푸딩이라 자기 자신을 install 한 상태입니다. release commit 시 `installed.json.kitVersion` 도 새 버전과 일치시켜야 `sdd status` 의 drift 검사가 정상 — 절차 2 의 `./update.sh --yes .` 가 맞춘다(손으로 고치지 않음 — 손으로 관리하던 커맨드 명단이 낡았던 일이 있음, spec-31-04).

@@ -23,7 +23,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
   - "[[ADR-010]]"
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # 컴포넌트 — 상태·설정 (SSOT)
@@ -72,7 +72,7 @@ SDD 진행 상태(어느 phase·spec 인지, Plan Accept, 모드, 테스트 기�
 
 ## 반복·미결
 
-1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. 경과: 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] 당시 proposed, `backlog/phase-31.md` spec-31-02). 2026-12-14 개정: 한 파일이 아니라 **범위 분리** — 기본 모드에서 `.harness-kit/` 는 gitignore 라 그 안의 설정은 새 clone·팀원에게 없고, 설정마다 범위(프로젝트·개인·기기)가 다르다. 프로젝트 설정(prefix·precheck·models)은 추적 파일, 개인 설정(uxMode·directorMode)은 로컬 파일 — 위치 .claude/harness.json·.claude/harness.local.json — 2026-12-14 spec-31-01 에서 확정(Claude Code 문서상 이름 충돌 없음, 로컬 파일 gitignore 줄은 키트가 추가; 범위 결정은 사용자). **2026-12-14 install 쪽 해소 (spec-31-02)**: 설정이 위 두 파일로 옮겨져 install 이 덮지 않는다(현재 설계 표). **상태: 진행 중** — update 경로(uninstall+install)는 spec-31-04 에서 install 재실행으로 바뀌며 검증된다. → [[wiki/components/install-update]], [[wiki/threads]]
+1. **update 가 사용자 설정을 지운다.** install 은 `installed.json`·`harness.config.json` 을 덮어쓰고, update 는 state·prefix·gitignore·일부 hook 만 복원한다. 그래서 `uxMode`·`precheck`(재현), `directorMode`·`extensions`·`models`(코드 경로로 확인)가 update 후 초기화된다. 2026-12-13 scratch 설치에서 재현했다: uxMode `text` → `interactive`, precheck `["echo ok"]` → 없음. spec-15-01 audit 의 "사용자 영역/키트 영역 경계 정책 부재" 와 같은 뿌리다. 경과: 처음엔 spec-x 로 복원 목록을 보완하기로 했다가(2026-12-13 사용자 결정), 같은 날 "update = 키트 소유 영역 덮어쓰기" 방향으로 바꿨다: 사용자 설정을 사용자 소유 `harness.config.json` 으로 옮겨 키트가 쓰지 않게 한다([[ADR-010]] 당시 proposed, `backlog/phase-31.md` spec-31-02). 2026-12-14 개정: 한 파일이 아니라 **범위 분리** — 기본 모드에서 `.harness-kit/` 는 gitignore 라 그 안의 설정은 새 clone·팀원에게 없고, 설정마다 범위(프로젝트·개인·기기)가 다르다. 프로젝트 설정(prefix·precheck·models)은 추적 파일, 개인 설정(uxMode·directorMode)은 로컬 파일 — 위치 .claude/harness.json·.claude/harness.local.json — 2026-12-14 spec-31-01 에서 확정(Claude Code 문서상 이름 충돌 없음, 로컬 파일 gitignore 줄은 키트가 추가; 범위 결정은 사용자). **2026-12-14 install 쪽 해소 (spec-31-02)**: 설정이 위 두 파일로 옮겨져 install 이 덮지 않는다(현재 설계 표). ~~**상태: 진행 중**~~ → **2026-12-15 처분: 해소 (spec-31-04)** — update 가 uninstall 없이 install 재실행이 되어, 0.22.0 설치를 update 해도 설정이 범위에 맞는 두 파일로 옮겨지고(실제 v0.22.0 설치로 확인) 이미 옮긴 두 파일은 바이트 단위로 같다(`tests/test-update-inplace.sh` 케이스 3·4). → [[wiki/components/install-update]], [[wiki/threads]]
 
 ## 기술 부채
 

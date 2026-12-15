@@ -63,7 +63,7 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 | `spec-31-01` | delivery-model-research | P? | Merged | `specs/spec-31-01-delivery-model-research/` |
 | `spec-31-02` | settings-scope-split | P? | Merged | `specs/spec-31-02-settings-scope-split/` |
 | `spec-31-03` | settings-hook-identify | P1 | Merged | `specs/spec-31-03-settings-hook-identify/` |
-| spec-31-04 | update-inplace | P1 | Backlog | `specs/spec-31-04-update-inplace/` |
+| `spec-31-04` | update-inplace | P1 | Merged | `specs/spec-31-04-update-inplace/` |
 <!-- sdd:specs:end -->
 
 > 상태 허용값: `Backlog` / `In Progress` / `Merged`
@@ -146,6 +146,11 @@ update 가 사용자 설정·사용자 hook 을 어떤 버전 간 이동에서�
 | 배포 방식 (31-01 결과) | 복사 유지 + plugin 후속 / plugin 전환으로 phase 재정의 / 복사 유지 + 키트 파일 추적 기본화 | **복사 유지 + plugin 후속** (2026-12-14 사용자) | plugin 은 조건부 Go — 시제품으로 SessionStart 주입·`bin/` PATH 는 됐으나 권한·git pre-commit 이 프로젝트에 남고 커맨드가 `/<plugin>:<name>` 이 되며 전환 비용이 큼. 실사용(혼자·머신 1대)에서 머신 간 분열은 잠재, 실제 통증은 같은 머신 update. 31-02~31-04 는 plugin 전환 때도 재사용. 추적 기본화는 대상 저장소에 키트 파일 ~65개를 채워 비채택. 재검토 계기: 여러 머신·팀 사용, update 통증 재발 |
 | permissions 관리 | 설치 명단(`installedPermissions`)으로 정확히 교체 / 지금처럼 합집합 유지 / 은퇴 목록(키트가 넣었다 뺀 규칙을 키트 안에 두고 install 이 지움) | **은퇴 목록** (2026-12-14, spec-31-03 Plan Accept) | 합집합이면 키트가 뺀 권한이 남음 — 재현: 0.6.3 설치 update 후 #96·spec-25-04 가 뺀 deny 4개 잔존. 설치 명단은 기존 설치에 명단이 없어 은퇴 목록이 어차피 필요하고 코드가 두 배. 누락은 git 이력 대조 테스트가 잡음. 대가: 사용자가 같은 규칙을 일부러 둔 경우도 지움(install 이 출력) |
 | spec-15-01 의 "확정 전 별 research spec 필요" | research spec 추가 / 생략 | ~~생략 (잠정)~~ → **추가** (2026-12-14 번복) | 처음엔 2026-12-13 재현 2건 + 코드 분석으로 충분하다고 봤으나, 전제 재검토에서 코드 분석이 대상 프로젝트의 기본 모드를 놓쳤음이 드러남 → spec-31-01 |
+| 키트 디렉토리 교체 방식 | 통째 교체(비우고 다시 복사) / 이전 명단과 비교해 지우기 | **통째 교체** (2026-12-15, spec-31-04 Plan Accept) | 가장 단순·확실하고 ADR-010 이 이미 키트 소유로 정한 영역. 명단 비교는 디렉토리마다 명단이 필요하고 명단 없는 기존 설치엔 어차피 통째 교체가 필요. 대가: 사용자가 그 디렉토리에 둔 파일은 지워짐(예전 update 도 uninstall 로 같음, README 명시). 커맨드는 `installedCommands` 명단 기준 |
+| 설정에서 파생되는 블록(serena) | install 이 설정에서 다시 만듦 / fragment 와 분리된 별도 파일 | **다시 만듦** (2026-12-15, spec-31-04 Plan Accept) | 별도 파일은 키트 fragment 에 그 파일을 부르는 `@import` 가 있어야 해 확장을 안 켠 프로젝트에서 없는 파일을 가리키고, 기기 설정이라 gitignore 위치도 따로 필요. 다시 만들면 fragment = 키트 원본 + 설정 파생 블록이라 update 결과가 설정만으로 정해짐. 블록 문구는 `lib/extend.sh` 한 곳 |
+| 상시 fragment 를 `.claude/rules/` 로 (31-01 이 찾은 선택지) | 옮김 / 안 옮김 | **안 옮김** (2026-12-15, spec-31-04 Plan Accept) | `CLAUDE.md` 의 키트 몫은 마커 안 `@import` 한 줄이고 교체는 이미 멱등·테스트 고정이라 이득이 작음. 옮기면 기본 모드에서 추적되는 키트 파일이 늘어 버전 분열 면적이 커지고 기존 설치 전부의 블록 이전이 필요. plugin 으로 가면 SessionStart 주입이 대신함. 재검토 계기: plugin 전환 |
+| update 의 migration 순서 | install 뒤(예전) / install 전 | **install 전** (2026-12-15, spec-31-04 Plan Accept) | 데이터를 옮기는 migration 은 옛 파일이 남아 있을 때 돌아야 함(ADR-010 "데이터 이전 시점"). 지금 있는 0.4.0 은 파일 삭제뿐이라 순서 무관. 계약은 `cleanup.sh` 머리 주석 |
+| 자기 저장소 동기화 | 릴리스 때 `./update.sh --yes .` + task 중 `cp` 유지 / 매 task install 재실행 | **릴리스 때만 update** (2026-12-15, spec-31-04 Plan Accept) | update 가 제자리라 이 저장소에 돌려도 두 번째부터 변경 0(확인 — 첫 실행은 손으로 관리하던 `installed.json` 의 낡은 커맨드 명단을 실제로 맞춤). task 중엔 바꾼 파일만 `cp` 가 빠르고 원본↔사본 drift 검사가 누락을 잡음. Icebox "self re-sync" 흡수 |
 
 ## 🧪 통합 테스트 시나리오 (간결)
 

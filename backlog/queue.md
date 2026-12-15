@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 3 spec — 다음: (spec 없음)
+- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 4 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -36,7 +36,8 @@
 - ~~stale-ADR 오탐 제외 패턴 `^@` 과광범위 (phase-27 W5)~~ → ✓ **phase-29** `^@[^/]+/[^/]+$` 로 한정
 - ~~ADR 템플릿 footgun~~ → ✓ **phase-29** 허용값 힌트를 frontmatter 밖 주석으로 이동
 - ~~**`sdd phase done` (및 state_set 호출부 전반) state 파일 부재 시 exit 1**~~ → **phase-31 spec-31-02 로 흡수** (2026-12-14) — state 를 사용자 소유로 바꾸며 `state_set` 이 파일 부재 시 기본 state 를 만든다. 원 기록 — `.claude/state/current.json` 없으면 queue 갱신만 되고 state 리셋에서 죽는 부분 실패. graceful 처리(파일 없으면 자동 생성 또는 skip) 필요. 2026-06-01 도그푸딩 중 발견
-- **릴리스 절차에 self `update.sh` re-sync 단계 검토** — version 만 올리고 자기 자신에 install 재실행을 안 하면 도그푸딩 `.harness-kit/`·`.claude/` 설치본이 `sources/` 원본보다 drift (0.15.x 에서 실제 발생, update.sh 로 수습). `docs/release-strategy.md` 에 self re-sync 또는 drift 검사 게이트 추가 검토 — **부분 해소**: spec-28-02 로 `sdd doctor`/`status` 가 원본↔사본 drift 를 감지(경고). 릴리스 절차 문서의 re-sync 단계 명시는 미처리
+- ~~**릴리스 절차에 self `update.sh` re-sync 단계 검토**~~ → ✓ **phase-31 spec-31-04 로 해소** (2026-12-15) — update 가 제자리 install 재실행이 되어 이 저장소에 실행해도 추적 파일 변경이 없다(두 번째 실행부터 변경 0 확인). `docs/release-strategy.md` 절차 2 의 `installed.json` 수동 갱신을 `./update.sh --yes .` 로 바꿈. 원 기록 — version 만 올리고 자기 자신에 install 재실행을 안 하면 도그푸딩 설치본이 `sources/` 원본보다 drift (0.15.x 에서 실제 발생). spec-28-02 로 drift 감지는 먼저 해소
+- **uninstall 이 사용자 소유가 된 파일을 어떻게 다룰지** (2026-12-15 spec-31-04 작성 중 발견, update 와 무관 — update 는 이제 uninstall 을 부르지 않음). ① `.gitignore` 키트 줄 3개가 남는다: 31-02 가 `.claude/harness.local.json` 줄을 키트 블록 중간에 넣어 uninstall 의 블록 인식(알려진 줄만 연속 제거)이 거기서 끊기고, 그 줄과 `.env.telegram`·`.env.discord` 가 남는다(scratch 재현). 고칠 방향이 결정 사항 — 블록을 다 지우면 남아 있는 토큰 파일·개인 설정이 git 에 노출되고, 남기면 지금 동작. ② 기본 uninstall 이 `.claude/state/` 를 지운다(`--keep-state` 일 때만 보존). ADR-010 이 state 를 사용자 소유로 정했고 phase-31 통합 시나리오 2 도 "uninstall 은 state 를 남김" 으로 적었으나 실제 기본 동작과 다르다. 둘 다 uninstall 의 사용자 소유 경계 문제라 묶어 결정 (phase-31 ship 전 사용자 확인 또는 후속 spec-x)
 - **GitHub #167/#168** — stale ADR 오탐(npm/IAM) + docs integrity 도구군(ADR index 생성·integrity check·archive 잔여 감지). 둘 다 `sdd doctor`/stale 검사 영역 — 묶어서 doctor 강화 phase 로 승격 권장
 - (phase-16 W9) ADR 승격 가이드 ROI metric — *측정 누적 (3 개월+) 선행 필요*. phase-17 종료 후 spec 의 ADR 승격 ratio 데이터 보고 결정
 - ~~`tests/test-uninstall-cmd-list.sh` Scenario 1 pre-existing FAIL~~ → ✓ 해소 확인 (2026-10-20 전체 테스트 PASS 84 / FAIL 0)

@@ -24,6 +24,11 @@ updated: 2026-12-13
 
 ---
 
+### 2026-12-15 — spec-31-04 update = install 재실행 반영 (인제스트 아님)
+- **대상**: `specs/spec-31-04-update-inplace/spec.md`, ADR-010 Status·Decision(파생 내용)·Alternatives(`.claude/rules/`·별도 파일)
+- **갱신된 wiki 페이지**: components/install-update.md(진입점·install 표 절 7·11b·15·17·"update 의 보존 장치" → "update = install 재실행"·원본↔사본 자기 동기화·반복·미결 1·2·3 처분·부채 3건), components/state-config.md(반복·미결 1 처분), threads.md("update 가 사용자 영역을 덮어쓴다" → 해소 절로)
+- **변경 요약**: update "uninstall → install → state·hook 복원" → "migration → install 재실행(제자리)". install 재실행 "키트에서 뺀 파일 잔존·pre-commit 블록 건너뜀·serena 블록 소실" → "키트 디렉토리 통째 교체·커맨드 명단 차이 삭제·블록 교체·serena 재생성". 새 미결: uninstall 의 사용자 소유 경계(Icebox).
+
 ### 2026-12-15 — spec-31-03 settings.json 키트 항목 식별 반영 (인제스트 아님)
 - **대상**: `specs/spec-31-03-settings-hook-identify/spec.md`, ADR-010 Status(permissions 결정)
 - **갱신된 wiki 페이지**: components/install-update.md(install 표 `settings.json` 행·update 보존 표·반복·미결 1·2·기술 부채 4건), threads.md("update 가 사용자 영역을 덮어쓴다")
