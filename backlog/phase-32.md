@@ -5,7 +5,7 @@
 >
 > 본 문서는 "이번 phase 에서 무엇을 어디까지 할 것인가" 를 한 번에 보기 위한 *업무 지도* 입니다.
 >
-> ⚠️ **draft** — phase-31(update 재설계) 완료 후 `sdd phase activate phase-32` 로 활성화한다 (`sdd phase new` 는 미활성 phase 파일이 있으면 거부).
+> **활성화 (2026-12-15)**: phase-31 완료·0.23.0 릴리스 후 착수. 초안은 2026-12-13 작성이라 착수 때 전제를 다시 확인했고, 바뀐 점은 "결정 기록" 의 `착수 재검토` 행에 있다.
 >
 > **번호 교환 (2026-12-14)**: 이 phase 는 2026-12-13 작성 때 `phase-31` 이었다(커밋 `f658806` 제목). update 재설계를 먼저 하기로 하면서 번호를 실행 순서에 맞춰 맞바꿨다.
 
@@ -14,11 +14,11 @@
 | 항목 | 값 |
 |---|---|
 | **Phase ID** | `phase-32` |
-| **상태** | Planning |
-| **시작일** | - (phase-31 완료 후) |
+| **상태** | In Progress |
+| **시작일** | 2026-12-15 |
 | **목표 종료일** | - |
 | **소유자** | changsik |
-| **Base Branch** | `phase-32-benchmark-adoption` (opt-in, 착수 시 확정) |
+| **Base Branch** | `phase-32-benchmark-adoption` |
 
 ## 🎯 배경 및 목표
 
@@ -35,7 +35,7 @@
 
 ### 성공 기준 (Success Criteria) — 정량 우선
 1. `/hk-rca` 가 install/update 로 대상 프로젝트에 설치되고, 단계별 출력 블록 형식이 테스트로 고정된다.
-2. 도그푸딩: 본 저장소의 실제 버그 1건 이상을 `/hk-rca` 절차로 처리하고 walkthrough 에 단계별 결과를 기록한다.
+2. 도그푸딩: 본 저장소의 실제 버그 1건 이상을 `/hk-rca` 절차로 처리하고 walkthrough 에 단계별 결과를 기록한다. 대상: phase-29 에서 `test-sdd-status-cross-check` 가 600초 넘게 멈춘 건 — 원인이 "원격 fetch 대기로 추정, 미확인" 으로 남아 있고, 그 fixture 에는 원격이 없어 추정이 틀렸을 수 있다. 재현되지 않으면 "루프를 만들지 못함" 을 절차대로 보고하는 것도 유효한 결과이며, 이때는 다른 버그 1건을 더 처리한다.
 3. 경량 prove: 리서치 spec 이 go/no-go 를 내린다. Go 면 시나리오 1개 이상을 전/후 비교 실행한 결과를 기록하고, No-Go 면 근거를 기록한다 (어느 쪽이든 결정 기록이 있으면 충족).
 4. 전체 테스트 회귀 0.
 
@@ -57,9 +57,13 @@
   - 저쪽 절차를 한국어로 재작성. 특히 가져올 것: 재현되지 않는 버그는 **pass/fail 루프부터 만든다**(실패 테스트 → 진단 스크립트 → CLI 스냅샷 diff → … → `git bisect run`), 루프를 빠르고·날카롭고·결정적으로 조인다, 디버그 로그에 고유 접두(`[DEBUG-xxxx]`)를 붙여 정리를 grep 한 번으로, 가설이 두 번 틀리면 한 발 물러선다.
   - 우리 체계에 연결: 4단계 실패 테스트 → 기존 test-trust(`check-test-trust`)·`check-test-passed` 와 맞물림. 7단계 기록 → 재발 방지 가치가 있으면 기존 `docs/rca/RCA-NNN` (rca 템플릿)으로 승격. 고위험 수정이면 `/hk-refute` 권유. 작업 크기는 기존 규약(FF / spec-x `fix` / spec)을 따른다.
   - 대상 프로젝트 경로를 하드코딩하지 않는다. "검증 명령(CLAUDE.md 에 적힌 것)" 처럼 이름으로 지칭한다 (저쪽 kit 스킬의 규칙과 같음).
-  - 결정 필요: 저쪽 `hitl-loop.template.sh`(사람이 클릭해야 하는 재현용) 포함 여부, 2단계 "데이터 / API / 소비자" 3층 분류가 NestJS 외 대상에도 맞는지.
+  - **Plan Accept 와의 충돌 (착수 재검토)**: 저쪽은 진단에서 수정까지 승인 없이 이어진다. 우리는 3단계(가설)와 4단계(실패 테스트) 사이에 **멈춤 지점**을 두고, 진단 결과를 보고한 뒤 수정 방식(FF / spec-x `fix` / 활성 spec·phase-FF)을 사용자가 고르게 한다. 1~3단계는 production 코드를 고치지 않는다.
+  - **기존 규약과의 충돌 (착수 재검토)**: `agent.md` §10 이 "RCA 는 전용 커맨드가 필요 없다" 고 적는다. §10 은 *반복된 실패의 기록*, `/hk-rca` 는 *한 버그의 진단 절차* 로 구분하고 그 문장을 고친다(단어 수 증가 없이).
+  - `hitl-loop.template.sh`(사람이 클릭해야 하는 재현용)는 파일로 넣지 않는다. 설치 위치가 새로 필요하고 쓰임이 드물다. 필요할 때 임시 스크립트를 만들라고 한 줄로 안내한다. (제안 — spec-32-01 Plan Accept 로 확정)
+  - "데이터 / API / 소비자" 3층은 웹 앱 전제라 "입력이 들어와 결과가 나오기까지의 경계를 앞에서부터 확인하고, 처음 어긋나는 곳에서 멈춘다" 로 일반화하고 NestJS·CLI 예를 하나씩 든다. (제안 — 같음)
+  - 번역이 아니라 우리 문장으로 다시 쓴다. 차용 출처는 커맨드 본문과 README 에 적는다(phase-FF `attribution` 흡수).
 - **참조**: 저쪽 `harness-kit/kit/skills/debugging/hk-rca/SKILL.md`, `docs/patterns/close-the-loop-before-claiming.md` · 우리 `sources/templates/rca.md`, `docs/rca/RCA-001-*`, `sources/commands/hk-refute.md`
-- **연관 모듈**: `sources/commands/`, `install.sh`/`update.sh` (커맨드 목록), `tests/`, `docs/wiki/components/` (governance-commands 페이지가 생기면 커맨드 표)
+- **연관 모듈**: `sources/commands/`, `sources/governance/agent.md` §10, `tests/`, `README.md`·`docs/wiki/components/governance-commands.md`(커맨드 표·개수). `install.sh`/`update.sh` 는 디렉토리 단위로 복사하므로 수정하지 않는다
 
 ### spec-32-02 — 경량 prove 리서치 (전/후 효과 측정)
 
@@ -78,7 +82,7 @@
 | 항목 | 요점 | 예상 commit |
 |---|---|:---:|
 | patterns-signal | `docs/wiki/patterns.md` 항목에 "신호"(이 말을 하려는 순간 멈춰라 — 예: "이제 될 겁니다") 와 날짜 붙은 실제 사례 필드를 도입할지 검토. 저쪽 `docs/patterns/*.md` 형식 참고. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 보류 | 1 |
-| attribution | README 또는 CHANGELOG 에 차용 출처(deepklarity/harness-kit, MIT) 표기 | 1 |
+| ~~attribution~~ | spec-32-01 로 흡수 (2026-12-15) — 커맨드와 출처 표기는 같은 PR 에 있어야 한다 | - |
 
 ## 📌 결정 기록 (Review)
 
@@ -89,6 +93,8 @@
 | 첫 항목 | hk-rca / prove / patterns | **hk-rca** | 작고 독립적이며 기존 test-trust·hk-refute 와 맞물림. prove 는 설계 불확실성이 커서 리서치 선행 (2026-12-13 사용자 결정) |
 | spec-x 로 처리 | 가능 / 불가 | **불가 → phase** | 새 커맨드는 기능 추가라 spec-x 조건(§3.3: chore·fix·docs·소규모 refactor) 밖 |
 | 가져오지 않는 것 | — | odin/taskit(멀티 에이전트·보드), Node CLI 구조, `matt-*` 스킬, 감사 스킬 13종, setup 시 보드·journey | No Over-engineering, 컨텍스트 비용, bash 원칙 |
+| 착수 재검토: 수정 전 승인 | 저쪽처럼 끝까지 진행 / 진단 후 멈춤 | **진단 후 멈춤** (제안, spec-32-01 에서 확정) | constitution §5.3 — 승인 전 production 코드 수정 금지. 진단 결과가 있어야 작업 크기(FF / spec-x)도 고를 수 있다 |
+| 착수 재검토: 시나리오 1 전제 | 사용자 수정본 보호 / 덮어쓰기 | **덮어쓰기로 정정** | phase-31 이후 키트 커맨드는 키트 소유라 update 가 교체한다(ADR-010) |
 | 본문 file:line 인용 검증 | 도입 / 보류 | **보류 (Icebox 후보)** | 저쪽은 breadcrumb 의 file:line 실존을 검사. 우리는 frontmatter `sources:`/`covers:` 경로만 검사 중(spec-30-02). 본문 인용 검증의 필요가 phase-30 운영에서 드러나면 그때 |
 
 ## 🧪 통합 테스트 시나리오 (간결)
@@ -96,13 +102,13 @@
 ### 시나리오 1: 설치·갱신 시 `/hk-rca` 배포
 - **Given**: 빈 대상 프로젝트
 - **When**: `install.sh` 실행 후, 원본 커맨드를 수정하고 `update.sh` 실행
-- **Then**: `.claude/commands/hk-rca.md` 가 생기고, 갱신이 반영된다. 사용자 수정본 보호 규칙은 기존 커맨드와 동일
+- **Then**: `.claude/commands/hk-rca.md` 가 생기고, 갱신이 반영된다. 키트 커맨드는 키트 소유라 대상에서 직접 고친 내용은 교체되고(ADR-010), 사용자가 만든 커맨드는 남는다
 - **연관 SPEC**: spec-32-01
 
 ### 시나리오 2: 출력 블록 형식 고정
 - **Given**: 설치된 `hk-rca.md`
 - **When**: 형식 테스트 실행
-- **Then**: 7단계 제목·각 단계 출력 블록의 필수 필드(증상/기대/실제/입력, 가설 순위, 실패 테스트 결과, 근본 원인·재발 방지)가 모두 존재
+- **Then**: 7단계 제목(순서 포함)·각 단계 출력 블록의 필수 필드(증상/기대/실제/입력, 가설 순위, 실패 테스트 결과, 근본 원인·재발 방지)·3단계 뒤의 멈춤 지점이 모두 존재
 - **연관 SPEC**: spec-32-01
 
 ### 통합 테스트 실행
@@ -112,7 +118,7 @@ bash tests/run.sh
 
 ## 🔗 의존성
 
-- **선행 phase**: phase-30 (wiki-as-knowledge) 완료
+- **선행 phase**: phase-30 (wiki-as-knowledge)·phase-31 (update 재설계) 완료
 - **외부 시스템**: 없음 (참조만: deepklarity/harness-kit commit `2501141`). prove 는 `claude` CLI headless 실행 필요 — 리서치에서 확인
 - **연관 ADR**: ADR-004 (right-size / phase-FF), ADR-009 (hook 단계론 · 모드 차등)
 
