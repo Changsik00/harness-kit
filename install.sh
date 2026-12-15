@@ -101,6 +101,9 @@ KIT_VERSION="$(jq -r '.version' "$KIT_DIR/version.json" 2>/dev/null || echo "unk
 . "$KIT_DIR/sources/bin/lib/config.sh"
 # shellcheck source=sources/bin/lib/settings.sh
 . "$KIT_DIR/sources/bin/lib/settings.sh"
+# 확장 블록 문구 (hk_ext_fragment_sync, spec-31-04) — 함수 정의뿐
+# shellcheck source=sources/bin/lib/extend.sh
+. "$KIT_DIR/sources/bin/lib/extend.sh"
 HK_CFG_PROJECT="$TARGET/$HK_CFG_PROJECT_REL"
 
 # ============================================================
@@ -528,8 +531,9 @@ IMPORT_BLOCK="$(printf '<!-- HARNESS-KIT:BEGIN -->\n@.harness-kit/CLAUDE.fragmen
 if [ $DRY_RUN -eq 1 ]; then
   echo "${C_DIM}[dry-run]${C_RST} copy CLAUDE.fragment.md + insert @import into $CLAUDE_MD"
 else
-  # fragment 파일 복사
+  # fragment 파일 복사 — 키트 원본 + 설정에서 파생되는 블록(개인·기기 설정에 기록된 확장, spec-31-04)
   cp "$CLAUDE_FRAGMENT_SRC" "$CLAUDE_FRAGMENT_DEST"
+  hk_ext_fragment_sync "$CLAUDE_FRAGMENT_DEST" "$TARGET/$HK_CFG_LOCAL_REL"
 
   if [ -f "$CLAUDE_MD" ]; then
     if grep -qE '^<!-- HARNESS-KIT:BEGIN' "$CLAUDE_MD"; then

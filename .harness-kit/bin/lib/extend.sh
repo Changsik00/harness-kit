@@ -151,8 +151,10 @@ _extend_check_prereq() {
 # ─────────────────────────────────────────────────────────
 _extend_fragment_path() { printf '%s/.harness-kit/CLAUDE.fragment.md' "$SDD_ROOT"; }
 
+# serena 블록 주입. 인자 없으면 설치본 fragment. 멱등 — 블록이 이미 있으면 no-op.
 _extend_fragment_inject() {
-  local frag; frag="$(_extend_fragment_path)"
+  local frag="${1:-}"
+  [ -n "$frag" ] || frag="$(_extend_fragment_path)"
   [ -f "$frag" ] || return 0
   grep -q 'hk-extend:serena BEGIN' "$frag" 2>/dev/null && return 0
   cat >> "$frag" <<'EOF'
@@ -163,6 +165,17 @@ _extend_fragment_inject() {
 LSP 지원 언어에서 심볼 정의·참조·구현·rename 은 grep 스윕 대신 serena MCP 도구를 우선 사용한다. 조건부 — bash·단발 grep·산문은 기존 도구 (context-cost-first). 상세 → `.harness-kit/agent/agent.md` Extension-First.
 <!-- hk-extend:serena END -->
 EOF
+}
+
+# 설정에 기록된 확장의 블록을 fragment 에 넣는다 (spec-31-04, ADR-010 "파생 내용").
+# install 이 fragment 를 키트 원본으로 덮은 뒤 부른다 — 블록 문구는 이 파일 한 곳에만 둔다.
+# 사용: hk_ext_fragment_sync <fragment> <개인·기기 설정 파일>
+hk_ext_fragment_sync() {
+  local frag="$1" cfg="$2"
+  { [ -f "$frag" ] && [ -f "$cfg" ]; } || return 0
+  if jq -e '.extensions.serena' "$cfg" >/dev/null 2>&1; then
+    _extend_fragment_inject "$frag"
+  fi
 }
 
 # 마커 블록(및 바로 앞 빈 줄 1개) 제거. 멱등 — 블록 없으면 no-op.

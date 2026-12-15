@@ -37,11 +37,11 @@
 ## Task 3: serena 블록을 설정에서 다시 만든다
 
 ### 3-1. 구현 (TDD Green: 케이스 6)
-- [ ] `sources/bin/lib/extend.sh`: `_extend_fragment_inject` 경로 인자, `hk_ext_fragment_sync` 추가
-- [ ] `install.sh`: extend.sh source, 절 15 fragment 복사 뒤 `hk_ext_fragment_sync`
-- [ ] 사본 동기화 (`.harness-kit/bin/lib/extend.sh`)
-- [ ] 테스트 실행 → 케이스 6 Pass, `sdd extend` 관련 기존 테스트 Pass
-- [ ] Commit: `fix(spec-31-04): regenerate extension fragment blocks on install`
+- [x] `sources/bin/lib/extend.sh`: `_extend_fragment_inject` 경로 인자, `hk_ext_fragment_sync` 추가
+- [x] `install.sh`: extend.sh source, 절 15 fragment 복사 뒤 `hk_ext_fragment_sync`
+- [x] 사본 동기화 (`.harness-kit/bin/lib/extend.sh`)
+- [x] 테스트 실행 → 케이스 6 Pass, `sdd extend` 관련 기존 테스트 Pass (test-extend·test-drift-extension-recommend·test-install-claude-import·test-install-layout·test-source-sync-drift)
+- [x] Commit: `fix(spec-31-04): regenerate extension fragment blocks on install`
 
 ---
 
