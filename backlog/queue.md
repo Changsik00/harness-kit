@@ -30,6 +30,7 @@
 - ~~hook 우회 변형 명시 테스트 (phase-25 W1 잔여)~~ → ✓ 해소 (`test-stop-rules.sh` W1-a/b/c 로 고정). 2026-10-21 확인
 - **GitHub #212 칸1 — 뮤테이션 테스트** — 비용 사다리의 중간 칸. "심은 버그를 테스트가 잡나"의 *수치* 답("테스트가 올바른가"의 정량 지표). 컴퓨트 비싸고 **중요 모듈 한정**이라 phase-25(칸0 상시 + 칸2 위험비례) 에 안 넣고 보류. **phase-26(테스트 신뢰 심화) 후보** — 칸0/칸2 운영 데이터가 쌓인 뒤 ROI 판단. (출처 #212 비용 사다리, 2026-06-22 phase-25 착수 시 분리)
 - **PR 을 `sdd ship` 없이 머지하면 phase.md spec 이 `Active` 로 stale 잔존** — gh pr create 로 직접 머지 시 spec 표가 Merged 로 안 바뀌고, 비활성 spec 은 `sdd ship`(active spec 대상)으로도 못 고쳐 수동 보정 필요(phase-24 24-01·24-02 에서 2회 발생, 2026-06-21). `sdd status` 가 git↔phase.md 불일치는 감지하나 *자동 보정 명령*(예: `sdd reconcile` 또는 `sdd ship <spec-id>`)이 없음. 검토 권장
+- **테스트가 실제 저장소 파일을 백업·복원함** (2026-12-15 phase-31 ship 중 발견) — `test-doctor-docs-integrity.sh`·`test-status-backlog-residue.sh`·`test-sdd-marker-idempotent.sh` 가 이 저장소의 `backlog/queue.md`(마지막 것은 `.claude/state/current.json` 도)를, `test-adr-index.sh`·`test-doctor-docs-integrity.sh` 가 `docs/decisions/README.md` 를 고쳤다가 끝날 때 시작 시점 내용으로 되돌린다. 테스트가 도는 동안 고친 내용이 조용히 사라진다(queue.md 수정 1회 소실). 우회: 전체 테스트 중에는 저장소 파일을 고치지 않음. 해소: 다른 테스트처럼 임시 fixture 저장소에서 실행
 - **첫 install 뒤 다시 install 하면 `.claude/settings.json` 권한 순서·서식이 한 번 바뀜** (2026-12-15 phase-31 phase-ship 시나리오 3 에서 발견, main 에도 있던 동작) — 첫 install 은 fragment 를 그대로 복사하고, 이후 install 은 병합 경로(`hk_settings_merge` 의 `unique`)를 타 정렬된다. 내용은 같고 한 번 정렬된 뒤엔 안정. 새 clone 에서 처음 install 한 팀원에게 추적 파일 diff 가 한 번 생기는 잡음. 첫 install 도 병합 경로로 쓰면 해소(작음, FF 후보)
 - kit 새 버전 알림이 `sdd status` drift 섹션 한 줄에 그쳐 사용자 도달이 약함 — SessionStart 시 자동 노출 또는 알림 시각 강화 필요
 - ~~ADR frontmatter `type:` 값 유효성 미검증 (phase-27 W3)~~ → ✓ **phase-29** `_check_adr_type_closure`
@@ -67,7 +68,7 @@
 > 자동 갱신되지 않습니다 — Icebox 와 동일한 정책.
 
 - **phase-32** — 외부 하네스 벤치마킹 도입 (draft: [`phase-32.md`](phase-32.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-32-01) + 경량 prove 리서치(spec-32-02). phase-31(update 재설계) 완료 후 `sdd phase activate phase-32`. (2026-12-13 사용자 결정 · 2026-12-14 순서 변경 — update 재설계를 먼저 하고 번호도 맞바꿈, 작성 당시 번호는 phase-31)
-- **(후보, 번호 미정) Claude Code plugin 배포 전환** — spec-31-01 판정 조건부 Go(2026-12-14). 키트 코드를 프로젝트 밖(plugin)으로 옮겨 머신 안 버전 분열·update 복사·자기 저장소 `cp` 를 원리적으로 없앰. 조건(입력): ① 권한은 `settings.json` 에 남음 ② git pre-commit 안정 경로 ③ 커맨드 `/<plugin>:<name>` ④ 거버넌스 본문의 `.harness-kit/` 경로 ⑤ 전환 비용(구조 재배치·기존 설치 이전·테스트 재작성·압축 뒤 재주입 실측). **착수 계기**: 여러 머신·팀 사용이 생기거나 phase-31 뒤에도 update 통증이 재발할 때. 근거 → `specs/spec-31-01-delivery-model-research/spec.md` § 결과 (머지 후 archive 경로). (2026-12-14 사용자 결정: 복사 유지 + plugin 후속)
+- **(후보, 번호 미정) Claude Code plugin 배포 전환** — spec-31-01 판정 조건부 Go(2026-12-14). 키트 코드를 프로젝트 밖(plugin)으로 옮겨 머신 안 버전 분열·update 복사·자기 저장소 `cp` 를 원리적으로 없앰. 조건(입력): ① 권한은 `settings.json` 에 남음 ② git pre-commit 안정 경로 ③ 커맨드 `/<plugin>:<name>` ④ 거버넌스 본문의 `.harness-kit/` 경로 ⑤ 전환 비용(구조 재배치·기존 설치 이전·테스트 재작성·압축 뒤 재주입 실측). **착수 계기**: 여러 머신·팀 사용이 생기거나 phase-31 뒤에도 update 통증이 재발할 때. 근거 → `archive/specs/spec-31-01-delivery-model-research/spec.md` § 결과. (2026-12-14 사용자 결정: 복사 유지 + plugin 후속)
 
 ## ✅ 완료
 
