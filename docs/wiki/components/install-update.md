@@ -34,6 +34,7 @@ covers:
   - sources/claude-fragments/settings.json.fragment
   - sources/claude-fragments/settings.retired.json
   - sources/bin/lib/settings.sh
+  - sources/migrations/
 linked:
   - "[[wiki/direction]]"
   - "[[wiki/components/hooks]]"
