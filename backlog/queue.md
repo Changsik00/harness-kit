@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — 4 spec — 다음: (spec 없음)
+(active phase 없음. `bin/sdd phase new <slug>` 로 시작)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -145,6 +145,7 @@
 - **phase-28** — docs-freshness — completed 2026-10-20
 - **phase-29** — doctor-accuracy — completed 2026-10-22
 - **phase-30** — wiki-as-knowledge — completed 2026-12-13
+- **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — completed 2026-12-15
 <!-- sdd:done:end -->
 
 ---
