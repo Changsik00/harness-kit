@@ -14,17 +14,17 @@
 
 ### 1-1. 브랜치 생성
 - [x] `git checkout -b spec-32-01-hk-rca` (`phase-32-benchmark-adoption` 에서)
-- [ ] Commit: `docs(spec-32-01): add spec and task for rca flow`
+- [x] Commit: `docs(spec-32-01): add spec and task for rca flow`
 
 ### 1-2. 테스트 작성 (TDD Red)
-- [ ] 케이스 1~3 작성: `tests/test-rca-flow.sh`
-- [ ] 테스트 실행 → Fail 확인
-- [ ] Commit: `test(spec-32-01): add failing test for open rca report`
+- [x] 케이스 1~3 작성: `tests/test-rca-flow.sh`
+- [x] 테스트 실행 → Fail 확인
+- [x] Commit: `test(spec-32-01): add failing test for open rca report`
 
 ### 1-3. 구현 (TDD Green)
-- [ ] `sources/bin/sdd` 에 `_open_rca_report`, `_status_diagnose` 연결, 설치본 동기화
-- [ ] 테스트 실행 → Pass 확인
-- [ ] Commit: `feat(spec-32-01): show open rca in sdd status`
+- [x] `sources/bin/sdd` 에 `_open_rca_report`, `_status_diagnose` 연결, 설치본 동기화
+- [x] 테스트 실행 → Pass 확인
+- [x] Commit: `feat(spec-32-01): show open rca in sdd status`
 
 ---
 

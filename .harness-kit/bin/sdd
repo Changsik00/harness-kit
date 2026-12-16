@@ -515,6 +515,30 @@ _status_drift() {
   fi
 }
 
+# 닫히지 않은 RCA (agent.md §10) — docs/rca/RCA-*.md 중 frontmatter `status: active`.
+# 막는 장치가 들어가 resolved 가 될 때까지 status 에 계속 보인다. 없으면 침묵. (spec-32-01)
+_open_rca_report() {
+  local dir="$SDD_ROOT/docs/rca" f id since list="" n=0
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/RCA-*.md; do
+    [ -f "$f" ] || continue
+    since="$(awk '
+      { sub(/\r$/, "") }
+      NR == 1 { if ($0 !~ /^---[ \t]*$/) exit; next }
+      /^---[ \t]*$/ { done = 1; exit }
+      $1 == "status:" { st = $2 }
+      $1 == "date:"   { d = $2 }
+      END { if (done && st == "active") print (d ~ /^[0-9-]+$/ ? d : "?") }
+    ' "$f")"
+    [ -n "$since" ] || continue
+    id="$(basename "$f" | sed -E 's/^(RCA-[0-9]+).*$/\1/; s/\.md$//')"
+    list="${list:+$list, }${id} (${since}~)"
+    n=$((n + 1))
+  done
+  [ "$n" -gt 0 ] || return 0
+  echo "미해결 RCA ${n}건: ${list} — 막는 장치가 들어가면 resolved 로 닫기"
+}
+
 # status 자기 진단: phase.md ↔ git 교차 검증 + state.json 정합성
 # 경고가 있을 때만 🔍 진단 섹션을 출력한다.
 _status_diagnose() {
@@ -626,6 +650,13 @@ _status_diagnose() {
     residue_count=$(echo "$backlog_residue" | wc -l | tr -d ' ')
     residue_list=$(echo "$backlog_residue" | tr '\n' ',' | sed 's/,$//' | sed 's/,/, /g')
     warnings="${warnings}  💡 완료 phase ${residue_count}개가 backlog/*.md 로 잔존 (${residue_list}) — sdd archive 로 정리 가능\n"
+  fi
+
+  # 3.55 미해결 RCA (spec-32-01)
+  local open_rca
+  open_rca=$(_open_rca_report)
+  if [ -n "$open_rca" ]; then
+    warnings="${warnings}  ⚠ ${open_rca}\n"
   fi
 
   # 3.6 wiki 신선도 (spec-28-01 — doctor 와 헬퍼 공유)
