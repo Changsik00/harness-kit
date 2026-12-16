@@ -74,7 +74,8 @@ _hk_mode="$(hook_state mode)"; { [ "$_hk_mode" = "turbo" ] || [ "$_hk_mode" = "a
 target="$(hook_tool_input file_path)"
 [ -z "$target" ] && exit 0
 case "$target" in
-  /*) rel="${target#$HARNESS_ROOT/}" ;;
+  "$HARNESS_ROOT"/*) rel="${target#"$HARNESS_ROOT"/}" ;;
+  /*) exit 0 ;;   # 프로젝트 밖 (임시 파일 등)
   *)  rel="$target" ;;
 esac
 _scope_is_safe "$rel" && exit 0

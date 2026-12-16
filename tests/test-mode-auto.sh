@@ -7,6 +7,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/lib/fixture.sh"
+source "$SCRIPT_DIR/lib/hook-input.sh"
 
 PASS=0; FAIL=0
 ok()   { echo "  ✅ PASS: $*"; PASS=$(( PASS + 1 )); }
@@ -39,12 +40,12 @@ echo "$OUT" | grep -qi "auto" && ok "sdd status 에 auto 표시" || fail "status
 
 # T4: auto + 활성 spec + planAccepted=false → check-plan-accept 비차단(exit 0)
 set_state '.spec="spec-24-01-auto-mode-base" | .planAccepted=false | .mode="auto"'
-( cd "$F" && CLAUDE_TOOL_INPUT_file_path="src/app.ts" HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
+( cd "$F" && hook_json file_path "src/app.ts" | HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
   && ok "auto: check-plan-accept 비차단 (exit 0)" || fail "auto 인데 production 편집 차단됨"
 
 # T4b (control): governed + 같은 조건 → 차단(exit 2) — 테스트가 실제로 유효함을 보증
 set_state '.mode="governed"'
-( cd "$F" && CLAUDE_TOOL_INPUT_file_path="src/app.ts" HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
+( cd "$F" && hook_json file_path "src/app.ts" | HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
   && fail "governed 인데 차단 안됨 (control 실패)" || ok "control: governed 는 차단 (auto 게이트가 실제 효과)"
 
 # T5: 잘못된 모드 거부

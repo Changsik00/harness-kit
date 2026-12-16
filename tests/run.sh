@@ -9,6 +9,9 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# 세션 hook(precheck)에서 돌아도 fixture 의 hook 이 실제 프로젝트를 보지 않게 한다 (_lib.sh HARNESS_ROOT)
+unset CLAUDE_PROJECT_DIR
+
 PASS=0; FAIL=0; SKIP=0
 FAILED_TESTS=()
 

@@ -23,7 +23,8 @@ target="$(hook_tool_input file_path)"
 
 # 절대경로면 프로젝트 루트 기준 상대경로로 변환
 case "$target" in
-  /*) rel="${target#$HARNESS_ROOT/}" ;;
+  "$HARNESS_ROOT"/*) rel="${target#"$HARNESS_ROOT"/}" ;;
+  /*) exit 0 ;;   # 프로젝트 밖 (임시 파일 등)
   *)  rel="$target" ;;
 esac
 

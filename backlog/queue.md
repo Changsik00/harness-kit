@@ -20,8 +20,11 @@
 
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
-- **[spec-x `fix` 우선] Claude Code 쪽 hook 이 명령을 받지 못해 조용히 통과함** (2026-12-15 spec-32-01 설계 검토 중 발견) — `_lib.sh` 의 `hook_tool_input` 이 환경변수(`CLAUDE_TOOL_INPUT_*`)에서 읽는데 Claude Code(2.1.347 로 확인)는 stdin JSON 으로 준다. 이를 쓰는 9개(branch·commit-msg·diff-size·irreversible·plan-accept·scope·secrets·task-checkbox·test-passed)가 영향. `secrets`·`scope`·Plan Accept 는 git pre-commit 에서도 검사해 커밋 시점엔 동작한다. **main 직접 커밋 차단은 pre-commit 에 없어 실제로 막히지 않는다** — 새로 설치한 임시 저장소에서 main 커밋 성공 확인. **auto 모드의 `check-irreversible` 차단(ADR-009)이 실제로는 걸리지 않는다** — 실제 세션에서 `git clean -nfd` 가 block 모드인데 실행됨. settings `deny` 는 이 버그와 무관. 같은 증상을 2026-05-23 spec-x-check-secrets-dual-mode 가 보고 우회했다(2번째 발견). 테스트 6개가 환경변수로 입력을 넣어 통과해 왔다. 함께 볼 것: warn 모드의 stderr 는 종료 코드 0 이면 모델에 보이지 않는다(`additionalContext` 는 보임)
+- **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
+- **`sdd ship` 이 spec-x 커밋 제목을 잘못 만들고 `task.md` 를 빠뜨림** (2026-12-16 spec-x-hook-input-delivery) — scope 를 앞 세 토막(`spec-x-hook`)으로 자른다. `task.md`·`spec.md` 누락은 RCA-001 과 같은 증상이라 함께 고친다
+- **`permissions.deny` 의 `Write(...)` 규칙을 Claude Code 가 쓰지 않음** (2026-12-16 같은 spec, Claude Code 2.1.347 시작 경고) — 파일 권한 검사는 `Edit(...)` 규칙만 본다. 같은 경로의 `Edit` 규칙이 함께 있어 보호는 유지되지만 시작할 때마다 경고가 나온다. fragment 에서 빼고 은퇴 목록에 등록
 - **`test-sdd-status-cross-check` 가 600초 넘게 멈춘 건** (phase-29, 1회) — "원격 fetch 대기로 추정" 이나 fixture 에 원격이 없어 추정이 틀렸을 수 있음. 다시 나면 원인 조사 (2026-12-15 spec-32-01 도그푸딩 대상에서 제외하며 기록)
+- ~~Claude Code 쪽 hook 이 명령을 받지 못해 조용히 통과함~~ → ✓ **해소** (2026-12-16 spec-x-hook-input-delivery #252, #253 — 0.23.1). 원인·장치는 RCA-002
 - ~~[spec-x 예정 — spec-30-03 후] update 가 키트 Stop·Notification hook 변경을 되돌림~~ → **phase-31 로 승격** → ✓ **해소** (2026-12-15 spec-31-03·31-04 — 키트 hook 명령 식별 + update 복원 단계 제거, 설정 초기화는 31-02. `tests/test-update-inplace.sh` 케이스 1·3·4) (2026-12-13, 방향 번복: 복원 목록 보완 → 키트 소유 영역 덮어쓰기, ADR-010 proposed). 원 기록 — `update.sh` 1a 가 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 사용자 hook 으로 백업 → `.hooks + $saved` 로 새 키트 위에 덮음. fragment 도 `Stop`·`Notification` 을 쓰므로 업데이트 전 배열이 이김(2026-12-13 scratch 설치로 재현). 영향: 키트가 이 이벤트에 hook 추가·변경 시 기존 사용자에 미전달(예: 0.17.0 `post-commit-verify`). 수정 방향: 키트 이벤트 키를 fragment 에서 읽어 판정 + stateful 회귀 테스트. **같은 원인 2건째**: update 가 `installed.json` 사용자 설정(`uxMode`·`precheck`, 코드상 `directorMode`·`extensions` 도)을 초기화 — install 이 덮어쓰고 update 가 복원하지 않음(2026-12-13 재현: uxMode text→interactive, precheck 소실). `harness.config.json` `models` 사용자 값도 같은 경로(코드 확인). (함께 묶기로 했던 문서의 옛 hook 경로는 2026-12-13 문서 정리에서 먼저 해소.) 상세 → `docs/wiki/components/install-update.md` §기술 부채. (2026-12-13 사용자 결정: spec-30-03 후 spec-x)
 - ~~update uninstall+install 모델의 in-place 리팩토링 (spec-15-01 P2, 기록 누락분)~~ → **phase-31 spec-31-04 으로 흡수** (2026-12-13) → ✓ **해소** (2026-12-15, update = install 재실행). 원 기록 — "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 별도 research 로 미뤄졌으나 어디에도 등록되지 않았던 항목. 2026-12-13 wiki 작성 중 발견해 등록
 
@@ -148,6 +151,7 @@
 - **phase-29** — doctor-accuracy — completed 2026-10-22
 - **phase-30** — wiki-as-knowledge — completed 2026-12-13
 - **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — completed 2026-12-15
+- [x] spec-x-hook-input-delivery (완료)
 <!-- sdd:done:end -->
 
 ---

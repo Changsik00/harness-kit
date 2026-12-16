@@ -12,6 +12,7 @@ HOOK="$ROOT/sources/hooks/check-irreversible.sh"
 
 # ③ 테스트용 fixture (post-commit-verify 를 설치된 환경에서 검증)
 source "$SCRIPT_DIR/lib/fixture.sh"
+source "$SCRIPT_DIR/lib/hook-input.sh"
 FIXTURES_TO_CLEAN=()
 trap 'for d in "${FIXTURES_TO_CLEAN[@]:-}"; do [ -n "$d" ] && [ -d "$d" ] && rm -rf "$d"; done' EXIT
 
@@ -40,9 +41,9 @@ run_hook() {
   local mode="$1" cmd="$2"
   # 패턴 감지 테스트는 모드를 명시 고정(env override) — repo state.mode 의존 제거.
   if [ "$mode" = "block" ]; then
-    _out="$(CLAUDE_TOOL_INPUT_command="$cmd" HARNESS_HOOK_MODE_STOP_RULES=block bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
+    _out="$(hook_json command "$cmd" | HARNESS_HOOK_MODE_STOP_RULES=block bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
   else
-    _out="$(CLAUDE_TOOL_INPUT_command="$cmd" HARNESS_HOOK_MODE_STOP_RULES=warn bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
+    _out="$(hook_json command "$cmd" | HARNESS_HOOK_MODE_STOP_RULES=warn bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
   fi
 }
 
@@ -52,7 +53,7 @@ run_hook_default() {
   local sm="$1" cmd="$2" d
   d=$(mktemp -d); FIXTURES_TO_CLEAN+=("$d")
   mkdir -p "$d/.claude/state"; printf '{"mode":"%s"}\n' "$sm" > "$d/.claude/state/current.json"
-  _out="$( cd "$d" && CLAUDE_TOOL_INPUT_command="$cmd" bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
+  _out="$( cd "$d" && hook_json command "$cmd" | bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
 }
 
 # 경고 발동 + 미차단(exit 0)
@@ -109,6 +110,21 @@ run_hook warn "git -C /tmp/x reset --hard HEAD~1"; assert_quiet "W1-a: git -C <p
 run_hook warn "git rebase -i HEAD~3"; assert_quiet "W1-b: git rebase -i (대화형 rebase — --onto 만 감지하므로 미감지)"
 run_hook warn "rm -rf ./build"; assert_quiet "W1-c: rm -rf ./상대경로 (root/home/glob 타깃 아니라 미감지)"
 
+# ── 이어 쓴 명령의 인자를 섞어 읽지 않는다 (2026-12-16) ──
+# 이전에는 push·rm 과 위험 인자를 명령 전체에서 따로 찾아, 뒤 명령의 `+3`·`-f`·`/` 에 걸렸다.
+run_hook warn "git push -u origin a; tail -n +3 b.md"; assert_quiet "S1: push 뒤 명령의 +3"
+run_hook warn "git push -u origin a 2>&1 | tail -n +3"; assert_quiet "S2: push 를 받는 파이프의 +3"
+run_hook warn "git push && tail -f log.txt"; assert_quiet "S3: push 뒤 명령의 -f"
+run_hook warn "rm -rf ./build; ls /"; assert_quiet "S4: rm 뒤 명령의 /"
+run_hook warn "$(printf 'rm -rf ./build\ncp a ~')"; assert_quiet "S5: rm 다음 줄의 ~"
+# 여전히 잡아야 하는 것
+run_hook warn "git add . && git push --force origin a"; assert_warn "S6: 이어 쓴 push --force"
+run_hook warn "cd a; git push origin +main | cat"; assert_warn "S7: 이어 쓴 push +refspec"
+run_hook warn "$(printf 'git push origin a \\\n  --force')"; assert_warn "S8: 줄 끝 \\ 로 나눈 --force"
+run_hook warn "cd /tmp && rm -rf *"; assert_warn "S9: 이어 쓴 rm -rf *"
+run_hook warn "$(printf 'rm -rf \\\n  /')"; assert_warn "S10: 줄 끝 \\ 로 나눈 rm -rf /"
+run_hook warn "find / -name x | xargs rm -rf"; assert_warn "S11: 파이프로 받은 rm -rf"
+
 # T10: block 모드 → exit 2
 run_hook block "git push --force"
 if [ "$_rc" -eq 2 ] && echo "$_out" | grep -q "hook:block"; then
@@ -156,7 +172,7 @@ run_hook_nostate() {
   local cmd="$1" d
   d=$(mktemp -d); FIXTURES_TO_CLEAN+=("$d")
   # state 파일 의도적 부재 → hook_state mode = "" (불명)
-  _out="$( cd "$d" && CLAUDE_TOOL_INPUT_command="$cmd" bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
+  _out="$( cd "$d" && hook_json command "$cmd" | bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
 }
 # W2-a: 불명 + force push → block(exit 2)
 run_hook_nostate "git push --force origin main"
