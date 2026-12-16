@@ -143,6 +143,9 @@ hook 폴더 밖의 옛 명령(`.harness-kit/bin/sdd status --brief …`) 등록 
 #### [MODIFY] `tests/test-check-secrets-dual-mode.sh`, `tests/test-e2e-lifecycle.sh`, `tests/test-e2e-auto-mode.sh`, `tests/test-plan-accept-parity.sh`, `tests/test-mode-auto.sh`, `tests/test-turbo-mode.sh`, `tests/test-turbo-hooks.sh`, `tests/test-stop-rules.sh`
 환경변수 입력을 헬퍼로 교체. 기대 결과는 바꾸지 않는다.
 
+#### [MODIFY] `tests/test-settings-kit-entries.sh`, `tests/test-update-inplace.sh`
+옛 상대 경로를 그대로 적은 조건을 새 등록 명령에 맞춤. 그대로 두면 검사 대상을 못 찾고 통과한다.
+
 #### [MODIFY] `tests/run.sh`
 세션 hook 에서 돌 때 `CLAUDE_PROJECT_DIR` 이 fixture 로 새지 않게 함.
 

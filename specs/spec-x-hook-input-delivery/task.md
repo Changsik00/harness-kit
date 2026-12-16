@@ -29,10 +29,10 @@
 
 ## Task 3: 등록 경로
 
-- [ ] 케이스 3·12, 정적 검사 11 → Fail 확인
-- [ ] fragment 명령을 `"$CLAUDE_PROJECT_DIR"` 로, 은퇴 목록 추가
-- [ ] `test-settings-kit-entries` 포함 Pass 확인, 설치본 동기화
-- [ ] Commit: `fix(spec-x-hook-input-delivery): register hooks by project dir`
+- [x] 케이스 3·12, 정적 검사 11 → Fail 확인
+- [x] fragment 명령을 `"$CLAUDE_PROJECT_DIR"` 로, 은퇴 목록 추가
+- [x] `test-settings-kit-entries` 포함 Pass 확인, 설치본 동기화
+- [x] Commit: `fix(spec-x-hook-input-delivery): register hooks by project dir`
 
 ---
 

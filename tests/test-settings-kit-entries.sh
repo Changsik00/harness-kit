@@ -163,12 +163,13 @@ assert "2-2 키트 명령은 fragment 와 같은 횟수"              kit_exact 
 echo "▶ 3) 고친 키트 명령 → 교체"
 F3=$(make_fixture); install_in "$F3"
 S3="$F3/.claude/settings.json"
-MOD_CMD='"$CLAUDE_PROJECT_DIR"/.harness-kit/hooks/post-commit-verify.sh --x'
+KIT_CMD='"$CLAUDE_PROJECT_DIR"/.harness-kit/hooks/post-commit-verify.sh'
+MOD_CMD="$KIT_CMD --x"
 t3="$(mktemp)"; TMPS="$TMPS $t3"
-jq --arg m "$MOD_CMD" '(.hooks.Stop[].hooks[] | select(.command == ".harness-kit/hooks/post-commit-verify.sh") | .command) = $m' "$S3" > "$t3" && cat "$t3" > "$S3"
+jq --arg m "$MOD_CMD" --arg k "$KIT_CMD" '(.hooks.Stop[].hooks[] | select(.command == $k) | .command) = $m' "$S3" > "$t3" && cat "$t3" > "$S3"
 install_in "$F3"
 assert "3-1 고친 명령 없음"                  absent_any "$S3" "$MOD_CMD"
-assert "3-2 fragment 명령 Stop 에 1번"        has_once_in "$S3" Stop ".harness-kit/hooks/post-commit-verify.sh"
+assert "3-2 fragment 명령 Stop 에 1번"        has_once_in "$S3" Stop "$KIT_CMD"
 
 # ── 4) 옛 경로 ─────────────────────────────────────────────
 echo "▶ 4) 옛 경로 키트 명령 → 제거"

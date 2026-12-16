@@ -82,6 +82,36 @@ echo 'echo 1' > "$F/impl.sh"; git -C "$F" add impl.sh
 out="$(git -C "$F" commit -q -m "test: precommit output" 2>&1)"
 printf '%s' "$out" | grep -q hookSpecificOutput && fail "10-4 git commit 출력에 JSON 이 섞임" || ok "10-4 git commit 출력에 JSON 없음"
 
+echo "▶ 3. 하위 폴더와 공백이 든 경로에서도 동작한다"
+state "$F" '.mode = "auto"'
+mkdir -p "$F/apps/web"
+bash_in "$F" "git reset --hard" "$F/apps/web"; expect "3-1 하위 폴더에서 auto + reset --hard" block
+SP_BASE="$(mktemp -d)"; CLEAN+=("$SP_BASE")
+SP="$SP_BASE/my project"; mkdir -p "$SP/sub"
+git -C "$SP" init -q; bash "$ROOT/install.sh" --yes "$SP" >/dev/null 2>&1
+state "$SP" '.mode = "auto"'
+bash_in "$SP" "git reset --hard" "$SP/sub";    expect "3-2 공백이 든 경로 + 하위 폴더" block
+
+echo "▶ 11. 같은 문제가 다시 숨지 않게 하는 정적 검사"
+hits="$(grep -rnE 'CLAUDE_TOOL_INPUT|[^_A-Za-z]TOOL_INPUT_' "$ROOT/sources" "$ROOT/tests" --include='*.sh' 2>/dev/null | grep -v 'test-hook-live-input.sh')"
+[ -z "$hits" ] && ok "11-1 환경변수 입력을 쓰는 hook·테스트 0개" || fail "11-1 환경변수 입력 사용: $(printf '%s' "$hits" | head -2)"
+bad="$(jq -r '.hooks[][].hooks[].command | select(test("\\.harness-kit/")) | select(startswith("\"$CLAUDE_PROJECT_DIR\"/") | not)' "$ROOT/sources/claude-fragments/settings.json.fragment")"
+[ -z "$bad" ] && ok "11-2 fragment 의 키트 명령이 모두 \$CLAUDE_PROJECT_DIR 로 시작" || fail "11-2 상대 경로 명령 $(printf '%s\n' "$bad" | grep -c .)개: $(printf '%s' "$bad" | head -1)"
+
+echo "▶ 12. 옛 설치를 update 하면 등록 경로가 바뀐다"
+O="$(make_fixture)"; CLEAN+=("$O")
+t="$(mktemp)"
+jq '(.hooks[][].hooks[].command) |= sub("^\"\\$CLAUDE_PROJECT_DIR\"/"; "")
+    | .hooks.PreToolUse += [{"matcher":"Bash","hooks":[{"type":"command","command":"echo MY_OWN_HOOK"}]}]' \
+  "$O/.claude/settings.json" > "$t" && cat "$t" > "$O/.claude/settings.json"; rm -f "$t"
+before="$(jq -r '.hooks[][].hooks[].command' "$O/.claude/settings.json" | grep -c '^\.harness-kit/')"
+bash "$ROOT/update.sh" --yes "$O" >/dev/null 2>&1
+cmds="$(jq -r '.hooks[][].hooks[].command' "$O/.claude/settings.json")"
+[ "$before" -gt 0 ] && ok "12-0 전제: update 전 상대 경로 ${before}개" || fail "12-0 전제: 상대 경로 fixture 생성 실패"
+[ "$(printf '%s\n' "$cmds" | grep -c '^\.harness-kit/')" -eq 0 ] && ok "12-1 update 후 상대 경로 명령 0개" || fail "12-1 상대 경로 명령이 남음: $(printf '%s\n' "$cmds" | grep '^\.harness-kit/' | head -2 | tr '\n' ' ')"
+[ "$(printf '%s\n' "$cmds" | grep -c 'check-branch.sh')" -eq 1 ] && ok "12-2 hook 중복 없음" || fail "12-2 check-branch 등록 수: $(printf '%s\n' "$cmds" | grep -c 'check-branch.sh')"
+printf '%s\n' "$cmds" | grep -q MY_OWN_HOOK && ok "12-3 사용자 hook 유지" || fail "12-3 사용자 hook 사라짐"
+
 echo ""
 echo "  결과: PASS=$PASS  FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]
