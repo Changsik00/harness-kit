@@ -3,7 +3,7 @@ kind: catalog
 sources: []
 linked:
   - "[[wiki/index]]"
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
 # Wiki Ingest Log
@@ -23,6 +23,12 @@ updated: 2026-12-15
 > 2026-10-20 이전 항목은 append-only 시절 형식(`추가된 내용 요약`, decisions·patterns 대상)이다. spec-30-01 부터 위 형식.
 
 ---
+
+### 2026-12-17 — phase-32 아카이브 인제스트
+- **대상**: archive/specs/spec-32-01-hk-rca, archive/specs/spec-x-hook-input-delivery + phase-FF 5건 (phase-32 머지 #256 직후)
+- **갱신된 wiki 페이지**: direction.md, threads.md, components/hooks.md, components/sdd-cli.md, components/governance-commands.md, index.md
+- **변경 요약**: 과거 버그 검색 "agent.md 문장" → "요약 한 줄 + 커밋 hook 안내". `ship` "파일 두 개만 커밋" → "spec 디렉토리 전체, 막히면 실패". hooks 에 "명령이 실행되기 전에 돈다" 는 한계를 적고 `covers: sources/hooks/` 를 추가(그동안 빠져 있어 매핑되지 않음). 외부 검증 "첫 적용은 다음 릴리스" → "0.23.0 때 복사본으로 대신함". 새 스레드 "규약 문장만으로는 지켜지지 않음". archive 로 바뀐 경로 정정(RCA-002·003·004, ADR-011).
+- **충돌 대기**: threads "phase 파일 상태가 현실과 어긋남" — `해소` → `미결` 제안
 
 ### 2026-12-15 — phase-31 아카이브 인제스트
 - **대상**: archive/specs/spec-31-01-delivery-model-research, spec-31-02-settings-scope-split, spec-31-03-settings-hook-identify, spec-31-04-update-inplace + phase-FF(uninstall 경계) (phase-31 머지 #249 직후)

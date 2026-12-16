@@ -4,7 +4,7 @@ type: convention
 date: 2026-12-16
 status: accepted
 sources:
-  - specs/spec-32-01-hk-rca/spec.md
+  - archive/specs/spec-32-01-hk-rca/spec.md
   - archive/specs/spec-16-01-rca-and-knowledge-types/walkthrough.md
 linked:
   - "[[RCA-001]]"

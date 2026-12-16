@@ -6,7 +6,7 @@ severity: medium
 status: resolved
 sources:
   - archive/specs/spec-31-04-update-inplace/walkthrough.md
-  - specs/spec-32-01-hk-rca/walkthrough.md
+  - archive/specs/spec-32-01-hk-rca/walkthrough.md
 linked:
   - "[[wiki/components/install-update]]"
 updated: 2026-12-16

@@ -20,6 +20,8 @@
 
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
+- **`check-diff-size` 가 `git add … && git commit` 을 한 명령으로 쓰면 경고하지 못함** (2026-12-17 재현 — 901줄이 통과) — hook 은 명령이 실행되기 전에 돌아 스테이징이 비어 있다. `check-commit-msg` 에서 고친 것(phase-32 FF)과 같은 원인. 스테이징이 끝난 뒤 도는 git pre-commit 으로 옮기는 것이 맞는 장치로 보인다
+- **`sdd phase done` 이 phase 파일의 상태 칸을 바꾸지 않음** (2026-12-17 확인) — archive 된 phase 32개 중 20개가 `Planning`·`In Progress` 로 남아 있었다. 2026-10-22 에 4개를 손으로 고쳤지만 생기는 원인은 그대로다. `phase done` 이 `Done (날짜)` 로 바꾸고, 지난 파일은 한 번에 정정
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
 - **`docs/wiki/patterns.md` 에 "신호" 와 날짜 붙은 사례 필드** (2026-12-16 phase-32 에서 이연) — "이제 될 겁니다" 처럼 멈춰야 할 순간의 말을 패턴마다 적는 형식. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 하지 않는다
 - **`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침** (2026-12-16 RCA-003 진단 중 발견, 지어낸 값으로 재현) — 예외 조건이 시크릿 이름 바로 뒤가 아니라 줄 안의 아무 `=` 뒤나 본다. 주석은 "계속 탐지된다" 고 적혀 있어 의도와 다르다

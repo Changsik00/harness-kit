@@ -14,7 +14,7 @@
 | 항목 | 값 |
 |---|---|
 | **Phase ID** | `phase-32` |
-| **상태** | In Progress |
+| **상태** | Done (2026-12-17 main 머지 #256) |
 | **시작일** | 2026-12-15 |
 | **목표 종료일** | - |
 | **소유자** | changsik |
@@ -143,7 +143,7 @@ bash tests/run.sh
 
 ## 🏁 Phase Done 조건
 
-- [ ] 모든 SPEC 이 merge (`phase-32-benchmark-adoption` → main)
+- [x] 모든 SPEC 이 merge (`phase-32-benchmark-adoption` → main, #256 2026-12-17)
 - [x] 통합 테스트 전 시나리오 PASS
 - [x] 성공 기준 정량 측정 결과 (본 문서 하단 "검증 결과" 섹션에 기록)
 - [x] 사용자 최종 승인 (2026-12-16 phase-ship Go)
