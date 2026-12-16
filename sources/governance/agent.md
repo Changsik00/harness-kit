@@ -475,7 +475,7 @@ Unlike implementation specs, Research Specs are considered Done when:
 An RCA is a card, not a report: open until the repo itself prevents the bug. The Agent MUST:
 
 1. **Record**: give every `fix` commit body a line `원인: <why, not the symptom>`. Git is the index.
-2. **Notice**: before fixing, search `git log --grep='원인:'`, past `fix` commits on those files, `docs/rca/`. Tell the User "first" or "Nth time".
+2. **Notice**: before fixing, search `git log --grep='원인:'`, those files' past `fix` lines (squashed too), `docs/rca/`. Tell the User "first" or "Nth time".
 3. **Open**: on a 2nd time, when the User asks, or after data/user settings were lost, draft `docs/rca/RCA-{NNN}-{slug}.md` (max + 1) from the `rca.md` template; User confirms before commit (`docs(rca-{NNN}): <요약>`). Otherwise step 1 suffices.
 4. **Close**: `resolved` only after a guard is in the repo, with its path. Take the first that works: structure ruling out the mistake → failing test or hook → safe default → always-loaded rule text (say why not the others). None yet → keep `active`, add to `queue.md`. Recurs → reopen, stronger guard.
 

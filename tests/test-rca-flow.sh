@@ -111,6 +111,26 @@ lines="$(printf '%s\n' "$CMD" | wc -l | tr -d ' ')"
 [ -n "$CMD" ] && [ "$lines" -le 150 ] && ok "8-9 ${lines}줄 (150 이하)" || fail "8-9 줄 수 $lines"
 [ -n "$CMD" ] && ! printf '%s' "$CMD" | grep -qE '/Users/|nextmarket' && ok "8-10 특정 프로젝트 경로 없음" || fail "8-10 특정 프로젝트 경로"
 
+echo "▶ 과거 검색: 커맨드에 적힌 명령을 squash 된 이력에서 실행"
+G="$(mktemp -d)"; CLEAN+=("$G")
+git -C "$G" init -q -b main; git -C "$G" config user.email t@example.com; git -C "$G" config user.name t
+put() { echo "$RANDOM$1" >> "$G/$1"; git -C "$G" add -A; printf '%s\n' "$2" | git -C "$G" commit -q --no-verify -F -; }
+put a.sh $'fix(app): direct\n\n원인: 바로 적은 원인'
+put a.sh $'Phase Ship: phase-99 (#9)\n\n* feat(spec-99-01): add thing (#8)\n\n* fix(spec-99-01): buried without cause\n\n* docs(spec-99-01): note'
+put a.sh $'feat(app): big (#10)\n\n* fix(app): buried with cause\n\n원인: 합쳐진 원인'
+put a.sh $'feat(app): prefix\n\n* refactor(app): fixture 정리'
+put b.sh $'fix(app): other file\n\n원인: 다른 파일'
+printf '%s\n' "$CMD" | awk '/^## 1\. /{s=1} /^## 2\. /{s=0} s && /^```bash/{b=1; next} /^```/{b=0} s && b' | sed 's/<파일>/a.sh/g; s/<증상 낱말>/없는낱말/g' > "$G/.git/search.sh"
+found="$(cd "$G" && bash .git/search.sh 2>&1)"
+has "10-1 바로 적은 원인"                        "$found" "원인: 바로 적은 원인"
+has "10-2 제목이 fix 가 아닌 커밋 속의 fix 줄"    "$found" "* fix(spec-99-01): buried without cause"
+has "10-3 합쳐진 커밋 속의 원인"                 "$found" "원인: 합쳐진 원인"
+has "10-4 어느 커밋인지 해시가 보임"             "$found" "$(git -C "$G" log --format=%h --grep='Phase Ship')"
+has_no "10-5 관계없는 커밋은 빠짐"               "$found" "prefix"
+has_no "10-6 합쳐진 커밋의 다른 줄은 빠짐"       "$found" "note"
+has_no "10-7 다른 파일의 커밋은 빠짐"            "$found" "다른 파일"
+has "10-8 규약도 squash 속을 보라고 함"          "$S10" "squashed"
+
 echo "▶ 배포 (phase 시나리오 1)"
 D="$P/.claude/commands/hk-rca.md"
 [ -f "$D" ] && cmp -s "$C" "$D" && ok "9-1 install 이 커맨드를 넣음" || fail "9-1 커맨드 없음"
