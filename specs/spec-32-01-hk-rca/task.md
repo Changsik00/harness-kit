@@ -30,9 +30,9 @@
 
 ## Task 2: `fix` 커밋의 원인 안내 (기록)
 
-- [ ] 케이스 4~5 추가 (stdin JSON 입력, `additionalContext` 출력) → Fail 확인
-- [ ] `sources/hooks/check-commit-msg.sh` 구현, 설치본 동기화 → Pass 확인
-- [ ] Commit: `feat(spec-32-01): remind fix commits to state the cause`
+- [x] 케이스 4~5 추가 (stdin JSON 입력, `additionalContext` 출력) → Fail 확인
+- [x] `sources/hooks/check-commit-msg.sh` 구현, 설치본 동기화 → Pass 확인
+- [x] Commit: `feat(spec-32-01): remind fix commits to state the cause`
 
 ---
 

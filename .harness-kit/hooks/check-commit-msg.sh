@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook (matcher: Bash)
 # 목적: 커밋 메시지가 <type>(spec-NN-NN): ... 형식인지 검증 (constitution §10.2)
+#       + fix 커밋에 원인 한 줄이 없으면 안내 (agent.md §10)
 #
 # 허용 type: feat, fix, refactor, test, docs, chore, style, perf, build, ci
 # docs, chore 등도 형식은 지켜야 함
@@ -36,6 +37,19 @@ msg="$(printf '%s\n' "$cmd" | awk -v sq="'" '
   }')"
 
 [ -z "$msg" ] && exit 0
+
+# fix 커밋은 본문에 `원인:` 한 줄을 남긴다 (agent.md §10). 다음에 같은 버그가 났을 때 찾는 색인이다.
+# 안내만 하므로 COMMIT_MSG 가 block 이어도 막지 않는다. 본문이 변수라 읽을 수 없으면 침묵.
+if printf '%s' "$msg" | grep -qE '^fix(\([^)]*\))?!?:[[:space:]].+'; then
+  case "$cmd" in
+    *"원인:"*|*' -m "$'[A-Za-z_{]*|*' -m $'*) exit 0 ;;
+  esac
+  HARNESS_HOOK_MODE=warn
+  hook_violation \
+    "fix 커밋에 원인이 없음 (agent.md §10)" \
+    "본문에 한 줄: 원인: <증상이 아니라 그 일이 생긴 이유>" \
+    "아직 push 하지 않았으면 git commit --amend 로 보탠다"
+fi
 
 # 허용: <type>(<scope>): <설명>. spec 밖 작업(릴리스, 키트 update, FF)은 scope 없이도 된다.
 if printf '%s' "$msg" | grep -qE '^(feat|fix|refactor|test|docs|chore|style|perf|build|ci)(\([^)]*\))?!?:[[:space:]].+'; then
