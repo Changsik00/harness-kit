@@ -9,7 +9,8 @@
 # 검사 패턴:
 #   - AWS 키: AKIA[0-9A-Z]{16}
 #   - Private key: -----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----
-#   - 일반 토큰: password=, secret=, token=, api_key= (값이 있는 경우)
+#   - 일반 시크릿: password · secret · api_key 같은 이름에 값을 대입한 줄
+#     (이 파일도 설치된 저장소에서 커밋된다. 이름 뒤에 등호를 붙여 적으면 자신을 막는다 — RCA-003)
 #   - .env 파일 staged 여부
 
 HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -70,7 +71,7 @@ if [ -n "$staged_diff" ]; then
        | grep -viE "$_ph_re" \
        | grep -viE "$_op_re" \
        | grep -q .; then
-    violations="${violations}  시크릿 할당 패턴 발견 (password=, secret=, api_key= 등)\n"
+    violations="${violations}  시크릿 할당 패턴 발견 (password · secret · api_key 등에 값 대입)\n"
   fi
 
   # GitHub/GitLab 토큰 (추가된 줄만 검사)

@@ -3,7 +3,7 @@ id: RCA-003
 type: failure-pattern
 date: 2026-12-16
 severity: medium
-status: active
+status: resolved
 sources:
   - specs/spec-32-01-hk-rca/walkthrough.md
 linked:
@@ -49,7 +49,9 @@ cd 새저장소 && git add -A && git commit -m "chore: bootstrap"
 
 ## 🚧 Prevention
 
-- **막는 장치**: 아직 없음 → `backlog/queue.md`. 후보는 테스트 — 기본 설치와 `--no-gitignore` 설치 각각에서 전체를 커밋해 성공하는지 확인한다. 두 번의 발생을 모두 잡는다.
+- **막는 장치** (2026-12-16): 테스트 `tests/test-install-first-commit.sh`. 기본 설치와 `--no-gitignore` 설치 각각에서 설치된 파일을 모두 스테이징하고, Claude Code hook 과 git pre-commit 두 길로 커밋해 본다. 두 번의 버그를 일부러 되돌려 넣어 모두 실패하는 것을 확인했다.
+- **고침**: `check-secrets.sh` 의 주석과 안내 문구에서 이름 뒤의 등호를 뺐다.
+- **남은 한계**: 사용자의 파일을 잘못 잡는 오탐은 이 테스트의 범위가 아니다.
 - **고르지 않은 것**: 검사에서 `.harness-kit/` 를 빼는 구조 변경. #241 은 막지만 `1480bf1`(저장소 루트의 파일)은 막지 못하고, 그 폴더에 들어간 진짜 시크릿을 놓친다.
 
 ## 🔗 Related
