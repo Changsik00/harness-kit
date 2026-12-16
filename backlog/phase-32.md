@@ -159,7 +159,7 @@ bash tests/run.sh
 | 1 | 반복 버그 흐름이 설치·갱신으로 들어가고 각 단계가 테스트로 고정 | ✅ | `tests/test-rca-flow.sh` 101개(기록·알아채기·올리기·닫기·배포), `test-sdd-ship-causes.sh` 18개. 0.23.1 설치본을 update 해 확인(시나리오 1) |
 | 2 | 반복된 버그 2건을 장치로 닫음 | ✅ | [[RCA-001]] → `tests/test-sdd-ship-artifacts.sh` + `cmd_ship` 구조 변경, [[RCA-003]](#241) → `tests/test-install-first-commit.sh`. 도중에 찾은 [[RCA-004]] 도 `tests/test-shell-var-nonascii.sh` 로 닫음 |
 | 3 | 경량 prove go/no-go | ⏭ 이연 | 결정 기록 "phase 범위 축소" |
-| 4 | 전체 테스트 회귀 0 | ✅ | `bash tests/run.sh` PASS 99 / FAIL 0 (`e3b60d4`) |
+| 4 | 전체 테스트 회귀 0 | ✅ | `bash tests/run.sh` PASS 99 / FAIL 0 (`dc2dee4`) |
 
 ### 통합 테스트 시나리오
 
