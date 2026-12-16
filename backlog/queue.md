@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-32** — 외부 하네스 벤치마킹 도입 — 1 spec — 다음: spec-32-01-hk-rca
+- **phase-32** — 외부 하네스 벤치마킹 도입 — 1 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기

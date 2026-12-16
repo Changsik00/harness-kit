@@ -275,4 +275,4 @@ bash tests/run.sh
 - [x] `sdd doctor` 원본↔사본 일치, 새 경고 0건
 - [x] 도그푸딩 결과를 `walkthrough.md` 에 기록
 - [x] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
-- [ ] `spec-32-01-hk-rca` 브랜치 push 완료
+- [x] `spec-32-01-hk-rca` 브랜치 push 완료

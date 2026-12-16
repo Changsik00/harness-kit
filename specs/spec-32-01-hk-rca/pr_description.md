@@ -59,7 +59,7 @@ bash tests/run.sh
 - `README.md`, `docs/`, `backlog/queue.md`
 - `.harness-kit/`, `.claude/commands/`: 설치본 동기화
 
-**Total**: 31 files changed
+**Total**: 32 files changed
 
 ## ✅ Definition of Done
 

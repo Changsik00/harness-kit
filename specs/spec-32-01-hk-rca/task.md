@@ -91,5 +91,5 @@
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-32-01-hk-rca`
-- [ ] PR 생성 (대상: `phase-32-benchmark-adoption`)
+- [x] `git push -u origin spec-32-01-hk-rca`
+- [x] PR 생성 (대상: `phase-32-benchmark-adoption`)
