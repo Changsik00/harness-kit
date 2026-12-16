@@ -5,6 +5,26 @@ harness-kit의 주요 변경 사항을 버전별로 정리합니다.
 
 ---
 
+## [0.23.1] — 2026-12-16
+
+> **Claude Code hook 이 실제로 동작하도록 수정** — 첫 버전부터 PreToolUse hook 9개가 명령 내용을 받지 못해 조용히 통과하고 있었습니다. main 직접 커밋 차단과 auto 모드의 비가역 명령 차단이 이 버전부터 동작합니다. **모든 설치에 update 를 권합니다. auto 모드를 쓴다면 꼭 update 하세요.**
+
+> **업데이트 시 바뀌는 것**: ① Claude 가 main 에서 실행하는 `git commit`·`git push` 가 막힙니다(터미널에서 직접 하는 커밋은 막지 않음). 경고로 바꾸려면 `.claude/settings.json` 의 `env` 에 `"HARNESS_HOOK_MODE_BRANCH": "warn"` 을 넣으세요. update 해도 남습니다. ② auto 모드에서 `git reset --hard`·force push 같은 명령이 막힙니다. ③ 경고 hook 의 메시지가 Claude 의 대화에 보입니다. ④ 이미 열려 있는 Claude Code 세션은 다시 시작하는 것이 안전합니다.
+
+### Fixed
+- **hook 이 도구 입력을 받지 못함** — 존재하지 않는 환경변수 대신 Claude Code 가 주는 stdin JSON 을 읽음. 원인 기록은 `docs/rca/RCA-002`. (#252)
+- **하위 폴더에서 hook 이 실행되지 않음** — 상대 경로로 등록하던 명령을 `"$CLAUDE_PROJECT_DIR"/…` 로 등록. 기존 설치의 옛 명령은 update 가 교체하고 사용자 hook 은 보존. (#252)
+- **경고가 Claude 에게 보이지 않음** — `additionalContext` 로 전달(항목당 300자). (#252)
+- **이어 쓴 명령 판정** — `git add . && git commit` 처럼 뒤에 오는 커밋도 검사하고, 같은 명령 안의 `cd`·`git checkout` 을 따라가 브랜치를 판정. `git push …; tail -n +3` 을 force push 로, `rm -rf ./build; ls /` 를 광범위 삭제로 보지 않음. (#252, #253)
+- **커밋 메시지 검사 오경고** — macOS 에서 제목이 `x`·`2`·`7` 에서 잘리던 문제, 본문 `-m` 을 제목으로 읽던 문제. `chore: …` 처럼 scope 없는 형식도 허용. (#252)
+- **push 전 체크박스 검사의 오류 출력**, **프로젝트 밖 파일을 편집할 때의 오경고**. (#252)
+
+### Changed
+- **main 에서 태그 push·다른 브랜치 push 와 저장소 첫 커밋은 통과** — 릴리스 태그 작업을 막지 않음. (#252)
+- **README** — hook 차단·경고 설명과 우회 방법을 실제 동작에 맞춤. (#252)
+
+---
+
 ## [0.23.0] — 2026-12-15
 
 > **update 재설계 (phase-31) + 지식으로서의 wiki (phase-30)** — update 가 사용자 설정을 지우거나 키트 변경을 되돌리던 문제를 구조로 해결(update = install 재실행), wiki 사실 주장을 코드와 대조.
