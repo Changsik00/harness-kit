@@ -21,7 +21,7 @@
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
-- **[phase-32 phase-FF] RCA-001 막는 장치** — `sdd ship` 이 활성 spec 디렉토리의 산출물을 모두 커밋에 넣게 하고 테스트로 고정. spec-x 커밋 제목의 scope 가 `spec-x-hook` 처럼 잘리는 것도 함께 고친다 (2026-12-16 spec-x-hook-input-delivery 에서 발견)
+- **[phase-32 phase-FF] RCA-001 막는 장치** — `sdd ship` 이 활성 spec 디렉토리의 산출물을 모두 커밋에 넣게 하고 테스트로 고정. spec-x 커밋 제목의 scope 가 `spec-x-hook` 처럼 잘리는 것도 함께 고친다 (2026-12-16 spec-x-hook-input-delivery 에서 발견). 같은 자리에서 브랜치의 `원인:` 줄을 `walkthrough.md` 에 모아 적게 한다 — squash 메시지에 커밋 본문을 넣지 않는 머지 설정에서도 남도록
 - **[phase-32 phase-FF] RCA-003 막는 장치** — 설치 결과 전체를 커밋하는 테스트(기본, `--no-gitignore`) + hook 주석 문구 수정 → GitHub #241 닫기
 - **[phase-32 phase-FF] RCA-004 막는 장치** — 셸 스크립트에서 중괄호 없는 변수 바로 뒤에 비ASCII 글자가 오면 실패하는 테스트
 - **`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침** (2026-12-16 RCA-003 진단 중 발견, 지어낸 값으로 재현) — 예외 조건이 시크릿 이름 바로 뒤가 아니라 줄 안의 아무 `=` 뒤나 본다. 주석은 "계속 탐지된다" 고 적혀 있어 의도와 다르다

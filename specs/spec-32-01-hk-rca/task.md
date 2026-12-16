@@ -73,6 +73,8 @@
 
 - [x] `git commit -F - <<EOF` 로 만든 `fix` 커밋에 안내가 나오지 않음 → 실패하는 테스트 → hook 수정, 안내 문구 변경
 - [x] Commit: `fix(spec-32-01): read commit messages given on stdin`
+- [x] 과거 검색이 squash 로 합쳐진 커밋 속의 `fix` 를 놓침 (리뷰 중 사용자 질문) → 실패하는 테스트 → 검색식 수정
+- [x] Commit: `fix(spec-32-01): find past fixes inside squashed commits`
 
 ---
 
