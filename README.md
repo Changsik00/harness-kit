@@ -370,7 +370,7 @@ sdd archive --keep=2
 │
 ├── .claude/                        # Claude Code 통합
 │   ├── settings.json               #   permissions + hooks (jq 머지)
-│   ├── commands/                   #   슬래시 커맨드 23개 (hk.md, hk-*.md → ⌨ 명령 요약)
+│   ├── commands/                   #   슬래시 커맨드 24개 (hk.md, hk-*.md → ⌨ 명령 요약)
 │   ├── harness.json                #   프로젝트 설정 (git 추적, 기본값과 다를 때만 생김)
 │   ├── harness.local.json          #   개인·기기 설정 (gitignore, sdd config 가 만듦)
 │   └── state/current.json          #   런타임 state (gitignore, 없을 때만 생성)
@@ -450,6 +450,7 @@ sdd archive --keep=2
 | `/hk-code-review` | 독립 Opus sub-agent 코드 리뷰 (spec 대비 구현 + 품질 + 커버리지) |
 | `/hk-spec-critique` | spec.md 비평 — Opus sub-agent로 유사 기법 조사 + 대안 제안 |
 | `/hk-refute` | 고위험 변경을 **spec 의도에 앵커해 적대적 반증** — "테스트 다 통과해도 의도가 깨지는 경우"를 찾음 (#212 검증 2단계) |
+| `/hk-rca` | 원인을 모르는 버그 진단 — 과거 기록 확인 → 재현 → 위치 → 가설 뒤 **멈추고** 어떻게 고칠지 고르게 함. `/hk-rca <증상>` |
 | `/hk-director` | 디렉터 모드 토글 — 구현을 worker sub-agent로 위임, 디렉터는 게이트·검증만 보유 |
 | `/hk-cleanup` | 프로젝트 정리 — 동기화 불일치, 잔여 파일, stale 요소 감지 및 정리 |
 | `/hk-archive` | 완료된 phase의 spec/backlog를 `archive/`로 정리 |
@@ -457,6 +458,19 @@ sdd archive --keep=2
 | `/hk-wiki-lint` | wiki 의미 lint — 모순·대체됐는데 현재형인 주장·장기 미결·출처 없는 주장 보고 (수정하지 않음) |
 | `/hk-ask-mode` | AskUserQuestion UX 모드 토글 — `interactive` ↔ `text` |
 | `/hk-extend` | 외부 도구 opt-in 통합 — Serena(LSP) 설치/제거 (default-off) |
+
+### 반복되는 버그 관리
+
+같은 버그가 되풀이되지 않도록 다음 흐름이 커맨드 없이도 적용됩니다 (`agent.md` §10).
+
+1. **기록** — `fix` 커밋 본문에 `원인:` 한 줄. 빠지면 Claude 에게 안내하고, 막지는 않습니다. `sdd ship` 이 이 줄을 `walkthrough.md` 에도 옮깁니다.
+2. **알아채기** — 버그를 고치기 전에 Claude 가 커밋·walkthrough·RCA 에서 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알립니다. 빠뜨려도 `fix` 커밋 때 hook 이 그 파일에서 전에 고친 버그를 보여 줍니다.
+3. **올리기** — 같은 원인이 2번째이거나, 데이터·설정을 잃었거나, "이거 자주 난다, 관리하자" 라고 하면 `docs/rca/` 에 초안을 씁니다.
+4. **닫기** — 테스트·hook 같은 **막는 장치가 저장소에 들어가야** 닫힙니다. 그때까지 `sdd status` 에 미해결로 보입니다.
+
+> **squash 머지를 쓴다면** — GitHub 저장소의 Settings → General → Pull Requests 에서 squash 기본 메시지를 커밋 본문이 들어가는 것(`Default message` 또는 `Pull request title and commit details`)으로 두세요. PR 제목만 넣는 설정이면, walkthrough 가 없는 작은 수정(FF)의 `원인:` 은 사라집니다.
+
+`/hk-rca` 의 진단 단계는 [deepklarity/harness-kit](https://github.com/deepklarity/harness-kit)(MIT)을 참고해 새로 썼습니다. 이름이 비슷하지만 별개의 프로젝트입니다.
 
 ### sdd 서브커맨드 (에이전트 내부용)
 
@@ -488,7 +502,8 @@ sdd archive --keep=2
 | `sdd config precheck remove <index>` | precheck 명령 제거 (1-기반 인덱스). 마커 자동 동기화 |
 | `sdd task done <num>` | task.md의 N번 항목을 완료 마킹 |
 | `sdd test passed` | 테스트 통과 시각 기록 (`lastTestPass` 갱신) |
-| `sdd ship [--check]` | walkthrough/pr_description 검증 후 ship 커밋 생성 |
+| `sdd ship [--check]` | walkthrough/pr_description 검증 후 `원인:` 을 walkthrough 에 옮기고 spec 디렉토리 전체를 ship 커밋으로 생성 |
+| `sdd ship --causes` | ship 뒤에 더 고친 원인만 walkthrough 에 다시 옮김 (커밋하지 않음) |
 | `sdd archive [--keep=N] [--dry-run]` | 완료 Phase의 파일을 `archive/`로 이동 |
 | `sdd pr-watch <pr-number>` | PR merge 자동 감지 (30초 폴링, 60분 타임아웃) — merge 시 post-merge 절차 출력 |
 | `sdd run-test <cmd...>` | 테스트 결과 자동 기록 wrapper — exit 0 시 `sdd test passed` 자동 호출 |
@@ -532,7 +547,7 @@ sdd archive --keep=2
 | `check-plan-accept.sh` | Edit · Write | `warn` | Plan Accept 전 편집 경고 (turbo·auto 는 통과) |
 | `check-scope.sh` | Edit · Write + git pre-commit | `warn` | spec.md Proposed Changes 범위 밖 파일 경고 |
 | `check-test-passed.sh` | Bash | `warn` | 최근 테스트 통과 기록 없이 커밋 |
-| `check-commit-msg.sh` · `check-diff-size.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식 · 커밋 크기 · push 전 미완 체크박스 |
+| `check-commit-msg.sh` · `check-diff-size.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식·`fix` 커밋의 `원인:` 줄과 그 파일의 과거 버그 · 커밋 크기 · push 전 미완 체크박스 |
 | `check-staged-lint.sh` | git pre-commit | `warn` | staged 파일 선택적 lint |
 
 모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류.

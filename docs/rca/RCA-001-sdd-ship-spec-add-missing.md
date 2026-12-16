@@ -3,15 +3,17 @@ id: RCA-001
 type: failure-pattern
 date: 2026-05-15
 severity: medium
-status: active
+status: resolved
 sources:
   - archive/specs/spec-x-readme-refresh/walkthrough.md
   - archive/specs/spec-x-phase-16-define/walkthrough.md
+  - archive/specs/spec-20-01-director-switch/walkthrough.md
+  - archive/specs/spec-20-04-model-config-and-review/walkthrough.md
 linked:
   - "[[wiki/decisions]]"
   - "[[wiki/patterns]]"
   - "[[ADR-001]]"
-updated: 2026-05-27
+updated: 2026-12-16
 ---
 
 # RCA-001: sdd ship 이 spec/plan/task 산출물을 git add 하지 않음
@@ -19,6 +21,17 @@ updated: 2026-05-27
 ## 🔍 Symptom
 
 `sdd ship` 실행 후 spec.md / plan.md / task.md 가 ship commit 에 포함되지 않아 working tree 에 untracked 로 남는다. 사용자가 push 전 사후 `git add` + commit 을 별도로 수행해야 한다. 두 번 연속 (spec-x-readme-refresh, spec-x-phase-16-define) 확인된 운영 이슈.
+
+**발생 이력** (2026-12-16 보탬)
+
+| 날짜 | 근거 | 당시 처리 |
+|---|---|---|
+| 2026-05 | spec-x-readme-refresh | 사후 커밋 |
+| 2026-05 | spec-x-phase-16-define | 사후 커밋, 이 문서 작성 |
+| 2026-06 | spec-20-01 — 워커가 `task.md` 만 커밋하고 `spec.md`·`plan.md` 는 남김 | 사후 커밋. spec-20-03 이 **규약 문장**으로 "기획 산출물도 커밋 범위" 를 명시 |
+| 2026-06 | spec-20-04 — 규약을 넣은 직후, 이번엔 디렉터가 같은 파일을 남김 | ship 에서 수습 |
+
+2026-12-16 spec-x-hook-input-delivery 에서는 `sdd ship` 이 체크를 마친 `task.md` 를 넣지 않는 것을 미리 보고 ship 커밋을 직접 만들어 피했다(발생 아님).
 
 ## 🔁 Reproduction
 
@@ -45,7 +58,15 @@ ship 의 의미는 "spec 산출물 일괄 인도" 이고, 누락된 add 는 인�
 
 ## 🚧 Prevention
 
-별도 spec-x 후보 (본 RCA 의 *직접 fix* 는 본 spec scope 밖):
+> **2026-12-16 확인: 아래 "당시 적은 조치" 는 그때까지 코드에 들어가지 않았다.** backlog 와 wiki 에 "spec-17-01 로 해소" 라고 적혀 있었으나, spec-17-01 이 고친 것은 phase 표·큐의 *마커* 갱신이고 이 문제와 원인이 다르다.
+> 규약 문장(spec-20-03)으로 막으려 한 뒤에도 다시 났으므로 문장보다 위의 장치가 필요하다.
+
+- **막는 장치** (2026-12-16): 구조 + 테스트.
+  - 구조: `sources/bin/sdd` 의 `cmd_ship` 이 파일을 골라 넣지 않고 spec 디렉토리 전체를 커밋한다. 커밋이 hook 에 막히면 실패로 끝나고 상태를 바꾸지 않는다(전에는 막혀도 "완료" 라고 하고 phase 표를 `Merged` 로 바꿨다 — 같은 불변식을 어기는 다른 길).
+  - 테스트: `tests/test-sdd-ship-artifacts.sh` 가 ship 뒤 남은 산출물이 있으면 실패한다.
+- **남은 한계**: ship 뒤에 바뀌는 `backlog/phase-N.md`·`queue.md` 의 상태 표시는 spec 디렉토리 밖이라 별도 커밋이 필요하다.
+
+당시 적은 조치 (별도 spec-x 후보, 본 RCA 의 *직접 fix* 는 본 spec scope 밖):
 
 - `sdd ship` 의 git add 매트릭스 확장 — 활성 SPEC 디렉토리의 `spec.md`, `plan.md`, `task.md` 도 ship 시점에 자동 staging.
 - 매트릭스 확장 후 검증: 같은 시나리오 재현 → ship 후 `git status` 깔끔해야 한다.

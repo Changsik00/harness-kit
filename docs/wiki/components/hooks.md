@@ -52,7 +52,7 @@ updated: 2026-12-16
 | check-plan-accept | PreToolUse Edit·Write | warn | turbo·auto 는 통과. 허용 경로는 `_plan_accept_paths.sh` 공유 |
 | check-scope | PreToolUse Edit·Write + git pre-commit | warn | edit 모드는 turbo/auto 통과, commit 모드는 모드 무관 경고 |
 | check-test-passed | PreToolUse Bash | warn | 최근 테스트 PASS 기록 없으면 commit 알림 |
-| check-commit-msg / check-diff-size / check-task-checkbox | PreToolUse Bash | warn | 형식·크기·체크박스 |
+| check-commit-msg / check-diff-size / check-task-checkbox | PreToolUse Bash | warn | 형식(`fix` 는 `원인:` 줄과 그 파일의 과거 버그 안내, 항상 warn)·크기·체크박스 |
 | check-test-trust | git pre-commit | 경고만 | 모드 무관. 구현 변경에 테스트 동반했나/단언 있나 휴리스틱 |
 | check-staged-lint | git pre-commit | warn | |
 | pre-commit.sh | git pre-commit | **block (자체 로직)** | 활성 spec 이 있고 Plan Accept 전이면 whitelist 외 staged 파일 차단 |

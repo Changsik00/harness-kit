@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-(active phase 없음. `bin/sdd phase new <slug>` 로 시작)
+- **phase-32** — 외부 하네스 벤치마킹 도입 — 1 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -21,8 +21,12 @@
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
-- **`sdd ship` 이 spec-x 커밋 제목을 잘못 만들고 `task.md` 를 빠뜨림** (2026-12-16 spec-x-hook-input-delivery) — scope 를 앞 세 토막(`spec-x-hook`)으로 자른다. `task.md`·`spec.md` 누락은 RCA-001 과 같은 증상이라 함께 고친다
+- **`docs/wiki/patterns.md` 에 "신호" 와 날짜 붙은 사례 필드** (2026-12-16 phase-32 에서 이연) — "이제 될 겁니다" 처럼 멈춰야 할 순간의 말을 패턴마다 적는 형식. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 하지 않는다
+- **`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침** (2026-12-16 RCA-003 진단 중 발견, 지어낸 값으로 재현) — 예외 조건이 시크릿 이름 바로 뒤가 아니라 줄 안의 아무 `=` 뒤나 본다. 주석은 "계속 탐지된다" 고 적혀 있어 의도와 다르다
+- **`/hk-extend` 로 설치한 serena 가 세션마다 대시보드 탭을 엶** (2026-12-16) — 세션이 끝나면 남은 탭에 "Error loading configuration" 이 떠 고장처럼 보인다. `sources/bin/lib/extend.sh` 의 등록 명령에 `--open-web-dashboard false` 를 넣고, 이미 등록한 사용자에게는 전역 설정 `web_dashboard_open_on_launch: false` 를 안내한다
 - **`permissions.deny` 의 `Write(...)` 규칙을 Claude Code 가 쓰지 않음** (2026-12-16 같은 spec, Claude Code 2.1.347 시작 경고) — 파일 권한 검사는 `Edit(...)` 규칙만 본다. 같은 경로의 `Edit` 규칙이 함께 있어 보호는 유지되지만 시작할 때마다 경고가 나온다. fragment 에서 빼고 은퇴 목록에 등록
+- **`test-sdd-status-cross-check` 가 600초 넘게 멈춘 건** (phase-29, 1회) — "원격 fetch 대기로 추정" 이나 fixture 에 원격이 없어 추정이 틀렸을 수 있음. 다시 나면 원인 조사 (2026-12-15 spec-32-01 도그푸딩 대상에서 제외하며 기록)
+- ~~Claude Code 쪽 hook 이 명령을 받지 못해 조용히 통과함~~ → ✓ **해소** (2026-12-16 spec-x-hook-input-delivery #252, #253 — 0.23.1). 원인·장치는 RCA-002
 - ~~[spec-x 예정 — spec-30-03 후] update 가 키트 Stop·Notification hook 변경을 되돌림~~ → **phase-31 로 승격** → ✓ **해소** (2026-12-15 spec-31-03·31-04 — 키트 hook 명령 식별 + update 복원 단계 제거, 설정 초기화는 31-02. `tests/test-update-inplace.sh` 케이스 1·3·4) (2026-12-13, 방향 번복: 복원 목록 보완 → 키트 소유 영역 덮어쓰기, ADR-010 proposed). 원 기록 — `update.sh` 1a 가 `PreToolUse`·`SessionStart` 만 키트 키로 보고 나머지 이벤트를 사용자 hook 으로 백업 → `.hooks + $saved` 로 새 키트 위에 덮음. fragment 도 `Stop`·`Notification` 을 쓰므로 업데이트 전 배열이 이김(2026-12-13 scratch 설치로 재현). 영향: 키트가 이 이벤트에 hook 추가·변경 시 기존 사용자에 미전달(예: 0.17.0 `post-commit-verify`). 수정 방향: 키트 이벤트 키를 fragment 에서 읽어 판정 + stateful 회귀 테스트. **같은 원인 2건째**: update 가 `installed.json` 사용자 설정(`uxMode`·`precheck`, 코드상 `directorMode`·`extensions` 도)을 초기화 — install 이 덮어쓰고 update 가 복원하지 않음(2026-12-13 재현: uxMode text→interactive, precheck 소실). `harness.config.json` `models` 사용자 값도 같은 경로(코드 확인). (함께 묶기로 했던 문서의 옛 hook 경로는 2026-12-13 문서 정리에서 먼저 해소.) 상세 → `docs/wiki/components/install-update.md` §기술 부채. (2026-12-13 사용자 결정: spec-30-03 후 spec-x)
 - ~~update uninstall+install 모델의 in-place 리팩토링 (spec-15-01 P2, 기록 누락분)~~ → **phase-31 spec-31-04 으로 흡수** (2026-12-13) → ✓ **해소** (2026-12-15, update = install 재실행). 원 기록 — "OVERWRITE-then-restore 가 모든 보존 로직의 부담 원천" 이라며 별도 research 로 미뤄졌으나 어디에도 등록되지 않았던 항목. 2026-12-13 wiki 작성 중 발견해 등록
 
@@ -60,7 +64,7 @@
 
 **[phase-17 으로 promote 된 항목 — 처리 진행 중]**:
 - ~~접근성 개선~~ → phase-17 **spec-17-02** (accessibility-install-and-entry)
-- ~~sdd marker 버그 (W5/W10)~~ → ✓ **spec-17-01** 머지로 종식 (RCA-001 prevention)
+- ~~sdd marker 버그 (W5/W10)~~ → ✓ **spec-17-01** 머지로 종식 (RCA-001 은 다른 원인 — 2026-12-16 phase-32 FF 로 따로 해소)
 - ~~installed.json 캐시 (C3)~~ / ~~phase integration test (W2)~~ / ~~doctor 새 경로 (W6)~~ → phase-17 **spec-17-03** (internal-reliability-infra)
 - ~~§6.4 표현 (W1)~~ / ~~stale ADR 회귀 마커 (W3)~~ / ~~ADR 가이드 (W4)~~ / ~~CHANGELOG 정책 (W7)~~ → phase-17 **spec-17-04** (governance-test-coherence)
 - ~~sdd phase done title 버그~~ → ✓ **spec-17-01** 머지로 종식 (normalize)
@@ -70,7 +74,7 @@
 > 다음에 진행할 phase 를 자유롭게 메모합니다 (사람이 직접 편집).
 > 자동 갱신되지 않습니다 — Icebox 와 동일한 정책.
 
-- **phase-32** — 외부 하네스 벤치마킹 도입 (draft: [`phase-32.md`](phase-32.md)) — deepklarity/harness-kit 분석에서 `/hk-rca`(spec-32-01) + 경량 prove 리서치(spec-32-02). phase-31(update 재설계) 완료 후 `sdd phase activate phase-32`. (2026-12-13 사용자 결정 · 2026-12-14 순서 변경 — update 재설계를 먼저 하고 번호도 맞바꿈, 작성 당시 번호는 phase-31)
+- **(후보, 번호 미정) 하네스 효과 측정 — 경량 prove** — 키트 적용 전/후로 같은 과제를 실행해 결과가 나아지는지 비교하는 장치를 만들지 정하는 리서치(2026-12-16 phase-32 에서 이연). 먼저 답할 것: "전" 의 정의, 판정 방법(명령 exit code 만으로 충분한가), bash 3.2 + `claude -p` 로 되는가, 여러 spec 에 걸쳐 쌓이는 효과를 단발 시나리오가 잴 수 있는가, 비용 상한. 입력 → phase-32 문서의 spec-32-02 절
 - **(후보, 번호 미정) Claude Code plugin 배포 전환** — spec-31-01 판정 조건부 Go(2026-12-14). 키트 코드를 프로젝트 밖(plugin)으로 옮겨 머신 안 버전 분열·update 복사·자기 저장소 `cp` 를 원리적으로 없앰. 조건(입력): ① 권한은 `settings.json` 에 남음 ② git pre-commit 안정 경로 ③ 커맨드 `/<plugin>:<name>` ④ 거버넌스 본문의 `.harness-kit/` 경로 ⑤ 전환 비용(구조 재배치·기존 설치 이전·테스트 재작성·압축 뒤 재주입 실측). **착수 계기**: 여러 머신·팀 사용이 생기거나 phase-31 뒤에도 update 통증이 재발할 때. 근거 → `archive/specs/spec-31-01-delivery-model-research/spec.md` § 결과. (2026-12-14 사용자 결정: 복사 유지 + plugin 후속)
 
 ## ✅ 완료

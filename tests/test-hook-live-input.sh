@@ -67,11 +67,13 @@ docs(app): 첫 줄
 EOF
 )\""
 msg_ok "7-1 x·2·7 이 든 제목"            'git commit -m "feat(spec-x-foo): add 27 items"'
-msg_ok "7-2 작은따옴표"                  "git commit -m 'fix(spec-31-04): replace kit files'"
+msg_ok "7-2 작은따옴표"                  "git commit -m 'refactor(spec-31-04): replace kit files'"
 msg_ok "7-3 scope 없는 형식"             'git commit -m "chore: release 0.23.1"'
 msg_ok "7-4 -m 여러 개 (첫 번째가 제목)"  'git commit -q -m "fix(app): a" -m "원인: 설명 문단"'
 msg_ok "7-5 heredoc"                     "$HEREDOC"
 msg_ok "7-6 -am"                         'git add . && git commit -am "test(app): b"'
+bash_in "$F" "$(printf "git add a && git commit -q -F - <<'EOF'\nupdate stuff\n\nfeat(app): 본문\nEOF")"
+expect "7-6b -F - heredoc 의 제목도 읽음" "warn:메시지: update stuff"
 msg_ok "7-7 읽을 수 없는 메시지 (-F)"     'git commit -F msg.txt'
 msg_ok "7-8 읽을 수 없는 메시지 (변수)"   'git commit -m "$MSG"'
 msg_ok "7-9 Merge"                       'git commit -m "Merge branch a"'
