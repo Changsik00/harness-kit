@@ -110,6 +110,21 @@ run_hook warn "git -C /tmp/x reset --hard HEAD~1"; assert_quiet "W1-a: git -C <p
 run_hook warn "git rebase -i HEAD~3"; assert_quiet "W1-b: git rebase -i (대화형 rebase — --onto 만 감지하므로 미감지)"
 run_hook warn "rm -rf ./build"; assert_quiet "W1-c: rm -rf ./상대경로 (root/home/glob 타깃 아니라 미감지)"
 
+# ── 이어 쓴 명령의 인자를 섞어 읽지 않는다 (2026-12-16) ──
+# 이전에는 push·rm 과 위험 인자를 명령 전체에서 따로 찾아, 뒤 명령의 `+3`·`-f`·`/` 에 걸렸다.
+run_hook warn "git push -u origin a; tail -n +3 b.md"; assert_quiet "S1: push 뒤 명령의 +3"
+run_hook warn "git push -u origin a 2>&1 | tail -n +3"; assert_quiet "S2: push 를 받는 파이프의 +3"
+run_hook warn "git push && tail -f log.txt"; assert_quiet "S3: push 뒤 명령의 -f"
+run_hook warn "rm -rf ./build; ls /"; assert_quiet "S4: rm 뒤 명령의 /"
+run_hook warn "$(printf 'rm -rf ./build\ncp a ~')"; assert_quiet "S5: rm 다음 줄의 ~"
+# 여전히 잡아야 하는 것
+run_hook warn "git add . && git push --force origin a"; assert_warn "S6: 이어 쓴 push --force"
+run_hook warn "cd a; git push origin +main | cat"; assert_warn "S7: 이어 쓴 push +refspec"
+run_hook warn "$(printf 'git push origin a \\\n  --force')"; assert_warn "S8: 줄 끝 \\ 로 나눈 --force"
+run_hook warn "cd /tmp && rm -rf *"; assert_warn "S9: 이어 쓴 rm -rf *"
+run_hook warn "$(printf 'rm -rf \\\n  /')"; assert_warn "S10: 줄 끝 \\ 로 나눈 rm -rf /"
+run_hook warn "find / -name x | xargs rm -rf"; assert_warn "S11: 파이프로 받은 rm -rf"
+
 # T10: block 모드 → exit 2
 run_hook block "git push --force"
 if [ "$_rc" -eq 2 ] && echo "$_out" | grep -q "hook:block"; then

@@ -71,6 +71,8 @@ updated: 2026-12-16
 
 - settings 의 명령은 `"$CLAUDE_PROJECT_DIR"/.harness-kit/…` 로 등록한다. exit 0 의 stderr 는 모델에 보이지 않는다.
 - `git commit`·`push` 는 `hook_has_git` 으로 찾는다. `&&`·`||`·`;`·줄바꿈 뒤도 보지만 파이프 뒤, `git -C`, 앞에 변수를 붙인 명령(`HARNESS_HOOK_MODE=off git commit` — 문서화된 우회)은 보지 않는다.
+- check-branch 는 같은 명령 안의 `cd` 와 `git checkout`·`switch` 를 따라가 판정한다. 옮긴 위치나 브랜치 이름이 변수라 알 수 없으면 통과한다.
+- check-irreversible 의 force push 와 `rm -rf` 는 위험 인자를 그 명령의 구간 안에서만 찾는다. 따옴표나 heredoc 안의 글자는 구분하지 못해 걸릴 수 있다(수용).
 - hook 테스트는 `tests/lib/hook-input.sh` 로 부른다. 다른 방식으로 입력을 넣는 길은 만들지 않는다([[RCA-002]]).
 
 ### 강제 수준 분류 (2026-10-22 처분)
@@ -109,6 +111,7 @@ updated: 2026-12-16
 | 2026-06-22 (0.20.0, phase-25) | check-askquestion-auto (block), 비가역 2층 모델·모드 차등, test-trust | **전제 번복**: "AskUserQuestion 은 hook 으로 못 막는다"(24-04)를 공식문서+라이브 spike 로 반증 — spec-25-01. **방침 번복**: "warn 1주 후 block 승격" → "모드 차등(auto=block, attended=warn)" — spec-25-04 후속 |
 | 2026-07-05 (0.21.0) | 모드 불명 시 block(fail-safe) 통일, 우회 변형 경계를 테스트로 고정 | phase-26 W1/W2 |
 | 2026-12-16 | 입력: 환경변수 → stdin JSON. 등록 경로: 상대 → `$CLAUDE_PROJECT_DIR`. warn: stderr → `additionalContext`. git 명령 감지를 복합 명령까지 | 첫 버전부터 PreToolUse hook 9개가 실제로는 동작하지 않았음 — spec-x-hook-input-delivery, [[RCA-002]] |
+| 2026-12-16 | 이어 쓴 명령 판정 보정: 브랜치 이동 추적, 위험 인자를 구간 안에서만 검색 | hook 이 실제로 동작하자 드러남. `git checkout -b x && git commit` 을 막고 `git push; tail -n +3` 을 force push 로 봤다 (FF) |
 
 ## 반복·미결
 

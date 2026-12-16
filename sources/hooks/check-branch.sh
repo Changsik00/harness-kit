@@ -23,9 +23,45 @@ _protected_branch() {
   [ -d "$top/.harness-kit" ] || return 1
   git -C "$1" rev-parse -q --verify HEAD >/dev/null 2>&1 || return 1
   b="$(git -C "$1" branch --show-current 2>/dev/null)"
+  [ "$top" = "$sw_top" ] && b="$sw_branch"
   case "$b" in main|master) printf '%s' "$b"; return 0 ;; esac
   return 1
 }
+
+# checkout·switch 구간이 옮겨 갈 브랜치를 출력하고 0. 파일 되돌리기거나 실패할 이동이면 1.
+# 이름을 알 수 없으면(변수) "?" — cd 와 같이 검사하지 않는 쪽이다.
+_switch_target() (
+  set -f
+  at="$1"
+  # shellcheck disable=SC2086
+  set -- $2
+  shift 2
+  create=""; name=""
+  for tok; do
+    tok="${tok//[\"\']/}"
+    case "$tok" in
+      "|"|"&"|"#"*|*">"*) break ;;
+      --) return 1 ;;
+      -b|-c|--create|--orphan) create=new ;;
+      -B|-C|--force-create) create=force ;;
+      -) name="$(git -C "$at" rev-parse --abbrev-ref '@{-1}' 2>/dev/null)" ;;
+      -*) ;;
+      *) if [ -z "$name" ]; then name="$tok"; elif [ -z "$create" ]; then return 1; fi ;;
+    esac
+  done
+  case "$name" in
+    "") return 1 ;;
+    *'$'*|*'`'*) echo "?"; return 0 ;;
+  esac
+  exists=0
+  git -C "$at" show-ref -q --verify "refs/heads/$name" && exists=1
+  case "$create" in
+    new)   [ "$exists" = 0 ] || return 1 ;;
+    force) ;;
+    *)     [ "$exists" = 1 ] || git -C "$at" show-ref -q --verify "refs/remotes/origin/$name" || return 1 ;;
+  esac
+  printf '%s\n' "$name"
+)
 
 # push 구간이 main 을 올리면 0. 대상이 명시됐고 main·master·HEAD 가 아니면(태그, 다른 브랜치) 1.
 _push_hits_main() (
@@ -54,8 +90,10 @@ _push_hits_main() (
   return 0
 )
 
-# 구간을 앞에서부터 따라가며 cd 로 옮긴 폴더를 추적한다. 변수 등으로 위치를 알 수 없으면 검사하지 않는다.
+# 구간을 앞에서부터 따라가며 cd 로 옮긴 폴더와 checkout·switch 로 옮긴 브랜치를 추적한다.
+# 변수 등으로 위치를 알 수 없으면 검사하지 않는다.
 dir="$PWD"
+sw_top=""; sw_branch=""       # 이 명령 안에서 브랜치를 옮긴 저장소와 그 브랜치
 while IFS= read -r seg; do
   seg="${seg#"${seg%%[!([:space:]]*}"}"       # 앞 공백과 여는 괄호 제거
   if [[ "$seg" =~ ^cd([[:space:]]+(.*))?$ ]]; then
@@ -73,6 +111,12 @@ while IFS= read -r seg; do
     continue
   fi
   [ -n "$dir" ] || continue
+  if [[ "$seg" =~ ^git[[:space:]]+(checkout|switch)[[:space:]] ]]; then
+    if to="$(_switch_target "$dir" "$seg")"; then
+      sw_branch="$to"; sw_top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || true)"
+    fi
+    continue
+  fi
   [[ "$seg" =~ ^git[[:space:]]+(commit|push)([^A-Za-z0-9_-]|$) ]] || continue
   if [ "${BASH_REMATCH[1]}" = "push" ]; then _push_hits_main "$seg" || continue; fi
   branch="$(_protected_branch "$dir")" || continue
