@@ -5,7 +5,7 @@
 
 ## Pre-flight
 
-- [ ] 선행: hook 입력 버그 수정 머지 (별도 spec-x)
+- [x] 선행: hook 입력 버그 수정 머지 (#252, #253 — 0.23.1)
 - [ ] Plan Accept
 
 ---

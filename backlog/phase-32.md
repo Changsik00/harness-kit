@@ -60,7 +60,7 @@
   - 2026-05-15 spec-16-01 에서 뺀 `/hk-rca` 는 양식 생성기였다. 이번 것은 진단 절차라 이유가 다르다.
   - 진단 뒤 멈추고 사용자가 작업 크기를 고른다(constitution §5.3). 멈춤 전에는 production 코드를 고치지 않는다.
   - 저쪽에서 가져오는 것: pass/fail 루프부터 만들기, 순위 있는 가설, 임시 로그 접두, "두 번째 마찰은 구조를 고치라는 뜻". 우리 문장으로 다시 쓰고 출처를 적는다(phase-FF `attribution` 흡수).
-- **선행**: hook 입력 버그 수정 (별도 spec-x — `backlog/queue.md` Icebox)
+- **선행**: hook 입력 버그 수정 — 완료 (2026-12-16, 0.23.1, `RCA-002`)
 - **참조**: 저쪽 `harness-kit/kit/skills/debugging/hk-rca/SKILL.md`, `docs/patterns/second-friction-structural-fix.md` · 우리 `sources/templates/rca.md`, `docs/rca/RCA-001-*`
 - **연관 모듈**: `sources/governance/agent.md` §10, `sources/templates/rca.md`, `sources/hooks/check-commit-msg.sh`, `sources/bin/sdd`, `sources/commands/`, `tests/`, `README.md`, `docs/wiki/`
 
