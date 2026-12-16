@@ -25,6 +25,7 @@
 - **[phase-32 phase-FF] RCA-003 막는 장치** — 설치 결과 전체를 커밋하는 테스트(기본, `--no-gitignore`) + hook 주석 문구 수정 → GitHub #241 닫기
 - **[phase-32 phase-FF] RCA-004 막는 장치** — 셸 스크립트에서 중괄호 없는 변수 바로 뒤에 비ASCII 글자가 오면 실패하는 테스트
 - **`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침** (2026-12-16 RCA-003 진단 중 발견, 지어낸 값으로 재현) — 예외 조건이 시크릿 이름 바로 뒤가 아니라 줄 안의 아무 `=` 뒤나 본다. 주석은 "계속 탐지된다" 고 적혀 있어 의도와 다르다
+- **`/hk-extend` 로 설치한 serena 가 세션마다 대시보드 탭을 엶** (2026-12-16) — 세션이 끝나면 남은 탭에 "Error loading configuration" 이 떠 고장처럼 보인다. `sources/bin/lib/extend.sh` 의 등록 명령에 `--open-web-dashboard false` 를 넣고, 이미 등록한 사용자에게는 전역 설정 `web_dashboard_open_on_launch: false` 를 안내한다
 - **`permissions.deny` 의 `Write(...)` 규칙을 Claude Code 가 쓰지 않음** (2026-12-16 같은 spec, Claude Code 2.1.347 시작 경고) — 파일 권한 검사는 `Edit(...)` 규칙만 본다. 같은 경로의 `Edit` 규칙이 함께 있어 보호는 유지되지만 시작할 때마다 경고가 나온다. fragment 에서 빼고 은퇴 목록에 등록
 - **`test-sdd-status-cross-check` 가 600초 넘게 멈춘 건** (phase-29, 1회) — "원격 fetch 대기로 추정" 이나 fixture 에 원격이 없어 추정이 틀렸을 수 있음. 다시 나면 원인 조사 (2026-12-15 spec-32-01 도그푸딩 대상에서 제외하며 기록)
 - ~~Claude Code 쪽 hook 이 명령을 받지 못해 조용히 통과함~~ → ✓ **해소** (2026-12-16 spec-x-hook-input-delivery #252, #253 — 0.23.1). 원인·장치는 RCA-002
