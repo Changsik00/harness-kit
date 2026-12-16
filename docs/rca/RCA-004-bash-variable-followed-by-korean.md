@@ -3,7 +3,7 @@ id: RCA-004
 type: failure-pattern
 date: 2026-12-16
 severity: medium
-status: active
+status: resolved
 sources:
   - archive/specs/spec-31-04-update-inplace/walkthrough.md
   - specs/spec-32-01-hk-rca/walkthrough.md
@@ -47,7 +47,7 @@ bash 3.2 는 UTF-8 로캘에서 한글의 첫 바이트를 변수 이름에 쓸 
 
 ## 🚧 Prevention
 
-- **막는 장치**: 아직 없음 → `backlog/queue.md`. 후보는 테스트 — 저장소의 셸 스크립트를 모두 훑어, 중괄호 없는 변수 바로 뒤에 비ASCII 글자가 오는 줄이 있으면 실패한다. 실행되지 않는 분기도 잡는다. 2026-12-16 에 같은 방식으로 훑은 결과는 0건이다.
+- **막는 장치** (2026-12-16): 테스트 `tests/test-shell-var-nonascii.sh`. 저장소의 셸 스크립트를 모두 훑어(archive 제외), 중괄호 없는 변수 바로 뒤에 비ASCII 글자가 오는 줄이 있으면 실패한다. 실행되지 않는 분기도 잡는다. 두 번의 버그를 일부러 되돌려 넣어 모두 실패하는 것을 확인했다.
 - **남은 한계**: 문자열 검사라 `eval` 로 만든 코드는 보지 못한다.
 
 ## 🔗 Related
