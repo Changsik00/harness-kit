@@ -68,6 +68,29 @@ for c in 'git commit -m "feat(app): a"' 'git commit -m "docs(app): fix: 오타"'
   has_no "5 침묵: $c" "$(seen "$c")" "$NOTE"
 done
 
+echo "▶ 규약과 템플릿"
+S10="$(awk '/^## 10\. /{p=1} /^## 11\. /{p=0} p' "$ROOT/sources/governance/agent.md")"
+has "6-1 기록: fix 커밋의 원인 줄"        "$S10" '`원인:'
+has "6-2 알아채기: 고치기 전에 과거 검색"  "$S10" "git log --grep='원인:'"
+has "6-3 올리는 기준 ① 두 번째"           "$S10" "2nd time"
+has "6-4 올리는 기준 ② 사용자 요청"       "$S10" "User asks"
+has "6-5 올리는 기준 ③ 손실"              "$S10" "lost"
+has "6-6 닫기: 막는 장치가 들어간 뒤"      "$S10" "only after a guard is in the repo"
+order="$(printf '%s' "$S10" | tr '\n' ' ' | grep -oE 'structure.*test or hook.*default.*rule text' || true)"
+[ -n "$order" ] && ok "6-7 장치 순서: 구조 → 테스트·hook → 기본값 → 규약" || fail "6-7 장치 순서 없음"
+has "6-8 진단 커맨드 안내"                "$S10" "/hk-rca"
+has_no "6-9 옛 문장 없음"                 "$S10" "no dedicated slash command"
+words="$(cat "$ROOT/sources/governance/constitution.md" "$ROOT/sources/governance/agent.md" | wc -w | tr -d ' ')"
+[ "$words" -le 7894 ] && ok "6-10 거버넌스 단어 수 $words (7,894 이하)" || fail "6-10 거버넌스 단어 수 $words > 7894"
+
+TPL="$(cat "$ROOT/sources/templates/rca.md")"
+has "7-1 템플릿: 발생 이력"               "$TPL" "**발생 이력**"
+has "7-2 템플릿: 막는 장치"               "$TPL" "**막는 장치**"
+has "7-3 템플릿: 장치의 경로"             "$TPL" "경로"
+cp "$ROOT/sources/templates/rca.md" "$P/docs/rca/RCA-005-from-template.md"
+has "7-4 템플릿 그대로 만든 문서가 미해결로 보임" "$(status_of "$P")" "RCA-005"
+rm -f "$P/docs/rca/RCA-005-from-template.md"
+
 echo ""
 echo "  결과: PASS=$PASS  FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

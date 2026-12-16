@@ -38,10 +38,10 @@
 
 ## Task 3: 규약과 템플릿 (쓰임 정의)
 
-- [ ] 케이스 6~7 추가 → Fail 확인
-- [ ] `agent.md` §10 개정 (단어 수 7,894 이하), `rca.md` 템플릿 개정, 설치본 동기화
-- [ ] `test-rca-flow`·`test-governance-dedup`·`test-director-protocol` → Pass 확인
-- [ ] Commit: `docs(spec-32-01): define rca as a card closed by a guard`
+- [x] 케이스 6~7 추가 → Fail 확인
+- [x] `agent.md` §10 개정 (단어 수 7,894 이하), `rca.md` 템플릿 개정, 설치본 동기화
+- [x] `test-rca-flow`·`test-governance-dedup`·`test-director-protocol` → Pass 확인
+- [x] Commit: `docs(spec-32-01): define rca as a card closed by a guard`
 
 ---
 
