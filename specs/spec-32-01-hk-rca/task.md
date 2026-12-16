@@ -63,11 +63,11 @@
 
 ## Task 6: 도그푸딩
 
-- [ ] `/hk-rca` 로 `check-secrets` 오탐(#241) 진단 → RCA 초안, 사용자 확인
-- [ ] `RCA-001` 발생 이력·미이행 기록, `docs/wiki/threads.md`·`components/sdd-cli.md`·`backlog/queue.md` 정정, `docs/wiki/index.md` 목록
-- [ ] `sdd status` 에 미해결 2건이 보이는지 확인
-- [ ] 드러난 문제로 커맨드·규약 보정
-- [ ] Commit: `docs(spec-32-01): track recurring bugs as open rca`
+- [x] `/hk-rca` 로 `check-secrets` 오탐(#241) 진단 → RCA 초안, 사용자 확인
+- [x] `RCA-001` 발생 이력·미이행 기록, `docs/wiki/threads.md`·`components/sdd-cli.md`·`backlog/queue.md` 정정, `docs/wiki/index.md` 목록
+- [x] `sdd status` 에 미해결 RCA(001·003·004)가 보이는지 확인
+- [x] 드러난 문제로 커맨드·규약 보정
+- [x] Commit: `docs(spec-32-01): track recurring bugs as open rca`
 
 ---
 

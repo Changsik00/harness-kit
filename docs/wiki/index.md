@@ -53,8 +53,10 @@ updated: 2026-12-15
 
 | ID | 제목 | type | 날짜 | 상태 |
 |---|---|---|---|---|
-| [[RCA-001]] | sdd ship이 spec/plan/task를 git add 안 함 | failure-pattern | 2026-05-15 | active |
+| [[RCA-001]] | sdd ship이 spec/plan/task를 git add 안 함 (4회) | failure-pattern | 2026-05-15 | active |
 | [[RCA-002]] | Claude Code hook 이 입력을 받지 못해 조용히 통과함 | failure-pattern | 2026-12-16 | resolved |
+| [[RCA-003]] | 키트를 설치한 직후의 커밋을 check-secrets 가 막음 | failure-pattern | 2026-12-16 | active |
+| [[RCA-004]] | 변수 바로 뒤에 한글이 오면 macOS bash 가 변수 이름으로 읽어 죽음 | failure-pattern | 2026-12-16 | active |
 
 ## 빠른 참조
 
