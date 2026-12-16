@@ -111,9 +111,14 @@ hook_state() {
 }
 
 # 명령을 &&, ||, ;, 줄바꿈에서 나눠 한 줄씩 출력. 따옴표 안의 구분자도 나눈다(휴리스틱).
+# 줄 끝이 \ 면 다음 줄과 이어진 한 명령이다.
 # 파이프(|)는 나누지 않는다 — grep 패턴의 \| 를 명령으로 잘못 본다.
 hook_segments() {
-  printf '%s\n' "$1" | awk '{ gsub(/&&|\|\||;/, "\n"); print }'
+  printf '%s\n' "$1" | awk '{
+    cont = sub(/\\$/, " ")
+    gsub(/&&|\|\||;/, "\n")
+    printf "%s%s", $0, (cont ? "" : "\n")
+  }'
 }
 
 # 명령 안에 `git <하위명령>` 실행이 있으면 0. 예: hook_has_git "commit|push" "$cmd"

@@ -44,11 +44,15 @@ cmd="$(hook_tool_input command)"
 
 reason=""
 
+# 위험 인자는 그 명령의 구간 안에서만 찾는다. 전체에서 찾으면 `git push …; tail -n +3 f` 를 force push 로 본다.
+segs="$(hook_segments "$cmd")"
+
 # ① force push (--force / -f / refspec '+' 강제) — --force-with-lease 는 narrow 하게 제외
-if echo "$cmd" | grep -qE 'git[[:space:]].*\bpush\b'; then
-  if echo "$cmd" | grep -qE '(\-\-force([[:space:]]|$)|[[:space:]]\-f([[:space:]]|$))'; then
+push="$(printf '%s\n' "$segs" | grep -oE 'git[[:space:]][^|]*\bpush\b[^|]*' || true)"
+if [ -n "$push" ]; then
+  if echo "$push" | grep -qE '(\-\-force([[:space:]]|$)|[[:space:]]\-f([[:space:]]|$))'; then
     reason="force push (히스토리 비가역 덮어쓰기)"
-  elif echo "$cmd" | grep -qE '[[:space:]]\+[A-Za-z0-9_./-]+(:[A-Za-z0-9_./-]+)?([[:space:]]|$)'; then
+  elif echo "$push" | grep -qE '[[:space:]]\+[A-Za-z0-9_./-]+(:[A-Za-z0-9_./-]+)?([[:space:]]|$)'; then
     reason="force push (refspec '+' 강제 갱신)"
   fi
 fi
@@ -58,10 +62,10 @@ if [ -z "$reason" ] && echo "$cmd" | grep -qE 'git[[:space:]]+filter-(branch|rep
   reason="git history rewrite (filter-branch/repo)"
 fi
 
-# ③ 광범위 삭제: rm -rf 의 root/home/glob 타깃
-if [ -z "$reason" ] && \
-   echo "$cmd" | grep -qE '\brm\b[[:space:]]+(-[A-Za-z]*r[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*r[A-Za-z]*|-r[[:space:]]+-f|-f[[:space:]]+-r)'; then
-  if echo "$cmd" | grep -qE '[[:space:]](/|~|\*|/\*|~/?\*?)([[:space:]]|$)'; then
+# ③ 광범위 삭제: rm -rf 의 root/home/glob 타깃. 파이프 앞(`find / … | xargs rm -rf`)까지 같은 구간으로 본다.
+if [ -z "$reason" ]; then
+  rmrf="$(printf '%s\n' "$segs" | grep -E '\brm\b[[:space:]]+(-[A-Za-z]*r[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*r[A-Za-z]*|-r[[:space:]]+-f|-f[[:space:]]+-r)' || true)"
+  if [ -n "$rmrf" ] && echo "$rmrf" | grep -qE '[[:space:]](/|~|\*|/\*|~/?\*?)([[:space:]]|$)'; then
     reason="광범위 파일 삭제 (rm -rf 의 root/home/glob 타깃)"
   fi
 fi
