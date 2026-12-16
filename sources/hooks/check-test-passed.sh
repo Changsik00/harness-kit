@@ -20,7 +20,7 @@ cmd="$(hook_tool_input command)"
 [ -z "$cmd" ] && exit 0
 
 # git commit 만 검사 (push 는 다른 hook 또는 hand-off 가 책임)
-echo "$cmd" | grep -qE '^[[:space:]]*git[[:space:]]+commit\b' || exit 0
+hook_has_git commit "$cmd" || exit 0
 
 # docs / chore 만 단독으로 커밋하는 경우는 면제 (test 없는 commit 합법화)
 if echo "$cmd" | grep -qE '\b(docs|chore|style)\([^)]*\):'; then

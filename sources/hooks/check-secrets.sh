@@ -19,9 +19,7 @@ hook_resolve_mode "SECRETS" "block"
 cmd="$(hook_tool_input command)"
 if [ -n "$cmd" ]; then
   # Claude Code 모드 — git commit 명령만 검사
-  if ! echo "$cmd" | grep -qE '^[[:space:]]*git[[:space:]]+commit\b'; then
-    exit 0
-  fi
+  hook_has_git commit "$cmd" || exit 0
 elif [ "${HARNESS_GIT_HOOK_MODE:-0}" = "1" ]; then
   # pre-commit.sh 에서 호출 (직접 commit 모드) — 명령어 매칭 불필요
   :

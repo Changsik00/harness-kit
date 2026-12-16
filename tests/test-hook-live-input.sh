@@ -54,6 +54,10 @@ bash_in "$F" "git status";               expect "1-2 auto + git status" silent
 state "$F" '.mode = "governed"'
 bash_in "$F" "git reset --hard HEAD~1";  expect "1-3 governed + reset --hard" "warn:비가역"
 
+long="git reset --hard $(printf 'x%.0s' $(seq 1 5000))"
+bash_in "$F" "$long";                    expect "1-4 긴 명령도 경고" "warn:비가역"
+[ "${#HK_SEEN}" -lt 1200 ] && ok "1-5 긴 명령을 대화에 통째로 되돌려 보내지 않음 (${#HK_SEEN}자)" || fail "1-5 경고 길이 ${#HK_SEEN}자"
+
 echo "▶ 9. Plan Accept 전 편집 안내가 모델에 보인다"
 state "$F" '.spec = "spec-x-demo" | .planAccepted = false'
 run_registered "$F" Edit file_path "$F/src/app.ts";   expect "9-1 절대경로 production 파일" "warn:Plan Accept"
@@ -81,6 +85,53 @@ left="$(cd "$F" && printf 'KEEP\n' | { HARNESS_GIT_HOOK_MODE=1 bash "$F/.harness
 echo 'echo 1' > "$F/impl.sh"; git -C "$F" add impl.sh
 out="$(git -C "$F" commit -q -m "test: precommit output" 2>&1)"
 printf '%s' "$out" | grep -q hookSpecificOutput && fail "10-4 git commit 출력에 JSON 이 섞임" || ok "10-4 git commit 출력에 JSON 없음"
+
+echo "▶ 2. main 직접 커밋 차단"
+M="$(make_fixture)"; CLEAN+=("$M")
+git -C "$M" branch -M main
+state "$M" '.lastTestPass = (now | todate)'
+bash_in "$M" 'git commit -m "feat(app): a"';   expect "2-1 main 에서 commit" block
+bash_in "$M" 'git status && git log -1';     expect "2-2 main 에서 읽기 명령" silent
+git -C "$M" checkout -q -b feature-y
+bash_in "$M" 'git commit -m "feat(app): a"';   expect "2-3 기능 브랜치에서 commit" silent
+git -C "$M" checkout -q main
+
+echo "▶ 4. 복합 명령 안의 git commit"
+C='git commit -m "feat(app): a"'
+mkdir -p "$M/apps"
+bash_in "$M" "git add . && $C";              expect "4-1 git add . && git commit" block
+bash_in "$M" "cd $M && $C";                  expect "4-2 cd <프로젝트> && git commit" block
+bash_in "$M" "sed -i '' s/a/b/ x.md; $C";    expect "4-3 ; 뒤의 git commit" block
+bash_in "$M" "echo hi
+$C";                                         expect "4-4 줄바꿈 뒤의 git commit" block
+bash_in "$M" "$C" "$M/apps";                 expect "4-5 하위 폴더에서 commit" block
+bash_in "$M" "HARNESS_HOOK_MODE=off $C";     expect "4-6 문서화된 우회" silent
+bash_in "$M" "git -C . commit -m x";         expect "4-7 git -C (의도적 미감지)" silent
+bash_in "$M" "git commit-graph verify";      expect "4-8 git commit-graph" silent
+bash_in "$M" 'grep -n "git add\|git commit" a.md'; expect "4-9 글자로만 들어간 git commit" silent
+
+echo "▶ 5. main 에서 push"
+bash_in "$M" "git push";                          expect "5-1 git push" block
+bash_in "$M" "git push origin main";              expect "5-2 git push origin main" block
+bash_in "$M" "git push -u origin HEAD";           expect "5-3 git push -u origin HEAD" block
+bash_in "$M" "git push origin feature-y:main";    expect "5-4 다른 브랜치를 main 으로" block
+bash_in "$M" "git push origin v1.0.0";            expect "5-5 태그" silent
+bash_in "$M" "git tag -a v1.0.0 -m x && git push -q origin v1.0.0 2>&1 | tail -1"; expect "5-6 태그 + 리디렉션" silent
+bash_in "$M" "git push --tags";                   expect "5-7 --tags" silent
+bash_in "$M" "git push -u origin feature-y";      expect "5-8 다른 브랜치" silent
+
+echo "▶ 6. 막으면 안 되는 저장소"
+N_BASE="$(mktemp -d)"; CLEAN+=("$N_BASE"); N="$N_BASE/new"; mkdir -p "$N"
+git -C "$N" init -q; git -C "$N" symbolic-ref HEAD refs/heads/main
+bash "$ROOT/install.sh" --yes "$N" >/dev/null 2>&1
+state "$N" '.lastTestPass = (now | todate)'
+bash_in "$N" "$C";                           expect "6-1 첫 커밋 전의 main" silent
+P2="$N_BASE/plain"; mkdir -p "$P2"; git -C "$P2" init -q; git -C "$P2" symbolic-ref HEAD refs/heads/main
+git -C "$P2" -c user.email=t@l -c user.name=t commit -q --allow-empty -m init
+bash_in "$M" "cd $P2 && $C";                 expect "6-2 cd 로 키트 없는 저장소" silent
+bash_in "$M" "(cd $P2 && $C)";               expect "6-3 (cd … && git commit)" silent
+bash_in "$M" "$C" "$P2";                     expect "6-4 세션이 키트 없는 저장소에 있음" silent
+bash_in "$M" 'T=$(mktemp -d); cd "$T" && git init && '"$C"; expect "6-5 cd 위치를 알 수 없음" silent
 
 echo "▶ 3. 하위 폴더와 공백이 든 경로에서도 동작한다"
 state "$F" '.mode = "auto"'

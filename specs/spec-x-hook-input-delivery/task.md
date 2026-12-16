@@ -38,10 +38,10 @@
 
 ## Task 4: git 명령 감지와 main 차단
 
-- [ ] 케이스 2·4·5·6 → Fail 확인
-- [ ] `_lib.sh` 감지 헬퍼, `check-branch.sh`, 나머지 hook 5개 적용
-- [ ] Pass 확인, 설치본 동기화
-- [ ] Commit: `fix(spec-x-hook-input-delivery): detect git commands in compound commands`
+- [x] 케이스 2·4·5·6 → Fail 확인
+- [x] `_lib.sh` 감지 헬퍼, `check-branch.sh`, 나머지 hook 5개 적용
+- [x] Pass 확인, 설치본 동기화
+- [x] Commit: `fix(spec-x-hook-input-delivery): detect git commands in compound commands`
 
 ---
 

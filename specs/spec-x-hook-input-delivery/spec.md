@@ -53,7 +53,7 @@
 
 1. **입력**: `hook_tool_input` 이 stdin JSON 의 `.tool_input` 에서 읽는다. 환경변수 입력은 없앤다 — 두 방식이 남으면 테스트가 다시 실제와 어긋난다. git hook 모드(`HARNESS_GIT_HOOK_MODE=1`)와 터미널 입력에서는 stdin 을 읽지 않아 멈추지 않는다.
 2. **경로**: fragment 의 키트 명령을 모두 `"$CLAUDE_PROJECT_DIR"/.harness-kit/…` 로 등록한다. 공백이 든 경로에서도 동작한다. `_lib.sh` 의 `HARNESS_ROOT` 는 Claude Code 에서 부르면 `$CLAUDE_PROJECT_DIR`, git hook 이면 지금처럼 현재 폴더다. 기존 설치는 update 로 교체되고 옛 명령이 중복으로 남지 않는다.
-3. **출력**: warn 은 종료 코드 0 과 함께 `hookSpecificOutput.additionalContext` 로 내용을 보낸다. git hook 모드는 지금처럼 stderr 다. 차단은 지금처럼 exit 2 + stderr 다.
+3. **출력**: warn 은 종료 코드 0 과 함께 `hookSpecificOutput.additionalContext` 로 내용을 보낸다. git hook 모드는 지금처럼 stderr 다. 차단은 지금처럼 exit 2 + stderr 다. 긴 항목(실행한 명령 등)은 300자에서 자른다 — 경고가 대화를 차지하지 않게 (구현 중 발견).
 4. **git 명령 감지**: `git commit`·`git push` 를 명령 시작뿐 아니라 `&&`·`||`·`;`·줄바꿈 뒤에서도 감지한다. 공통 헬퍼 하나로 만들어 hook 6개가 같이 쓴다.
    - 문서화된 우회 `HARNESS_HOOK_MODE=off git commit …` 와 의도적 미감지인 `git -C` 는 그대로 통과한다.
 5. **check-branch**

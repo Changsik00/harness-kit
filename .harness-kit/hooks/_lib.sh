@@ -65,9 +65,16 @@ HARNESS_STATE_FILE="$HARNESS_ROOT/.claude/state/current.json"
 # 위반 신호: warn 모드면 0 (통과), block 모드면 2 (차단)
 # exit 0 의 stderr 는 모델에 보이지 않는다. warn 은 같은 내용을 additionalContext 로도 보낸다
 # (exit 2 의 stderr 는 모델에 보인다). git hook 은 stderr 가 그대로 git 출력에 나온다.
+# 모델에 보이는 글은 대화를 차지하므로 항목마다 300자에서 자른다 (실행한 명령이 통째로 들어오는 경우).
 hook_violation() {
   local title="$1"; shift
   local mode="${HARNESS_HOOK_MODE:-warn}" line text
+  local -a lines
+  lines=()
+  for line in "$@"; do
+    [ "${#line}" -gt 300 ] && line="${line:0:300}… (생략)"
+    lines+=("$line")
+  done
 
   case "$mode" in
     block)
@@ -78,7 +85,7 @@ hook_violation() {
       ;;
   esac
 
-  for line in "$@"; do
+  for line in ${lines[@]+"${lines[@]}"}; do
     echo "${HC_DIM}   $line${HC_RST}" >&2
   done
   echo "${HC_DIM}   (mode=$mode — 전환: HARNESS_HOOK_MODE=block 또는 HARNESS_HOOK_MODE_{HOOK}=block)${HC_RST}" >&2
@@ -88,7 +95,7 @@ hook_violation() {
   fi
   if [ "${HARNESS_GIT_HOOK_MODE:-0}" != "1" ]; then
     text="[hook:warn] $title"
-    for line in "$@"; do text="$text"$'\n'"  $line"; done
+    for line in ${lines[@]+"${lines[@]}"}; do text="$text"$'\n'"  $line"; done
     jq -nc --arg t "$text" \
       '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $t}}' 2>/dev/null || true
   fi
@@ -103,9 +110,16 @@ hook_state() {
   fi
 }
 
-# 현재 git branch (없으면 빈 문자열)
-hook_branch() {
-  git -C "$HARNESS_ROOT" branch --show-current 2>/dev/null || echo ""
+# 명령을 &&, ||, ;, 줄바꿈에서 나눠 한 줄씩 출력. 따옴표 안의 구분자도 나눈다(휴리스틱).
+# 파이프(|)는 나누지 않는다 — grep 패턴의 \| 를 명령으로 잘못 본다.
+hook_segments() {
+  printf '%s\n' "$1" | awk '{ gsub(/&&|\|\||;/, "\n"); print }'
+}
+
+# 명령 안에 `git <하위명령>` 실행이 있으면 0. 예: hook_has_git "commit|push" "$cmd"
+# 구간 맨 앞의 git 만 본다. `HARNESS_HOOK_MODE=off git commit`(문서화된 우회)과 `git -C`(의도적 미감지)는 통과.
+hook_has_git() {
+  hook_segments "$2" | grep -qE "^[[:space:]]*git[[:space:]]+($1)([^A-Za-z0-9_-]|\$)"
 }
 
 # Claude Code 가 stdin JSON 으로 준 도구 입력에서 키 하나를 읽는다. 없으면 빈 문자열.

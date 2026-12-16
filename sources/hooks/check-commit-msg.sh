@@ -13,9 +13,7 @@ cmd="$(hook_tool_input command)"
 [ -z "$cmd" ] && exit 0
 
 # git commit 만 검사
-if ! echo "$cmd" | grep -qE '^[[:space:]]*git[[:space:]]+commit\b'; then
-  exit 0
-fi
+hook_has_git commit "$cmd" || exit 0
 
 # -m 뒤의 메시지 추출
 msg=""
