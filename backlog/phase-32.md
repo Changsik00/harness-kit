@@ -34,8 +34,8 @@
 외부 하네스에서 검증된 장치 중 우리 원칙(bash, 컨텍스트 비용 0 우선, No Over-engineering)에 맞는 것만 골라, 한국어·우리 규약으로 재작성해 도입한다.
 
 ### 성공 기준 (Success Criteria) — 정량 우선
-1. `/hk-rca` 가 install/update 로 대상 프로젝트에 설치되고, 단계별 출력 블록 형식이 테스트로 고정된다.
-2. 도그푸딩: 본 저장소의 실제 버그 1건 이상을 `/hk-rca` 절차로 처리하고 walkthrough 에 단계별 결과를 기록한다. 대상: phase-29 에서 `test-sdd-status-cross-check` 가 600초 넘게 멈춘 건 — 원인이 "원격 fetch 대기로 추정, 미확인" 으로 남아 있고, 그 fixture 에는 원격이 없어 추정이 틀렸을 수 있다. 재현되지 않으면 "루프를 만들지 못함" 을 절차대로 보고하는 것도 유효한 결과이며, 이때는 다른 버그 1건을 더 처리한다.
+1. 반복 버그 흐름(기록 → 알아채기 → 올리기 → 닫기)이 install/update 로 대상 프로젝트에 설치되고, 각 단계가 테스트로 고정된다.
+2. 도그푸딩: 본 저장소에서 실제로 **반복된** 버그 2건(`check-secrets` 오탐 #241, `RCA-001` ship 산출물 누락)을 이 흐름으로 처리해, 막는 장치가 코드에 들어가고 `resolved` 로 닫힌다. 결과는 walkthrough 에 기록한다.
 3. 경량 prove: 리서치 spec 이 go/no-go 를 내린다. Go 면 시나리오 1개 이상을 전/후 비교 실행한 결과를 기록하고, No-Go 면 근거를 기록한다 (어느 쪽이든 결정 기록이 있으면 충족).
 4. 전체 테스트 회귀 0.
 
@@ -46,24 +46,23 @@
 <!-- sdd:specs:start -->
 | ID | 슬러그 | 우선순위 | 상태 | 디렉토리 |
 |---|---|:---:|---|---|
+| `spec-32-01` | hk-rca | P? | Active | `specs/spec-32-01-hk-rca/` |
 <!-- sdd:specs:end -->
 
 > 상태 허용값: `Backlog` / `In Progress` / `Merged`
 
-### spec-32-01 — `/hk-rca` 근본 원인 분석 커맨드
+### spec-32-01 — 반복되는 버그를 막는 흐름 (`/hk-rca`)
 
-- **요점**: 버그를 재현 → 위치 특정 → 가설(3~5개, 순위) → 실패 테스트 → 최소 수정 → 실환경 검증 → 기록 의 7단계로 처리하는 슬래시 커맨드. 각 단계의 출력 블록을 채팅에 남긴 뒤 다음 단계로 간다.
+- **요점**: RCA 를 "분석 보고서" 가 아니라 *막는 장치가 생길 때까지 닫히지 않는 카드* 로 정의한다. 모든 `fix` 커밋에 `원인:` 한 줄(기록) → 고치기 전에 과거 기록 확인(알아채기) → 2번째·손실·사용자 요청이면 RCA(올리기) → 장치가 들어가면 `resolved`(닫기). `/hk-rca` 는 원인을 모르는 버그의 진단 절차다.
 - **방향성**:
-  - 저쪽 절차를 한국어로 재작성. 특히 가져올 것: 재현되지 않는 버그는 **pass/fail 루프부터 만든다**(실패 테스트 → 진단 스크립트 → CLI 스냅샷 diff → … → `git bisect run`), 루프를 빠르고·날카롭고·결정적으로 조인다, 디버그 로그에 고유 접두(`[DEBUG-xxxx]`)를 붙여 정리를 grep 한 번으로, 가설이 두 번 틀리면 한 발 물러선다.
-  - 우리 체계에 연결: 4단계 실패 테스트 → 기존 test-trust(`check-test-trust`)·`check-test-passed` 와 맞물림. 7단계 기록 → 재발 방지 가치가 있으면 기존 `docs/rca/RCA-NNN` (rca 템플릿)으로 승격. 고위험 수정이면 `/hk-refute` 권유. 작업 크기는 기존 규약(FF / spec-x `fix` / spec)을 따른다.
-  - 대상 프로젝트 경로를 하드코딩하지 않는다. "검증 명령(CLAUDE.md 에 적힌 것)" 처럼 이름으로 지칭한다 (저쪽 kit 스킬의 규칙과 같음).
-  - **Plan Accept 와의 충돌 (착수 재검토)**: 저쪽은 진단에서 수정까지 승인 없이 이어진다. 우리는 3단계(가설)와 4단계(실패 테스트) 사이에 **멈춤 지점**을 두고, 진단 결과를 보고한 뒤 수정 방식(FF / spec-x `fix` / 활성 spec·phase-FF)을 사용자가 고르게 한다. 1~3단계는 production 코드를 고치지 않는다.
-  - **기존 규약과의 충돌 (착수 재검토)**: `agent.md` §10 이 "RCA 는 전용 커맨드가 필요 없다" 고 적는다. §10 은 *반복된 실패의 기록*, `/hk-rca` 는 *한 버그의 진단 절차* 로 구분하고 그 문장을 고친다(단어 수 증가 없이).
-  - `hitl-loop.template.sh`(사람이 클릭해야 하는 재현용)는 파일로 넣지 않는다. 설치 위치가 새로 필요하고 쓰임이 드물다. 필요할 때 임시 스크립트를 만들라고 한 줄로 안내한다. (제안 — spec-32-01 Plan Accept 로 확정)
-  - "데이터 / API / 소비자" 3층은 웹 앱 전제라 "입력이 들어와 결과가 나오기까지의 경계를 앞에서부터 확인하고, 처음 어긋나는 곳에서 멈춘다" 로 일반화하고 NestJS·CLI 예를 하나씩 든다. (제안 — 같음)
-  - 번역이 아니라 우리 문장으로 다시 쓴다. 차용 출처는 커맨드 본문과 README 에 적는다(phase-FF `attribution` 흡수).
-- **참조**: 저쪽 `harness-kit/kit/skills/debugging/hk-rca/SKILL.md`, `docs/patterns/close-the-loop-before-claiming.md` · 우리 `sources/templates/rca.md`, `docs/rca/RCA-001-*`, `sources/commands/hk-refute.md`
-- **연관 모듈**: `sources/commands/`, `sources/governance/agent.md` §10, `tests/`, `README.md`·`docs/wiki/components/governance-commands.md`(커맨드 표·개수). `install.sh`/`update.sh` 는 디렉토리 단위로 복사하므로 수정하지 않는다
+  - 쓰임 정의를 먼저 하고 커맨드는 그 일부로 둔다 (2026-12-15 사용자 지적 — 질문마다 빠진 내용이 나왔다). 정의 전문은 spec.md.
+  - `agent.md` §10 의 "2번 이상이면 RCA" 규약은 7개월 동안 지켜지지 않았다. 사람이 기억해야 하는 자리에 기계 신호(커밋 hook 안내, `sdd status` 미해결 표시)를 둔다.
+  - 2026-05-15 spec-16-01 에서 뺀 `/hk-rca` 는 양식 생성기였다. 이번 것은 진단 절차라 이유가 다르다.
+  - 진단 뒤 멈추고 사용자가 작업 크기를 고른다(constitution §5.3). 멈춤 전에는 production 코드를 고치지 않는다.
+  - 저쪽에서 가져오는 것: pass/fail 루프부터 만들기, 순위 있는 가설, 임시 로그 접두, "두 번째 마찰은 구조를 고치라는 뜻". 우리 문장으로 다시 쓰고 출처를 적는다(phase-FF `attribution` 흡수).
+- **선행**: hook 입력 버그 수정 (별도 spec-x — `backlog/queue.md` Icebox)
+- **참조**: 저쪽 `harness-kit/kit/skills/debugging/hk-rca/SKILL.md`, `docs/patterns/second-friction-structural-fix.md` · 우리 `sources/templates/rca.md`, `docs/rca/RCA-001-*`
+- **연관 모듈**: `sources/governance/agent.md` §10, `sources/templates/rca.md`, `sources/hooks/check-commit-msg.sh`, `sources/bin/sdd`, `sources/commands/`, `tests/`, `README.md`, `docs/wiki/`
 
 ### spec-32-02 — 경량 prove 리서치 (전/후 효과 측정)
 
@@ -95,6 +94,7 @@
 | 가져오지 않는 것 | — | odin/taskit(멀티 에이전트·보드), Node CLI 구조, `matt-*` 스킬, 감사 스킬 13종, setup 시 보드·journey | No Over-engineering, 컨텍스트 비용, bash 원칙 |
 | 착수 재검토: 수정 전 승인 | 저쪽처럼 끝까지 진행 / 진단 후 멈춤 | **진단 후 멈춤** (제안, spec-32-01 에서 확정) | constitution §5.3 — 승인 전 production 코드 수정 금지. 진단 결과가 있어야 작업 크기(FF / spec-x)도 고를 수 있다 |
 | 착수 재검토: 시나리오 1 전제 | 사용자 수정본 보호 / 덮어쓰기 | **덮어쓰기로 정정** | phase-31 이후 키트 커맨드는 키트 소유라 update 가 교체한다(ADR-010) |
+| spec-32-01 범위 (2026-12-15 개정) | 진단 커맨드만 / 반복 버그 흐름 전체 | **흐름 전체** (제안, Plan Accept 로 확정) | RCA 문서 5개 실측: 조치가 코드로 들어간 2개만 닫혔다. 커맨드만 넣으면 같은 결과가 된다 |
 | 본문 file:line 인용 검증 | 도입 / 보류 | **보류 (Icebox 후보)** | 저쪽은 breadcrumb 의 file:line 실존을 검사. 우리는 frontmatter `sources:`/`covers:` 경로만 검사 중(spec-30-02). 본문 인용 검증의 필요가 phase-30 운영에서 드러나면 그때 |
 
 ## 🧪 통합 테스트 시나리오 (간결)
@@ -105,10 +105,10 @@
 - **Then**: `.claude/commands/hk-rca.md` 가 생기고, 갱신이 반영된다. 키트 커맨드는 키트 소유라 대상에서 직접 고친 내용은 교체되고(ADR-010), 사용자가 만든 커맨드는 남는다
 - **연관 SPEC**: spec-32-01
 
-### 시나리오 2: 출력 블록 형식 고정
-- **Given**: 설치된 `hk-rca.md`
-- **When**: 형식 테스트 실행
-- **Then**: 7단계 제목(순서 포함)·각 단계 출력 블록의 필수 필드(증상/기대/실제/입력, 가설 순위, 실패 테스트 결과, 근본 원인·재발 방지)·3단계 뒤의 멈춤 지점이 모두 존재
+### 시나리오 2: 반복 버그 흐름
+- **Given**: 설치된 프로젝트에 `status: active` RCA 1건
+- **When**: `원인:` 없는 `fix` 커밋을 시도하고 `sdd status` 를 실행
+- **Then**: 커밋은 되지만 에이전트에게 안내가 전달되고, `sdd status` 에 미해결 RCA 가 보인다. RCA 를 `resolved` 로 바꾸면 표시가 사라진다
 - **연관 SPEC**: spec-32-01
 
 ### 통합 테스트 실행

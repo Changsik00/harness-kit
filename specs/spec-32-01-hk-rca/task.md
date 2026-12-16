@@ -1,0 +1,90 @@
+# Task List: spec-32-01
+
+> 모든 task 는 한 commit 에 대응합니다 (One Task = One Commit).
+> 매 commit 직후 본 파일의 체크박스를 갱신해야 합니다.
+
+## Pre-flight
+
+- [ ] 선행: hook 입력 버그 수정 머지 (별도 spec-x)
+- [ ] Plan Accept
+
+---
+
+## Task 1: 미해결 RCA 표시 (관리)
+
+### 1-1. 브랜치 생성
+- [ ] `git checkout -b spec-32-01-hk-rca` (`phase-32-benchmark-adoption` 에서)
+- [ ] Commit: `docs(spec-32-01): add spec and task for rca flow`
+
+### 1-2. 테스트 작성 (TDD Red)
+- [ ] 케이스 1~3 작성: `tests/test-rca-flow.sh`
+- [ ] 테스트 실행 → Fail 확인
+- [ ] Commit: `test(spec-32-01): add failing test for open rca report`
+
+### 1-3. 구현 (TDD Green)
+- [ ] `sources/bin/sdd` 에 `_open_rca_report`, `_status_diagnose` 연결, 설치본 동기화
+- [ ] 테스트 실행 → Pass 확인
+- [ ] Commit: `feat(spec-32-01): show open rca in sdd status`
+
+---
+
+## Task 2: `fix` 커밋의 원인 안내 (기록)
+
+- [ ] 케이스 4~5 추가 (stdin JSON 입력, `additionalContext` 출력) → Fail 확인
+- [ ] `sources/hooks/check-commit-msg.sh` 구현, 설치본 동기화 → Pass 확인
+- [ ] Commit: `feat(spec-32-01): remind fix commits to state the cause`
+
+---
+
+## Task 3: 규약과 템플릿 (쓰임 정의)
+
+- [ ] 케이스 6~7 추가 → Fail 확인
+- [ ] `agent.md` §10 개정 (단어 수 7,894 이하), `rca.md` 템플릿 개정, 설치본 동기화
+- [ ] `test-rca-flow`·`test-governance-dedup`·`test-director-protocol` → Pass 확인
+- [ ] Commit: `docs(spec-32-01): define rca as a card closed by a guard`
+
+---
+
+## Task 4: `/hk-rca` 진단 커맨드
+
+- [ ] 케이스 8~9 추가 → Fail 확인
+- [ ] `sources/commands/hk-rca.md` 작성, `./update.sh --yes .` 동기화 → Pass 확인
+- [ ] Commit: `feat(spec-32-01): add hk-rca diagnosis command`
+
+---
+
+## Task 5: 문서 반영
+
+- [ ] `README.md`, `docs/wiki/components/governance-commands.md`, `docs/assumption-registry.md`
+- [ ] `test-wiki-verify` → Pass, `sdd doctor` 새 경고 0건 확인
+- [ ] Commit: `docs(spec-32-01): document rca flow in readme and wiki`
+
+---
+
+## Task 6: 도그푸딩
+
+- [ ] `/hk-rca` 로 `check-secrets` 오탐(#241) 진단 → RCA 초안, 사용자 확인
+- [ ] `RCA-001` 발생 이력·미이행 기록, `docs/wiki/threads.md`·`components/sdd-cli.md`·`backlog/queue.md` 정정, `docs/wiki/index.md` 목록
+- [ ] `sdd status` 에 미해결 2건이 보이는지 확인
+- [ ] 드러난 문제로 커맨드·규약 보정
+- [ ] Commit: `docs(spec-32-01): track recurring bugs as open rca`
+
+---
+
+## Task 7: Ship (필수)
+
+### 🚦 Pre-Push Quality Gate
+
+- [ ] **전체 테스트 실행** → 모두 PASS (실행 중 저장소 파일을 고치지 않음)
+
+### 📝 산출물 작성
+
+- [ ] ADR 작성 여부 사용자 확인 (`rca-closes-with-guard`)
+- [ ] **walkthrough.md 작성** (도그푸딩 결과 포함)
+- [ ] **pr_description.md 작성**
+- [ ] Commit: `docs(spec-32-01): ship walkthrough and pr description`
+
+### 🚀 Push & PR
+
+- [ ] `git push -u origin spec-32-01-hk-rca`
+- [ ] PR 생성 (대상: `phase-32-benchmark-adoption`)
