@@ -36,7 +36,7 @@
 ### 성공 기준 (Success Criteria) — 정량 우선
 1. 반복 버그 흐름(기록 → 알아채기 → 올리기 → 닫기)이 install/update 로 대상 프로젝트에 설치되고, 각 단계가 테스트로 고정된다.
 2. 도그푸딩: 본 저장소에서 실제로 **반복된** 버그 2건(`check-secrets` 오탐 #241, `RCA-001` ship 산출물 누락)을 이 흐름으로 처리해, 막는 장치가 코드에 들어가고 `resolved` 로 닫힌다. 결과는 walkthrough 에 기록한다.
-3. 경량 prove: 리서치 spec 이 go/no-go 를 내린다. Go 면 시나리오 1개 이상을 전/후 비교 실행한 결과를 기록하고, No-Go 면 근거를 기록한다 (어느 쪽이든 결정 기록이 있으면 충족).
+3. *(2026-12-16 이연 — 결정 기록 "phase 범위 축소")* 경량 prove: 리서치 spec 이 go/no-go 를 내린다. Go 면 시나리오 1개 이상을 전/후 비교 실행한 결과를 기록하고, No-Go 면 근거를 기록한다 (어느 쪽이든 결정 기록이 있으면 충족).
 4. 전체 테스트 회귀 0.
 
 ## 🧩 작업 단위 (SPEC + phase-FF)
@@ -64,7 +64,9 @@
 - **참조**: 저쪽 `harness-kit/kit/skills/debugging/hk-rca/SKILL.md`, `docs/patterns/second-friction-structural-fix.md` · 우리 `sources/templates/rca.md`, `docs/rca/RCA-001-*`
 - **연관 모듈**: `sources/governance/agent.md` §10, `sources/templates/rca.md`, `sources/hooks/check-commit-msg.sh`, `sources/bin/sdd`, `sources/commands/`, `tests/`, `README.md`, `docs/wiki/`
 
-### spec-32-02 — 경량 prove 리서치 (전/후 효과 측정)
+### ~~spec-32-02~~ — 경량 prove 리서치 (전/후 효과 측정) → 다음 phase 후보로 이연
+
+> 2026-12-16 이연. `backlog/queue.md` 대기 Phase 에 후보로 올렸고, 아래 내용이 그 입력이다.
 
 - **요점**: harness-kit 적용 전/후로 같은 과제를 실행해 결과를 비교하는 장치가 우리 키트에 가능한지·가치 있는지 조사하고 go/no-go 와 설계를 낸다. 구현은 Go 일 때 후속 spec.
 - **방향성**:
@@ -80,7 +82,7 @@
 
 | 항목 | 요점 | 예상 commit |
 |---|---|:---:|
-| patterns-signal | `docs/wiki/patterns.md` 항목에 "신호"(이 말을 하려는 순간 멈춰라 — 예: "이제 될 겁니다") 와 날짜 붙은 실제 사례 필드를 도입할지 검토. 저쪽 `docs/patterns/*.md` 형식 참고. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 보류 | 1 |
+| ⏭ patterns-signal (Icebox 로 이연) | `docs/wiki/patterns.md` 항목에 "신호"(이 말을 하려는 순간 멈춰라 — 예: "이제 될 겁니다") 와 날짜 붙은 실제 사례 필드를 도입할지 검토. 저쪽 `docs/patterns/*.md` 형식 참고. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 보류 | 1 |
 | ✅ RCA-001 막는 장치 | `sdd ship` 이 spec 디렉토리 전체를 커밋, 막히면 실패로 끝냄 (2026-12-16) | 1 |
 | ✅ 원인을 walkthrough 에도 | `sdd ship` 이 `원인:` 을 `walkthrough.md` 에 옮기고 과거 검색이 둘 다 봄 (2026-12-16) | 1 |
 | ✅ RCA-003 막는 장치 | 설치한 파일을 전부 커밋해 보는 테스트, hook 문구 수정 → #241 (2026-12-16) | 1 |
@@ -100,6 +102,7 @@
 | 착수 재검토: 시나리오 1 전제 | 사용자 수정본 보호 / 덮어쓰기 | **덮어쓰기로 정정** | phase-31 이후 키트 커맨드는 키트 소유라 update 가 교체한다(ADR-010) |
 | spec-32-01 범위 (2026-12-15 개정) | 진단 커맨드만 / 반복 버그 흐름 전체 | **흐름 전체** (제안, Plan Accept 로 확정) | RCA 문서 5개 실측: 조치가 코드로 들어간 2개만 닫혔다. 커맨드만 넣으면 같은 결과가 된다 |
 | 버그 원인의 색인 | 커밋만 / walkthrough 만 / 둘 다 | **둘 다** (2026-12-16 사용자 지적) | 커밋은 squash 설정에 따라 본문이 사라지고, walkthrough 는 FF 에 없다. ADR-011 결정 3 |
+| phase 범위 축소 | prove 리서치까지 하고 릴리스 / 지금까지를 먼저 릴리스 | **먼저 릴리스** (2026-12-16 사용자 결정) | 반복 버그 흐름은 이것만으로 완성돼 있다. `sdd ship` 산출물 누락과 #241 은 이미 설치된 프로젝트에도 있는 버그다. prove 는 설계가 불확실해 독립된 phase 로 다루는 편이 낫다 |
 | 본문 file:line 인용 검증 | 도입 / 보류 | **보류 (Icebox 후보)** | 저쪽은 breadcrumb 의 file:line 실존을 검사. 우리는 frontmatter `sources:`/`covers:` 경로만 검사 중(spec-30-02). 본문 인용 검증의 필요가 phase-30 운영에서 드러나면 그때 |
 
 ## 🧪 통합 테스트 시나리오 (간결)
@@ -139,8 +142,35 @@ bash tests/run.sh
 ## 🏁 Phase Done 조건
 
 - [ ] 모든 SPEC 이 merge (`phase-32-benchmark-adoption` → main)
-- [ ] 통합 테스트 전 시나리오 PASS
-- [ ] 성공 기준 정량 측정 결과 (본 문서 하단 "검증 결과" 섹션에 기록)
+- [x] 통합 테스트 전 시나리오 PASS
+- [x] 성공 기준 정량 측정 결과 (본 문서 하단 "검증 결과" 섹션에 기록)
 - [ ] 사용자 최종 승인
 
 ## 📊 검증 결과 (phase 완료 시 작성)
+
+측정일 2026-12-16, 브랜치 `phase-32-benchmark-adoption` (spec 1개 머지 + phase-FF 4개).
+
+### 성공 기준
+
+| # | 기준 | 결과 | 증거 |
+|---|---|---|---|
+| 1 | 반복 버그 흐름이 설치·갱신으로 들어가고 각 단계가 테스트로 고정 | ✅ | `tests/test-rca-flow.sh` 73개(기록·알아채기·올리기·닫기·배포), `test-sdd-ship-causes.sh` 18개. 0.23.1 설치본을 update 해 확인(시나리오 1) |
+| 2 | 반복된 버그 2건을 장치로 닫음 | ✅ | [[RCA-001]] → `tests/test-sdd-ship-artifacts.sh` + `cmd_ship` 구조 변경, [[RCA-003]](#241) → `tests/test-install-first-commit.sh`. 도중에 찾은 [[RCA-004]] 도 `tests/test-shell-var-nonascii.sh` 로 닫음 |
+| 3 | 경량 prove go/no-go | ⏭ 이연 | 결정 기록 "phase 범위 축소" |
+| 4 | 전체 테스트 회귀 0 | ✅ | `bash tests/run.sh` PASS 99 / FAIL 0 (`e3b60d4`) |
+
+### 통합 테스트 시나리오
+
+임시 프로젝트에 `git archive v0.23.1` 을 설치한 뒤 이 브랜치로 update 해서 실행했다.
+
+- **시나리오 1 (`/hk-rca` 배포)**: ✅ 0.23.1 에는 없던 커맨드가 update 로 들어온다. 직접 고친 내용은 원본으로 교체되고, 사용자가 만든 커맨드는 남는다.
+- **시나리오 2 (반복 버그 흐름)**: ✅ `원인:` 없는 `fix` 커밋은 막히지 않고 안내가 전달된다. `active` RCA 가 `sdd status` 에 보이고 `resolved` 로 바꾸면 사라진다.
+- **추가 (커밋 본문을 버리는 squash)**: ✅ PR 제목만 남긴 squash 커밋(본문 없음)에서도 `/hk-rca` 의 검색이 walkthrough 에서 원인을 찾는다. 이어서 같은 유형의 버그를 심고 실제 Claude 세션(opus)에서 `/hk-rca` 를 실행하니 "2번째" 라고 알리고, 코드를 고치지 않은 채 막는 장치 후보와 RCA 초안을 내고 멈췄다.
+
+### phase 중 발견 · 이월
+
+- 선행 작업으로 hook 입력 버그(RCA-002)를 먼저 고쳐 0.23.1 로 릴리스했다
+- ship 커밋이 hook 에 막혀도 `Merged` 로 표시하던 문제 → RCA-001 과 함께 수정
+- `원인:` 안내는 막지 않는다. 실제 세션에서 opus 는 바로 보탰고 haiku 는 되물었다
+- `check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침, `/hk-extend` 의 serena 탭 문제 → `backlog/queue.md` Icebox
+- 경량 prove 리서치 → 대기 Phase, patterns-signal → Icebox
