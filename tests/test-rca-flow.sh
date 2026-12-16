@@ -72,6 +72,61 @@ for c in 'git commit -m "feat(app): a"' 'git commit -m "docs(app): fix: 오타"'
   has_no "5 침묵: $c" "$(seen "$c")" "$NOTE"
 done
 
+echo "▶ 알아채기: fix 커밋 때 그 파일의 과거를 보여 줌"
+N="$(make_fixture)"; CLEAN+=("$N"); git -C "$N" checkout -q -B work; git -C "$N" add -A; git -C "$N" commit -q --no-verify -m "chore: base"
+put() { mkdir -p "$1/$(dirname "$2")"; echo "$RANDOM" >> "$1/$2"; git -C "$1" add -- "$2"; printf '%s\n' "$3" | git -C "$1" commit -q --no-verify -F -; }
+past() { run_registered "$N" Bash command "$1"; printf '%s' "$HK_SEEN"; }   # 막힘 여부는 HK_BLOCKED
+OLD="전에 고친 버그"
+OKMSG='git commit -m "fix(app): now" -m "원인: 이번 원인"'
+put "$N" new.sh "feat(app): new"; echo x >> "$N/new.sh"; git -C "$N" add new.sh
+has_no "11-1 고친 적 없는 파일 → 침묵" "$(past "$OKMSG")" "$OLD"
+put "$N" a.sh $'fix(app): first\n\n원인: 커밋에 적힌\n  첫 원인\n\nCo-Authored-By: t <t@example.com>'
+put "$N" b.sh $'fix(app): other\n\n원인: 딴 파일의 원인'
+echo x >> "$N/a.sh"; git -C "$N" add a.sh
+out="$(past "$OKMSG")"
+has "11-2 커밋의 원인을 보여 줌 (줄바꿈은 이어서)" "$out" "커밋에 적힌 첫 원인 — fix(app): first"
+has "11-3 같은 원인이면 할 일"                    "$out" "docs/rca/"
+has_no "11-4 딴 파일의 원인은 빠짐"               "$out" "딴 파일의 원인"
+has_no "11-5 원인을 적었으면 원인 안내는 없음"     "$out" "$NOTE"
+out="$(past 'git commit -m "fix(app): now"')"
+has "11-6 원인도 없으면 함께 안내"                "$out" "$NOTE"
+has "11-7 그때 과거도 보임"                       "$out" "커밋에 적힌 첫 원인"
+has_no "11-8 fix 가 아니면 침묵"                  "$(past 'git commit -m "feat(app): now"')" "$OLD"
+has_no "11-9 --amend 는 되풀이하지 않음"          "$(past 'git commit --amend -m "fix(app): now" -m "원인: x"')" "$OLD"
+git -C "$N" reset -q
+has "11-10 git add 를 이어 쓴 커밋"               "$(past 'git add a.sh && git commit -m "fix(app): now" -m "원인: x"')" "커밋에 적힌 첫 원인"
+has_no "11-11 스테이징한 것이 없고 add 도 없으면 침묵" "$(past "$OKMSG")" "$OLD"
+# 고치기·add·커밋을 한 명령으로: hook 은 실행 전에 돌아 아직 바뀐 파일이 없다 → 명령에 적힌 이름으로 찾는다
+put "$N" lib/f.sh $'fix(app): f\n\n원인: 에프의 원인'
+put "$N" g.sh $'fix(app): g\n\n원인: 지의 원인'
+has "11-23 고치기와 커밋을 한 명령으로" "$(past $'sed -i \'\' \'s/a/b/\' lib/f.sh && python3 -c "print(1)" && git add lib/f.sh && git commit -m "fix(app): now\n\n원인: x"')" "에프의 원인"
+has "11-24 여러 줄·따옴표·절대 경로"    "$(past "cd $N"$'\n'"sed -i '' s/a/b/ \"$N/lib/f.sh\""$'\ngit add -A\ngit commit -m "fix(app): now" -m "원인: x"')" "에프의 원인"
+has "11-25 ./ 로 시작하는 경로와 commit -am" "$(past $'sed -i s/a/b/ ./lib/f.sh; git commit -am "fix(app): now" -m "원인: x"')" "에프의 원인"
+has_no "11-26 메시지에만 나온 파일은 빠짐" "$(past 'git add lib/f.sh && git commit -m "fix(app): g.sh 처럼" -m "원인: x"')" "지의 원인"
+has_no "11-27 add 없이 이름만 나온 파일은 빠짐" "$(past 'cat g.sh; git commit -m "fix(app): now" -m "원인: x"')" "지의 원인"
+has "11-28 저장소 밖 경로가 섞여도 찾음" "$(past 'cat ../none /etc/hosts; sed -i s/a/b/ lib/f.sh && git add . && git commit -m "fix(app): now" -m "원인: x"')" "에프의 원인"
+git -C "$N" add a.sh
+# PR 제목만 남긴 squash: 원인은 walkthrough 에만 있다. 커밋에도 남아 있으면 한 번만 보인다
+mkdir -p "$N/archive/specs/spec-1-01-x"
+printf '%s\n' '# W' '- 원인: 문서에 남은 원인 — fix(app): w (`a.sh`, `c.sh`)' '- 원인: 커밋에 적힌 첫 원인 — fix(app): first (`a.sh`)' '- 원인: lib 쪽 원인 — fix(app): z (`lib/a.sh`)' > "$N/archive/specs/spec-1-01-x/walkthrough.md"
+out="$(past "$OKMSG")"
+has "11-12 walkthrough 의 원인"                   "$out" "문서에 남은 원인 — fix(app): w (archive/specs/spec-1-01-x/walkthrough.md)"
+eq1="$(printf '%s' "$out" | grep -c '커밋에 적힌 첫 원인')"; [ "$eq1" = 1 ] && ok "11-13 두 곳에 있으면 한 번만" || fail "11-13 $eq1 번 나옴"
+has_no "11-14 이름만 같은 다른 경로는 빠짐"       "$out" "lib 쪽 원인"
+has_no "11-15 파일 목록은 빼고 보여 줌"           "$out" "c.sh"
+put "$N" d.sh $'Phase Ship: phase-9 (#9)\n\n* fix(x): p\n\n원인: 하나\n\n* fix(x): q\n\n원인: 둘'
+put "$N" d.sh $'fix(app): title only (#3)'
+for i in 1 2 3 4 5; do put "$N" d.sh "fix(app): old $i"; done
+echo x >> "$N/d.sh"; git -C "$N" reset -q; git -C "$N" add d.sh; out="$(past "$OKMSG")"
+has "11-16 여러 원인이 합쳐진 커밋은 건수와 해시" "$out" "원인 2건"
+has "11-17 원인이 없던 때의 fix 는 제목으로"      "$out" "fix(app): old 5"
+cnt="$(printf '%s\n' "$out" | grep -cE '^ +- ')"; [ "$cnt" -le 5 ] && [ "$cnt" -ge 1 ] && ok "11-18 많아도 5줄까지 (${cnt}줄)" || fail "11-18 ${cnt}줄"
+has "11-19 원인이 적힌 것을 먼저"                 "$(printf '%s\n' "$out" | grep -E '^ +- ' | head -1)" "원인 2건"
+past "$OKMSG" >/dev/null; run_registered "$N" Bash command "$OKMSG"; [ "$HK_BLOCKED" = 0 ] && [ -z "$HK_BROKEN" ] && ok "11-20 막지 않음" || fail "11-20 막힘=$HK_BLOCKED 고장=$HK_BROKEN"
+out="$(cd "$N" && hook_json command "$OKMSG" | HARNESS_HOOK_MODE_COMMIT_MSG=block bash .harness-kit/hooks/check-commit-msg.sh 2>/dev/null)"; rc=$?
+[ "$rc" = 0 ] && ok "11-21 검사가 block 이어도 막지 않음" || fail "11-21 exit $rc"
+has "11-22 항상 읽히는 요약에도 있음" "$(cat "$ROOT/sources/claude-fragments/CLAUDE.fragment.md")" "원인:"
+
 echo "▶ 규약과 템플릿"
 S10="$(awk '/^## 10\. /{p=1} /^## 11\. /{p=0} p' "$ROOT/sources/governance/agent.md")"
 has "6-1 기록: fix 커밋의 원인 줄"        "$S10" '`원인:'

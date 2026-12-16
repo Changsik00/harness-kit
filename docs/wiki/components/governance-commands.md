@@ -102,7 +102,7 @@ fragment 와 CLAUDE.md 에는 `@agent/` import 를 두지 않는다(Check 1·2).
 | 단계 | 규칙 | 기계 신호 |
 |---|---|---|
 | 기록 | `fix` 커밋 본문에 `원인:` 한 줄. 커밋이 색인이고, 사람이 관리하는 장부는 두지 않는다 | `check-commit-msg` 가 빠진 커밋을 안내(차단 안 함), `sdd ship` 이 `walkthrough.md` 에 옮김 |
-| 알아채기 | 고치기 전에 과거 `원인:`·`fix` 커밋(squash 속까지)·walkthrough·`docs/rca/` 검색 | 없음 — 같은 원인인지는 에이전트 판단, 애매하면 사용자 |
+| 알아채기 | 고치기 전에 과거 `원인:`·`fix` 커밋(squash 속까지)·walkthrough·`docs/rca/` 검색 | 항상 읽히는 요약(`CLAUDE.fragment.md`)의 한 줄 + `check-commit-msg` 가 `fix` 커밋 때 그 파일의 과거 버그를 최대 5줄 보여 줌. 같은 원인인지는 에이전트 판단, 애매하면 사용자 |
 | 올리기 | 같은 원인 2번째 · 사용자 요청 · 데이터나 사용자 설정 손실 | 없음 |
 | 닫기 | 막는 장치가 저장소에 들어간 뒤에만 `resolved` | `sdd status` 가 `active` RCA 를 매 세션 표시 |
 

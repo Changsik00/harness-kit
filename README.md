@@ -464,7 +464,7 @@ sdd archive --keep=2
 같은 버그가 되풀이되지 않도록 다음 흐름이 커맨드 없이도 적용됩니다 (`agent.md` §10).
 
 1. **기록** — `fix` 커밋 본문에 `원인:` 한 줄. 빠지면 Claude 에게 안내하고, 막지는 않습니다. `sdd ship` 이 이 줄을 `walkthrough.md` 에도 옮깁니다.
-2. **알아채기** — 버그를 고치기 전에 Claude 가 커밋·walkthrough·RCA 에서 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알립니다.
+2. **알아채기** — 버그를 고치기 전에 Claude 가 커밋·walkthrough·RCA 에서 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알립니다. 빠뜨려도 `fix` 커밋 때 hook 이 그 파일에서 전에 고친 버그를 보여 줍니다.
 3. **올리기** — 같은 원인이 2번째이거나, 데이터·설정을 잃었거나, "이거 자주 난다, 관리하자" 라고 하면 `docs/rca/` 에 초안을 씁니다.
 4. **닫기** — 테스트·hook 같은 **막는 장치가 저장소에 들어가야** 닫힙니다. 그때까지 `sdd status` 에 미해결로 보입니다.
 
@@ -547,7 +547,7 @@ sdd archive --keep=2
 | `check-plan-accept.sh` | Edit · Write | `warn` | Plan Accept 전 편집 경고 (turbo·auto 는 통과) |
 | `check-scope.sh` | Edit · Write + git pre-commit | `warn` | spec.md Proposed Changes 범위 밖 파일 경고 |
 | `check-test-passed.sh` | Bash | `warn` | 최근 테스트 통과 기록 없이 커밋 |
-| `check-commit-msg.sh` · `check-diff-size.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식·`fix` 커밋의 `원인:` 줄 · 커밋 크기 · push 전 미완 체크박스 |
+| `check-commit-msg.sh` · `check-diff-size.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식·`fix` 커밋의 `원인:` 줄과 그 파일의 과거 버그 · 커밋 크기 · push 전 미완 체크박스 |
 | `check-staged-lint.sh` | git pre-commit | `warn` | staged 파일 선택적 lint |
 
 모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류.
