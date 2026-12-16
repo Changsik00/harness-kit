@@ -48,13 +48,16 @@ updated: 2026-12-15
 | [[ADR-008]] | 외부 확장(MCP) 조건부 우선 사용 | tradeoff | 2026-06-14 | accepted |
 | [[ADR-009]] | 거버넌스를 신뢰도·blast-radius 기준으로 재배분 + 자율(auto) 모드 | decision | 2026-06-19 | accepted |
 | [[ADR-010]] | update 는 키트 소유 영역 덮어쓰기 — 소유권 경계로 복원 단계를 없앤다 | decision | 2026-12-13 | accepted |
+| [[ADR-011]] | RCA 는 막는 장치가 저장소에 들어가야 닫는다 | convention | 2026-12-16 | accepted |
 
 ## RCA 인벤토리
 
 | ID | 제목 | type | 날짜 | 상태 |
 |---|---|---|---|---|
-| [[RCA-001]] | sdd ship이 spec/plan/task를 git add 안 함 | failure-pattern | 2026-05-15 | active |
+| [[RCA-001]] | sdd ship이 spec/plan/task를 git add 안 함 (4회) | failure-pattern | 2026-05-15 | active |
 | [[RCA-002]] | Claude Code hook 이 입력을 받지 못해 조용히 통과함 | failure-pattern | 2026-12-16 | resolved |
+| [[RCA-003]] | 키트를 설치한 직후의 커밋을 check-secrets 가 막음 | failure-pattern | 2026-12-16 | active |
+| [[RCA-004]] | 변수 바로 뒤에 한글이 오면 macOS bash 가 변수 이름으로 읽어 죽음 | failure-pattern | 2026-12-16 | active |
 
 ## 빠른 참조
 

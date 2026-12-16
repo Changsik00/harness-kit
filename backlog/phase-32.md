@@ -46,7 +46,7 @@
 <!-- sdd:specs:start -->
 | ID | 슬러그 | 우선순위 | 상태 | 디렉토리 |
 |---|---|:---:|---|---|
-| `spec-32-01` | hk-rca | P? | Active | `specs/spec-32-01-hk-rca/` |
+| `spec-32-01` | hk-rca | P? | Merged | `specs/spec-32-01-hk-rca/` |
 <!-- sdd:specs:end -->
 
 > 상태 허용값: `Backlog` / `In Progress` / `Merged`

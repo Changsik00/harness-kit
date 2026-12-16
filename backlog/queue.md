@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-32** — 외부 하네스 벤치마킹 도입 — 1 spec — 다음: spec-32-01-hk-rca
+- **phase-32** — 외부 하네스 벤치마킹 도입 — 1 spec — 다음: (spec 없음)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -21,7 +21,11 @@
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
-- **`sdd ship` 이 spec-x 커밋 제목을 잘못 만들고 `task.md` 를 빠뜨림** (2026-12-16 spec-x-hook-input-delivery) — scope 를 앞 세 토막(`spec-x-hook`)으로 자른다. `task.md`·`spec.md` 누락은 RCA-001 과 같은 증상이라 함께 고친다
+- **[phase-32 phase-FF] RCA-001 막는 장치** — `sdd ship` 이 활성 spec 디렉토리의 산출물을 모두 커밋에 넣게 하고 테스트로 고정. spec-x 커밋 제목의 scope 가 `spec-x-hook` 처럼 잘리는 것도 함께 고친다 (2026-12-16 spec-x-hook-input-delivery 에서 발견). 같은 자리에서 브랜치의 `원인:` 줄을 `walkthrough.md` 에 모아 적게 한다 — squash 메시지에 커밋 본문을 넣지 않는 머지 설정에서도 남도록
+- **[phase-32 phase-FF] RCA-003 막는 장치** — 설치 결과 전체를 커밋하는 테스트(기본, `--no-gitignore`) + hook 주석 문구 수정 → GitHub #241 닫기
+- **[phase-32 phase-FF] RCA-004 막는 장치** — 셸 스크립트에서 중괄호 없는 변수 바로 뒤에 비ASCII 글자가 오면 실패하는 테스트
+- **`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침** (2026-12-16 RCA-003 진단 중 발견, 지어낸 값으로 재현) — 예외 조건이 시크릿 이름 바로 뒤가 아니라 줄 안의 아무 `=` 뒤나 본다. 주석은 "계속 탐지된다" 고 적혀 있어 의도와 다르다
+- **`/hk-extend` 로 설치한 serena 가 세션마다 대시보드 탭을 엶** (2026-12-16) — 세션이 끝나면 남은 탭에 "Error loading configuration" 이 떠 고장처럼 보인다. `sources/bin/lib/extend.sh` 의 등록 명령에 `--open-web-dashboard false` 를 넣고, 이미 등록한 사용자에게는 전역 설정 `web_dashboard_open_on_launch: false` 를 안내한다
 - **`permissions.deny` 의 `Write(...)` 규칙을 Claude Code 가 쓰지 않음** (2026-12-16 같은 spec, Claude Code 2.1.347 시작 경고) — 파일 권한 검사는 `Edit(...)` 규칙만 본다. 같은 경로의 `Edit` 규칙이 함께 있어 보호는 유지되지만 시작할 때마다 경고가 나온다. fragment 에서 빼고 은퇴 목록에 등록
 - **`test-sdd-status-cross-check` 가 600초 넘게 멈춘 건** (phase-29, 1회) — "원격 fetch 대기로 추정" 이나 fixture 에 원격이 없어 추정이 틀렸을 수 있음. 다시 나면 원인 조사 (2026-12-15 spec-32-01 도그푸딩 대상에서 제외하며 기록)
 - ~~Claude Code 쪽 hook 이 명령을 받지 못해 조용히 통과함~~ → ✓ **해소** (2026-12-16 spec-x-hook-input-delivery #252, #253 — 0.23.1). 원인·장치는 RCA-002
@@ -62,7 +66,7 @@
 
 **[phase-17 으로 promote 된 항목 — 처리 진행 중]**:
 - ~~접근성 개선~~ → phase-17 **spec-17-02** (accessibility-install-and-entry)
-- ~~sdd marker 버그 (W5/W10)~~ → ✓ **spec-17-01** 머지로 종식 (RCA-001 prevention)
+- ~~sdd marker 버그 (W5/W10)~~ → ✓ **spec-17-01** 머지로 종식 (RCA-001 은 다른 원인이라 미해결 — 2026-12-16 정정)
 - ~~installed.json 캐시 (C3)~~ / ~~phase integration test (W2)~~ / ~~doctor 새 경로 (W6)~~ → phase-17 **spec-17-03** (internal-reliability-infra)
 - ~~§6.4 표현 (W1)~~ / ~~stale ADR 회귀 마커 (W3)~~ / ~~ADR 가이드 (W4)~~ / ~~CHANGELOG 정책 (W7)~~ → phase-17 **spec-17-04** (governance-test-coherence)
 - ~~sdd phase done title 버그~~ → ✓ **spec-17-01** 머지로 종식 (normalize)

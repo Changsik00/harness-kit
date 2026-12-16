@@ -23,7 +23,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/components/docs-wiki]]"
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # 이슈 스레드 — 무엇이 번복·반복·미결인가
@@ -101,11 +101,11 @@ updated: 2026-12-15
 ### phase 파일 상태가 현실과 어긋남
 - **상태**: 해소
 - **경과**: phase-03~06 이 `Planning` 으로 archive 됐으나 실제로는 spec 6개가 실행됐다(시범 초안의 "실행 기록 없음" 판단은 틀렸음). 2026-10-22 phase-30 F5 로 각 archive phase 파일 상태를 정정. 관련 미결: `sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는 문제는 sdd-cli 페이지에서 별도 추적.
-- **관련 페이지**: [[wiki/direction]], [[wiki/components/sdd-cli]] (반복·미결 2)
+- **관련 페이지**: [[wiki/direction]], [[wiki/components/sdd-cli]] (반복·미결 3)
 
 ### sdd 마커 갱신 버그 반복
 - **상태**: 해소 (판단 — spec-17-01 이후 재발 기록 없음)
-- **경과**: spec-14-01(queued 마커 미구현) → [[RCA-001]](ship 이 산출물을 add 하지 않음, 2026-05-15) → spec-17-01 이 spec new·ship·phase done 마커 3건을 한 번에 수정하고 멱등성을 RCA-001 불변식으로 고정.
+- **경과**: spec-14-01(queued 마커 미구현) → spec-17-01 이 spec new·ship·phase done 마커 3건을 한 번에 수정. 2026-12-16 정정: 이 스레드에 [[RCA-001]](ship 이 산출물을 커밋하지 않음)을 함께 묶어 해소로 적었으나 원인이 다르고 고쳐지지 않았다. 그 건은 RCA-001 이 미해결로 따로 추적한다(spec-32-01).
 - **관련 페이지**: [[wiki/components/sdd-cli]] (반복·미결 1)
 
 ### wiki 구조 개편 (append-only 출처별 로그 → 3층)

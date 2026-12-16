@@ -8,7 +8,7 @@
 | **Phase** | `phase-32` |
 | **Branch** | `spec-32-01-hk-rca` |
 | **Base 브랜치** | `phase-32-benchmark-adoption` |
-| **상태** | Planning |
+| **상태** | Done |
 | **타입** | Feature |
 | **작성일** | 2026-12-15 (같은 날 전면 개정 — 쓰임 정의가 빠져 있다는 사용자 지적). 2026-12-16 hook 수정 머지 반영 |
 | **소유자** | changsik |
@@ -214,8 +214,20 @@ flowchart LR
 #### [NEW] `docs/rca/RCA-003-check-secrets-blocks-install-commit.md`
 키트 설치 직후의 첫 커밋을 `check-secrets` 가 막은 2건 (`1480bf1`, #241).
 
-#### [MODIFY] `docs/wiki/index.md`
-RCA 목록에 새 문서.
+#### [NEW] `docs/rca/RCA-004-bash-variable-followed-by-korean.md`
+구현 중 2번째로 난 버그 (2026-12-16 사용자 확인).
+
+#### [NEW] `docs/decisions/ADR-011-rca-closes-with-guard.md`
+"막는 장치가 들어가야 닫는다" 는 결정 (2026-12-16 사용자 확인).
+
+#### [MODIFY] `docs/decisions/README.md`
+ADR 인덱스 (`sdd adr-index` 생성).
+
+#### [MODIFY] `docs/wiki/index.md`, `docs/wiki/direction.md`
+RCA·ADR 목록에 새 문서, 커맨드 개수.
+
+#### [MODIFY] `docs/README.md`
+RCA 를 쓰는 기준을 새 정의에 맞춤.
 
 #### [MODIFY] `docs/assumption-registry.md`
 `/hk-rca` 의 가정 한 줄, 옛 설정 경로 2곳 정정(phase-31 누락분).
@@ -254,13 +266,13 @@ bash tests/run.sh
 
 ## ADR 후보
 
-- [x] ADR 가치 있는 결정 있음 → 후보: `rca-closes-with-guard` (type: convention) — 설치된 모든 프로젝트의 버그 처리에 오래 영향을 준다. Ship 때 작성 여부를 확인한다
+- [x] ADR 가치 있는 결정 있음 → `ADR-011-rca-closes-with-guard` (type: convention) — 설치된 모든 프로젝트의 버그 처리에 오래 영향을 준다
 - [ ] 없음
 
 ## ✅ Definition of Done
 
-- [ ] 모든 테스트 PASS (`test-rca-flow.sh` 포함, 전체 회귀 0)
-- [ ] `sdd doctor` 원본↔사본 일치, 새 경고 0건
-- [ ] 도그푸딩 결과를 `walkthrough.md` 에 기록
-- [ ] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
-- [ ] `spec-32-01-hk-rca` 브랜치 push 완료
+- [x] 모든 테스트 PASS (`test-rca-flow.sh` 포함, 전체 회귀 0)
+- [x] `sdd doctor` 원본↔사본 일치, 새 경고 0건
+- [x] 도그푸딩 결과를 `walkthrough.md` 에 기록
+- [x] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
+- [x] `spec-32-01-hk-rca` 브랜치 push 완료
