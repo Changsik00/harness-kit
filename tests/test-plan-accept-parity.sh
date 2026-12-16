@@ -12,6 +12,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/tests/lib/hook-input.sh"
 HOOKS="$ROOT/sources/hooks"
 
 TMP_ROOT="$(mktemp -d)"
@@ -32,7 +33,7 @@ done
 
 # edit 훅 판정: 0=허용 / 2=차단
 edit_verdict() {
-  (cd "$REPO" && CLAUDE_TOOL_INPUT_file_path="$1" HARNESS_HOOK_MODE_PLAN_ACCEPT=block \
+  (cd "$REPO" && hook_json file_path "$1" | HARNESS_HOOK_MODE_PLAN_ACCEPT=block \
     bash .harness-kit/hooks/check-plan-accept.sh >/dev/null 2>&1; echo $?)
 }
 # pre-commit 판정: 0=허용 / 1=차단

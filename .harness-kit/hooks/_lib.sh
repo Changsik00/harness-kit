@@ -10,9 +10,13 @@
 #                                      DIFF_SIZE, SECRETS
 #
 #   모드 값:
-#     warn  : 위반 발견 시 stderr 메시지만 출력하고 exit 0 (통과)
+#     warn  : 위반 발견 시 메시지를 모델에 보이게 출력하고 exit 0 (통과)
 #     block : 위반 발견 시 stderr 메시지 출력하고 exit 2 (차단)
 #     off   : hook 자체를 사실상 비활성 (exit 0 즉시)
+#
+# 호출 방식 두 가지:
+#   Claude Code (PreToolUse)  입력은 stdin JSON, 프로젝트 위치는 $CLAUDE_PROJECT_DIR
+#   git hook                  HARNESS_GIT_HOOK_MODE=1. 입력 없음 — stdin 을 읽지 않는다
 
 set -uo pipefail
 
@@ -50,14 +54,20 @@ else
   HC_RED=""; HC_YLW=""; HC_DIM=""; HC_RST=""
 fi
 
-# 프로젝트 루트 추정 (Claude Code 가 실행 시 cwd = 프로젝트 루트)
-HARNESS_ROOT="$(pwd)"
+# 프로젝트 루트. Claude Code 는 세션의 현재 폴더에서 hook 을 실행하므로 pwd 는 하위 폴더일 수 있다.
+if [ "${HARNESS_GIT_HOOK_MODE:-0}" != "1" ] && [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
+  HARNESS_ROOT="$CLAUDE_PROJECT_DIR"
+else
+  HARNESS_ROOT="$(pwd)"
+fi
 HARNESS_STATE_FILE="$HARNESS_ROOT/.claude/state/current.json"
 
 # 위반 신호: warn 모드면 0 (통과), block 모드면 2 (차단)
+# exit 0 의 stderr 는 모델에 보이지 않는다. warn 은 같은 내용을 additionalContext 로도 보낸다
+# (exit 2 의 stderr 는 모델에 보인다). git hook 은 stderr 가 그대로 git 출력에 나온다.
 hook_violation() {
   local title="$1"; shift
-  local mode="${HARNESS_HOOK_MODE:-warn}"
+  local mode="${HARNESS_HOOK_MODE:-warn}" line text
 
   case "$mode" in
     block)
@@ -76,6 +86,12 @@ hook_violation() {
   if [ "$mode" = "block" ]; then
     exit 2
   fi
+  if [ "${HARNESS_GIT_HOOK_MODE:-0}" != "1" ]; then
+    text="[hook:warn] $title"
+    for line in "$@"; do text="$text"$'\n'"  $line"; done
+    jq -nc --arg t "$text" \
+      '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $t}}' 2>/dev/null || true
+  fi
   exit 0
 }
 
@@ -92,20 +108,12 @@ hook_branch() {
   git -C "$HARNESS_ROOT" branch --show-current 2>/dev/null || echo ""
 }
 
-# Claude Code 가 도구 호출 시 전달하는 입력 환경변수 이름은 버전에 따라 다를 수 있음.
-# 가장 가능성 높은 후보를 모두 확인.
-# tr 로 대문자 변환.
+# Claude Code 가 stdin JSON 으로 준 도구 입력에서 키 하나를 읽는다. 없으면 빈 문자열.
+# 입력 방식은 이것 하나뿐이다 — 테스트용 다른 길을 두면 실제로는 동작하지 않아도 통과한다 (RCA-002).
+# stdin 은 한 번만 읽을 수 있으므로 hook 하나에서 한 번만 부른다.
 hook_tool_input() {
   local key="$1"   # e.g. command, file_path
-  local KEY
-  KEY="$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')"
-  local var val
-  for var in "CLAUDE_TOOL_INPUT_${key}" "TOOL_INPUT_${key}" "CLAUDE_${KEY}"; do
-    eval "val=\${$var:-}"
-    if [ -n "$val" ]; then
-      printf '%s' "$val"
-      return 0
-    fi
-  done
-  printf ''
+  [ "${HARNESS_GIT_HOOK_MODE:-0}" = "1" ] && return 0
+  [ -t 0 ] && return 0
+  jq -r --arg k "$key" '.tool_input[$k] // empty' 2>/dev/null || true
 }

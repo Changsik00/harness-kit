@@ -19,11 +19,11 @@
 
 ## Task 2: 입력과 출력
 
-- [ ] `tests/lib/hook-input.sh`, `tests/test-hook-live-input.sh` 케이스 1·9·10 → Fail 확인
-- [ ] `_lib.sh`: stdin JSON 입력, `HARNESS_ROOT`, warn 의 `additionalContext`
-- [ ] 환경변수로 입력하던 기존 테스트 8개 교체
-- [ ] 관련 테스트 Pass 확인, 설치본 동기화
-- [ ] Commit: `fix(spec-x-hook-input-delivery): read tool input from stdin json`
+- [x] `tests/lib/hook-input.sh`, `tests/test-hook-live-input.sh` 케이스 1·9·10 → Fail 확인
+- [x] `_lib.sh`: stdin JSON 입력, `HARNESS_ROOT`, warn 의 `additionalContext`
+- [x] 환경변수로 입력하던 기존 테스트 8개 교체
+- [x] 관련 테스트 Pass 확인, 설치본 동기화
+- [x] Commit: `fix(spec-x-hook-input-delivery): read tool input from stdin json`
 
 ---
 

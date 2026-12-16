@@ -43,6 +43,7 @@
 | check-task-checkbox | 미완료가 0개면 값이 `0\n0` 이 되어 정수 비교 오류 | 오류 출력 |
 | check-branch | main 에서 하는 `git push` 를 전부 막음 | 릴리스 절차의 `git push origin vX.Y.Z` 가 막힘 |
 | check-branch | 커밋이 하나도 없는 새 저장소의 첫 커밋도 막음 | 새 프로젝트 시작 불가 |
+| check-plan-accept, check-scope | 프로젝트 밖 파일(임시 파일 등)도 production 코드로 봄 (구현 중 발견) | 임시 파일을 쓸 때마다 오경고 |
 
 ### 해결 방안
 
@@ -61,6 +62,7 @@
    - 브랜치는 명령이 실행될 폴더 기준으로 판정한다. 명령 앞에서 `cd` 로 옮기면 그 폴더 기준이고, 변수라서 알 수 없거나 키트가 없는 저장소면 통과한다.
 6. **check-commit-msg**: macOS·Linux 에서 같은 결과를 낸다. scope 없는 `<type>: <설명>` 도 허용한다. 여러 줄 메시지와 heredoc 은 첫 줄로 판정한다.
 7. **check-task-checkbox**: 미완료 0개를 정상 처리한다.
+   - check-plan-accept·check-scope 는 프로젝트 밖 파일을 검사하지 않는다.
 8. **기본 모드는 바꾸지 않는다**: block 은 block, warn 은 warn 그대로다.
 9. **재발 방지**
    - 설치된 fixture 의 `settings.json` 에서 명령을 꺼내, 하위 폴더에서, 실제와 같은 JSON 으로 실행해 차단·경고를 확인하는 테스트를 둔다.
@@ -123,6 +125,9 @@ stdin JSON 입력, `HARNESS_ROOT` 결정, warn 출력, git 명령 감지 헬퍼,
 #### [MODIFY] `sources/hooks/check-test-passed.sh`, `sources/hooks/check-diff-size.sh`, `sources/hooks/check-secrets.sh`
 공통 감지 헬퍼 사용, 옛 입력 방식을 설명하는 주석 정정.
 
+#### [MODIFY] `sources/hooks/check-plan-accept.sh`, `sources/hooks/check-scope.sh`
+프로젝트 밖 파일 통과.
+
 #### [MODIFY] `sources/claude-fragments/settings.json.fragment`
 키트 명령을 `"$CLAUDE_PROJECT_DIR"/…` 로.
 
@@ -137,6 +142,9 @@ hook 폴더 밖의 옛 명령(`.harness-kit/bin/sdd status --brief …`) 등록 
 
 #### [MODIFY] `tests/test-check-secrets-dual-mode.sh`, `tests/test-e2e-lifecycle.sh`, `tests/test-e2e-auto-mode.sh`, `tests/test-plan-accept-parity.sh`, `tests/test-mode-auto.sh`, `tests/test-turbo-mode.sh`, `tests/test-turbo-hooks.sh`, `tests/test-stop-rules.sh`
 환경변수 입력을 헬퍼로 교체. 기대 결과는 바꾸지 않는다.
+
+#### [MODIFY] `tests/run.sh`
+세션 hook 에서 돌 때 `CLAUDE_PROJECT_DIR` 이 fixture 로 새지 않게 함.
 
 #### [NEW] `docs/rca/RCA-002-hook-input-never-delivered.md`
 원인, 발생 2건, 막는 장치.

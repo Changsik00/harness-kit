@@ -30,6 +30,7 @@ if [ ! -f "$LIB" ]; then
 fi
 
 source "$LIB"
+source "$(dirname "$LIB")/hook-input.sh"
 
 FIXTURES_TO_CLEAN=()
 cleanup() {
@@ -45,7 +46,7 @@ run_hook() {
   local fx="$1"
   local hook="$2"
   shift 2
-  ( cd "$fx" && env "$@" bash "$fx/.harness-kit/hooks/${hook}.sh" 2>&1 )
+  ( cd "$fx" && hook_json file_path "${1:-}" | bash "$fx/.harness-kit/hooks/${hook}.sh" 2>&1 )
 }
 
 # state 설정 헬퍼 — current.json 에 키 설정
@@ -114,7 +115,7 @@ with_in_flight_phase "$FX" "phase-99" "spec-99-01-test"
 set_state_bool "$FX" planAccepted false
 
 out=$(run_hook "$FX" check-plan-accept \
-  "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+  "src/app.ts" 2>&1) || true
 if echo "$out" | grep -q "hook:warn\|hook:block"; then
   fail "T01: turbo 모드에서 violation 발생 — got: $out"
 else
@@ -134,7 +135,7 @@ with_in_flight_phase "$FX2" "phase-99" "spec-99-01-test"
 set_state_bool "$FX2" planAccepted false
 
 out2=$(run_hook "$FX2" check-plan-accept \
-  "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+  "src/app.ts" 2>&1) || true
 if echo "$out2" | grep -q "hook:warn\|hook:block"; then
   ok "T02: governed + plan 미승인 → violation 출력"
 else
@@ -155,7 +156,7 @@ set_state_bool "$FX3" planAccepted true
 make_spec_with_scope "$FX3" "spec-99-01-test" "src/allowed.ts"
 
 out3=$(run_hook "$FX3" check-scope \
-  "TOOL_INPUT_file_path=other/out-of-scope.ts" 2>&1) || true
+  "other/out-of-scope.ts" 2>&1) || true
 if echo "$out3" | grep -q "hook:warn\|hook:block"; then
   fail "T03: turbo 모드에서 scope violation 발생 — got: $out3"
 else
@@ -176,7 +177,7 @@ set_state_bool "$FX4" planAccepted true
 make_spec_with_scope "$FX4" "spec-99-01-test" "src/allowed.ts"
 
 out4=$(run_hook "$FX4" check-scope \
-  "TOOL_INPUT_file_path=other/out-of-scope.ts" 2>&1) || true
+  "other/out-of-scope.ts" 2>&1) || true
 if echo "$out4" | grep -q "hook:warn\|hook:block"; then
   ok "T04: governed + scope 이탈 → violation 출력"
 else
