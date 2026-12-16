@@ -17,13 +17,16 @@ cmd="$(hook_tool_input command)"
 hook_has_git commit "$cmd" || exit 0
 
 # 첫 -m/--message 의 첫 줄을 제목으로 읽는다. 뒤의 -m 은 본문이다.
-# heredoc("$(cat <<'EOF' …)")은 그 첫 줄. 변수나 다른 명령 치환, -F 는 읽을 수 없으므로 빈 값.
+# heredoc(-m "$(cat <<'EOF' …)", -F - <<'EOF')은 그 첫 줄. 변수나 다른 명령 치환, -F <파일> 은 읽을 수 없으므로 빈 값.
 # (sed 의 \x27 은 macOS 에서 작은따옴표가 아니라 글자 x·2·7 로 해석돼 쓰지 않는다)
 msg="$(printf '%s\n' "$cmd" | awk -v sq="'" '
   BEGIN { RS = "\001" }
   {
     if (!match($0, /git[ \t]+commit[^A-Za-z0-9_-]/)) exit
     s = substr($0, RSTART + RLENGTH - 1)
+    m = match(s, /[ \t](-[A-Za-z]*m|--message)([ \t]+|=)/)
+    f = match(s, /[ \t](-F[ \t]*|--file[ \t=]+)-[ \t]([^\n]*[ \t])?<<-?[^\n]*\n/)
+    if (f && (!m || f < m)) { s = substr(s, f + RLENGTH); sub(/\n.*/, "", s); print s; exit }
     if (!match(s, /[ \t](-[A-Za-z]*m|--message)([ \t]+|=)/)) exit
     s = substr(s, RSTART + RLENGTH)
     q = substr(s, 1, 1)
@@ -47,8 +50,8 @@ if printf '%s' "$msg" | grep -qE '^fix(\([^)]*\))?!?:[[:space:]].+'; then
   HARNESS_HOOK_MODE=warn
   hook_violation \
     "fix 커밋에 원인이 없음 (agent.md §10)" \
-    "본문에 한 줄: 원인: <증상이 아니라 그 일이 생긴 이유>" \
-    "아직 push 하지 않았으면 git commit --amend 로 보탠다"
+    "커밋한 뒤 바로 git commit --amend 로 본문에 한 줄을 보탤 것 (이미 push 했으면 다음 커밋부터):" \
+    "  원인: <증상이 아니라 그 일이 생긴 이유>"
 fi
 
 # 허용: <type>(<scope>): <설명>. spec 밖 작업(릴리스, 키트 update, FF)은 scope 없이도 된다.
