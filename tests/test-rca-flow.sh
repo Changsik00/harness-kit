@@ -91,6 +91,30 @@ cp "$ROOT/sources/templates/rca.md" "$P/docs/rca/RCA-005-from-template.md"
 has "7-4 템플릿 그대로 만든 문서가 미해결로 보임" "$(status_of "$P")" "RCA-005"
 rm -f "$P/docs/rca/RCA-005-from-template.md"
 
+echo "▶ /hk-rca 커맨드"
+C="$ROOT/sources/commands/hk-rca.md"
+CMD="$(cat "$C" 2>/dev/null)"
+steps="$(printf '%s\n' "$CMD" | sed -nE 's/^## [0-9]+\. ([^ —]+).*/\1/p' | tr '\n' ' ')"
+[ "$steps" = "대상 과거 재현 위치 가설 멈춤 실패하는 수정 실제 기록 " ] && ok "8-1 단계 순서" || fail "8-1 단계 순서: $steps"
+has "8-2 멈춤 전에는 production 코드를 고치지 않음" "$CMD" "멈춤 전에는 production 코드를 고치지 않는다"
+for w in "FF" "spec-x" "phase-FF" "진단만" "sdd decision add" "Icebox"; do has "8-3 멈춤의 갈래: $w" "$CMD" "$w"; done
+has "8-4 대상이 여럿이면 고르게 함" "$CMD" "버그를 찾아다니지 않는다"
+has "8-5 재현 못 하면 멈춤" "$CMD" "추정을 원인으로 적지 않는다"
+has "8-6 비밀값 가리기" "$CMD" "<가림>"
+has "8-7 출처" "$CMD" "deepklarity/harness-kit"
+has "8-8 §10 을 되풀이하지 않고 가리킴" "$CMD" "agent.md"
+lines="$(printf '%s\n' "$CMD" | wc -l | tr -d ' ')"
+[ -n "$CMD" ] && [ "$lines" -le 150 ] && ok "8-9 ${lines}줄 (150 이하)" || fail "8-9 줄 수 $lines"
+[ -n "$CMD" ] && ! printf '%s' "$CMD" | grep -qE '/Users/|nextmarket' && ok "8-10 특정 프로젝트 경로 없음" || fail "8-10 특정 프로젝트 경로"
+
+echo "▶ 배포 (phase 시나리오 1)"
+D="$P/.claude/commands/hk-rca.md"
+[ -f "$D" ] && cmp -s "$C" "$D" && ok "9-1 install 이 커맨드를 넣음" || fail "9-1 커맨드 없음"
+echo "직접 고침" >> "$D" 2>/dev/null; echo "내 커맨드" > "$P/.claude/commands/mine.md"
+bash "$ROOT/update.sh" --yes "$P" >/dev/null 2>&1
+cmp -s "$C" "$D" && ok "9-2 update 가 원본으로 교체" || fail "9-2 교체되지 않음"
+[ -f "$P/.claude/commands/mine.md" ] && ok "9-3 사용자 커맨드는 남음" || fail "9-3 사용자 커맨드가 사라짐"
+
 echo ""
 echo "  결과: PASS=$PASS  FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

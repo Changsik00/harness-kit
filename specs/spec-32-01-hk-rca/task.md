@@ -47,9 +47,9 @@
 
 ## Task 4: `/hk-rca` 진단 커맨드
 
-- [ ] 케이스 8~9 추가 → Fail 확인
-- [ ] `sources/commands/hk-rca.md` 작성, `./update.sh --yes .` 동기화 → Pass 확인
-- [ ] Commit: `feat(spec-32-01): add hk-rca diagnosis command`
+- [x] 케이스 8~9 추가 → Fail 확인
+- [x] `sources/commands/hk-rca.md` 작성, `./update.sh --yes .` 동기화 → Pass 확인
+- [x] Commit: `feat(spec-32-01): add hk-rca diagnosis command`
 
 ---
 

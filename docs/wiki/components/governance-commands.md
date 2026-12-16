@@ -45,7 +45,7 @@ updated: 2026-12-15
 | 원본 | 설치 위치 | 내용 |
 |---|---|---|
 | `sources/governance/` | `.harness-kit/agent/` | `constitution.md`(규칙), `agent.md`(절차), `align.md`(정렬 체크) |
-| `sources/commands/` | `.claude/commands/` | 슬래시 커맨드 23개 (2026-12-13) |
+| `sources/commands/` | `.claude/commands/` | 슬래시 커맨드 24개 (2026-12-16) |
 | `sources/templates/` | `.harness-kit/agent/templates/` | adr · phase · phase-ship · pr_description · queue · rca · spec · task · walkthrough · wiki-component (10개) |
 | `sources/claude-fragments/CLAUDE.fragment.md` | `.harness-kit/CLAUDE.fragment.md` (CLAUDE.md 에서 `@` import) | 항상 로드되는 요약 |
 
@@ -77,6 +77,7 @@ fragment 와 CLAUDE.md 에는 `@agent/` import 를 두지 않는다(Check 1·2).
 | `/hk-spec-critique` | spec.md 를 서브에이전트로 비판 (유사 기법·대안) |
 | `/hk-code-review` | spec 브랜치 변경을 독립 서브에이전트로 리뷰 |
 | `/hk-refute` | 고위험 변경을 spec 의도에 앵커해 적대적으로 반증 (#212 검증 2단계) |
+| `/hk-rca` | 원인을 모르는 버그 진단 — 과거 기록·재현·위치·가설 뒤 멈추고 작업 크기를 고르게 함 |
 | `/hk-ship` | walkthrough·pr_description 검증 후 push + PR |
 | `/hk-pr-gh` | GitHub PR 생성 (gh) |
 | `/hk-pr-bb` | Bitbucket Cloud PR 생성 |
