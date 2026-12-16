@@ -69,20 +69,25 @@
 - [x] 드러난 문제로 커맨드·규약 보정
 - [x] Commit: `docs(spec-32-01): track recurring bugs as open rca`
 
+### 실제 세션에서 드러난 문제 (실행 중 추가)
+
+- [x] `git commit -F - <<EOF` 로 만든 `fix` 커밋에 안내가 나오지 않음 → 실패하는 테스트 → hook 수정, 안내 문구 변경
+- [x] Commit: `fix(spec-32-01): read commit messages given on stdin`
+
 ---
 
 ## Task 7: Ship (필수)
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** → 모두 PASS (실행 중 저장소 파일을 고치지 않음)
+- [x] **전체 테스트 실행** → 모두 PASS (실행 중 저장소 파일을 고치지 않음)
 
 ### 📝 산출물 작성
 
 - [x] ADR 작성 여부 사용자 확인 → `ADR-011-rca-closes-with-guard`
-- [ ] **walkthrough.md 작성** (도그푸딩 결과 포함)
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-32-01): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성** (도그푸딩 결과 포함)
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-32-01): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 

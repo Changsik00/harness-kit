@@ -8,7 +8,7 @@
 | **Phase** | `phase-32` |
 | **Branch** | `spec-32-01-hk-rca` |
 | **Base 브랜치** | `phase-32-benchmark-adoption` |
-| **상태** | Planning |
+| **상태** | Done |
 | **타입** | Feature |
 | **작성일** | 2026-12-15 (같은 날 전면 개정 — 쓰임 정의가 빠져 있다는 사용자 지적). 2026-12-16 hook 수정 머지 반영 |
 | **소유자** | changsik |
@@ -271,8 +271,8 @@ bash tests/run.sh
 
 ## ✅ Definition of Done
 
-- [ ] 모든 테스트 PASS (`test-rca-flow.sh` 포함, 전체 회귀 0)
-- [ ] `sdd doctor` 원본↔사본 일치, 새 경고 0건
-- [ ] 도그푸딩 결과를 `walkthrough.md` 에 기록
-- [ ] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
+- [x] 모든 테스트 PASS (`test-rca-flow.sh` 포함, 전체 회귀 0)
+- [x] `sdd doctor` 원본↔사본 일치, 새 경고 0건
+- [x] 도그푸딩 결과를 `walkthrough.md` 에 기록
+- [x] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
 - [ ] `spec-32-01-hk-rca` 브랜치 push 완료
