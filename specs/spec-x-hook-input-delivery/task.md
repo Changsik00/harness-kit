@@ -68,15 +68,15 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** → 모두 PASS (실행 중 저장소 파일을 고치지 않음)
+- [x] **전체 테스트 실행** → 모두 PASS (실행 중 저장소 파일을 고치지 않음)
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-x-hook-input-delivery): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-x-hook-input-delivery): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-x-hook-input-delivery`
-- [ ] PR 생성 (대상: `main`)
+- [x] `git push -u origin spec-x-hook-input-delivery`
+- [x] PR 생성 (대상: `main`)

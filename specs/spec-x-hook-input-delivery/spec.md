@@ -203,8 +203,8 @@ bash tests/run.sh
 
 ## ✅ Definition of Done
 
-- [ ] 모든 테스트 PASS (전체 회귀 0)
-- [ ] 실제 Claude Code 세션에서 차단·경고 확인
-- [ ] `sdd doctor` 원본↔사본 일치, 새 경고 0건
-- [ ] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
-- [ ] `spec-x-hook-input-delivery` 브랜치 push 완료
+- [x] 모든 테스트 PASS (전체 회귀 0)
+- [x] 실제 Claude Code 세션에서 차단·경고 확인
+- [x] `sdd doctor` 원본↔사본 일치, 새 경고 0건
+- [x] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
+- [x] `spec-x-hook-input-delivery` 브랜치 push 완료
