@@ -8,7 +8,7 @@
 ## 📦 진행 중 Phase
 
 <!-- sdd:active:start -->
-- **phase-32** — 외부 하네스 벤치마킹 도입 — 1 spec — 다음: (spec 없음)
+(active phase 없음. `bin/sdd phase new <slug>` 로 시작)
 <!-- sdd:active:end -->
 
 ## 📥 spec-x 대기
@@ -155,6 +155,7 @@
 - **phase-30** — wiki-as-knowledge — completed 2026-12-13
 - **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — completed 2026-12-15
 - [x] spec-x-hook-input-delivery (완료)
+- **phase-32** — 외부 하네스 벤치마킹 도입 — completed 2026-12-16
 <!-- sdd:done:end -->
 
 ---
