@@ -79,7 +79,7 @@
 
 ### 📝 산출물 작성
 
-- [ ] ADR 작성 여부 사용자 확인 (`rca-closes-with-guard`)
+- [x] ADR 작성 여부 사용자 확인 → `ADR-011-rca-closes-with-guard`
 - [ ] **walkthrough.md 작성** (도그푸딩 결과 포함)
 - [ ] **pr_description.md 작성**
 - [ ] Commit: `docs(spec-32-01): ship walkthrough and pr description`

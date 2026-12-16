@@ -48,6 +48,7 @@ updated: 2026-12-15
 | [[ADR-008]] | 외부 확장(MCP) 조건부 우선 사용 | tradeoff | 2026-06-14 | accepted |
 | [[ADR-009]] | 거버넌스를 신뢰도·blast-radius 기준으로 재배분 + 자율(auto) 모드 | decision | 2026-06-19 | accepted |
 | [[ADR-010]] | update 는 키트 소유 영역 덮어쓰기 — 소유권 경계로 복원 단계를 없앤다 | decision | 2026-12-13 | accepted |
+| [[ADR-011]] | RCA 는 막는 장치가 저장소에 들어가야 닫는다 | convention | 2026-12-16 | accepted |
 
 ## RCA 인벤토리
 
