@@ -23,7 +23,7 @@ cmd="$(hook_tool_input command)"
 hook_has_git commit "$cmd" || exit 0
 
 # docs / chore 만 단독으로 커밋하는 경우는 면제 (test 없는 commit 합법화)
-if echo "$cmd" | grep -qE '\b(docs|chore|style)\([^)]*\):'; then
+if echo "$cmd" | grep -qE '\b(docs|chore|style)(\([^)]*\))?:[[:space:]]'; then
   exit 0
 fi
 

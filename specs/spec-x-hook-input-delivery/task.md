@@ -47,10 +47,10 @@
 
 ## Task 5: 켜지면서 드러나는 오류
 
-- [ ] 케이스 7·8 → Fail 확인
-- [ ] `check-commit-msg.sh`, `check-task-checkbox.sh` 수정
-- [ ] Pass 확인, 설치본 동기화
-- [ ] Commit: `fix(spec-x-hook-input-delivery): correct commit message and checkbox checks`
+- [x] 케이스 7·8 → Fail 확인
+- [x] `check-commit-msg.sh`, `check-task-checkbox.sh` 수정
+- [x] Pass 확인, 설치본 동기화
+- [x] Commit: `fix(spec-x-hook-input-delivery): correct commit message and checkbox checks`
 
 ---
 

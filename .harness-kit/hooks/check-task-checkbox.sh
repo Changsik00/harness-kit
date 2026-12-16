@@ -20,7 +20,9 @@ task_file="$HARNESS_ROOT/specs/$spec/task.md"
 [ ! -f "$task_file" ] && exit 0
 
 # 미완료 체크박스 개수
-unchecked="$(grep -c '\- \[ \]' "$task_file" 2>/dev/null || echo "0")"
+# grep -c 는 0개일 때 0 을 출력하면서 exit 1 이다
+unchecked="$(grep -c '\- \[ \]' "$task_file" 2>/dev/null || true)"
+unchecked="${unchecked:-0}"
 
 if [ "$unchecked" -gt 0 ]; then
   hook_violation \

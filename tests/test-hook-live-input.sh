@@ -58,6 +58,40 @@ long="git reset --hard $(printf 'x%.0s' $(seq 1 5000))"
 bash_in "$F" "$long";                    expect "1-4 긴 명령도 경고" "warn:비가역"
 [ "${#HK_SEEN}" -lt 1200 ] && ok "1-5 긴 명령을 대화에 통째로 되돌려 보내지 않음 (${#HK_SEEN}자)" || fail "1-5 경고 길이 ${#HK_SEEN}자"
 
+echo "▶ 7. 커밋 메시지 형식"
+msg_ok() { bash_in "$F" "$2"; expect "$1" silent; }
+HEREDOC="git commit -m \"\$(cat <<'EOF'
+docs(app): 첫 줄
+
+둘째 문단
+EOF
+)\""
+msg_ok "7-1 x·2·7 이 든 제목"            'git commit -m "feat(spec-x-foo): add 27 items"'
+msg_ok "7-2 작은따옴표"                  "git commit -m 'fix(spec-31-04): replace kit files'"
+msg_ok "7-3 scope 없는 형식"             'git commit -m "chore: release 0.23.1"'
+msg_ok "7-4 -m 여러 개 (첫 번째가 제목)"  'git commit -q -m "fix(app): a" -m "원인: 설명 문단"'
+msg_ok "7-5 heredoc"                     "$HEREDOC"
+msg_ok "7-6 -am"                         'git add . && git commit -am "test(app): b"'
+msg_ok "7-7 읽을 수 없는 메시지 (-F)"     'git commit -F msg.txt'
+msg_ok "7-8 읽을 수 없는 메시지 (변수)"   'git commit -m "$MSG"'
+msg_ok "7-9 Merge"                       'git commit -m "Merge branch a"'
+bash_in "$F" 'git commit -m "update stuff"';    expect "7-10 형식 위반" "warn:메시지: update stuff"
+bash_in "$F" 'git commit -m "feature(app): x"'; expect "7-11 없는 type" "warn:커밋 메시지"
+state "$F" '.lastTestPass = "2020-01-01T00:00:00Z"'
+bash_in "$F" 'git commit -m "docs: 문서만"';     expect "7-12 scope 없는 docs 커밋은 테스트 기록 면제" silent
+bash_in "$F" 'git commit -m "fix(app): a"';      expect "7-13 오래된 테스트 기록" "warn:테스트 통과 기록"
+state "$F" '.lastTestPass = (now | todate)'
+
+echo "▶ 8. push 전 체크박스"
+state "$F" '.spec = "spec-x-demo"'; mkdir -p "$F/specs/spec-x-demo"
+printf -- '- [x] 끝\n' > "$F/specs/spec-x-demo/task.md"
+bash_in "$F" "git push origin feature-x";       expect "8-1 미완료 0개" silent
+err="$(cd "$F" && hook_json command "git push" | bash "$F/.harness-kit/hooks/check-task-checkbox.sh" 2>&1 >/dev/null)"
+[ -z "$err" ] && ok "8-2 미완료 0개일 때 오류 출력 없음" || fail "8-2 오류 출력: $err"
+printf -- '- [ ] 남음\n' >> "$F/specs/spec-x-demo/task.md"
+bash_in "$F" "git push origin feature-x";       expect "8-3 미완료 1개" "warn:체크박스 1개"
+state "$F" '.spec = null'
+
 echo "▶ 9. Plan Accept 전 편집 안내가 모델에 보인다"
 state "$F" '.spec = "spec-x-demo" | .planAccepted = false'
 run_registered "$F" Edit file_path "$F/src/app.ts";   expect "9-1 절대경로 production 파일" "warn:Plan Accept"
