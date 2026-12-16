@@ -76,6 +76,8 @@ msg_ok "7-7 읽을 수 없는 메시지 (-F)"     'git commit -F msg.txt'
 msg_ok "7-8 읽을 수 없는 메시지 (변수)"   'git commit -m "$MSG"'
 msg_ok "7-9 Merge"                       'git commit -m "Merge branch a"'
 bash_in "$F" 'git commit -m "update stuff"';    expect "7-10 형식 위반" "warn:메시지: update stuff"
+bash_in "$F" 'git commit -m init && echo done';  expect "7-10b 따옴표 없는 메시지" "warn:메시지: init"
+printf '%s' "$HK_SEEN" | grep -q 'echo done' && fail "7-10c 뒤 명령까지 메시지로 읽음" || ok "7-10c 뒤 명령은 메시지가 아님"
 bash_in "$F" 'git commit -m "feature(app): x"'; expect "7-11 없는 type" "warn:커밋 메시지"
 state "$F" '.lastTestPass = "2020-01-01T00:00:00Z"'
 bash_in "$F" 'git commit -m "docs: 문서만"';     expect "7-12 scope 없는 docs 커밋은 테스트 기록 면제" silent

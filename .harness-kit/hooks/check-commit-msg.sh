@@ -27,10 +27,11 @@ msg="$(printf '%s\n' "$cmd" | awk -v sq="'" '
     s = substr(s, RSTART + RLENGTH)
     q = substr(s, 1, 1)
     if (q == "\"" || q == sq) s = substr(s, 2); else q = ""
-    if (match(s, /^\$\(cat[ \t]*<<-?[^\n]*\n/)) { s = substr(s, RLENGTH + 1); q = "" }
+    if (match(s, /^\$\(cat[ \t]*<<-?[^\n]*\n/)) { s = substr(s, RLENGTH + 1); q = ""; heredoc = 1 }
     else if (q != sq && substr(s, 1, 1) == "$") exit
     sub(/\n.*/, "", s)
     if (q != "") { n = index(s, q); if (n > 0) s = substr(s, 1, n - 1) }
+    else if (!heredoc) sub(/[ \t;&].*/, "", s)
     print s
   }')"
 
