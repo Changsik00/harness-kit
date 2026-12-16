@@ -52,7 +52,7 @@ SDD 작업의 상태 전이(phase·spec 생성과 완료, Plan Accept, 모드, s
 | `task` | `done <num>` | `task.md` 체크박스 |
 | `test` | `passed` | state `lastTestPass` |
 | `run-test` | 명령 실행, exit 0 이면 `test passed` | state `lastTestPass` |
-| `ship` | walkthrough·pr_description 검증 후 spec 디렉토리 전체를 ship 커밋. 커밋이 막히면 실패하고 상태 유지 | git 커밋, `phase-N.md` Merged, state 리셋 |
+| `ship` | walkthrough·pr_description 검증 후 `원인:` 을 walkthrough 에 옮기고 spec 디렉토리 전체를 ship 커밋. 커밋이 막히면 실패하고 상태 유지. `--causes` 는 ship 뒤 원인만 다시 옮김 | git 커밋, `phase-N.md` Merged, state 리셋 |
 | `archive` | 완료 phase 의 spec·backlog 를 `archive/` 로 | `git mv` |
 | `specx` | `new`/`done` | `specs/spec-x-*/`, `queue.md`, state |
 | `mode` | `governed`/`turbo`/`auto` 전환 | state `mode` (settings.json 권한 토글은 0.21.0 에서 제거 — `cmd_mode` 주석) |

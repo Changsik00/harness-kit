@@ -28,10 +28,11 @@ description: 원인을 모르는 버그를 추측으로 고치지 않도록 진�
 ```bash
 P='원인:|^[[:space:]]*([*-] +)?fix[(:!]'
 git log -E --grep="$P" --date=short --format='== %h %ad %s%n%b' -- <파일> | grep -E "^== |$P"
+grep -rn '^- 원인:' specs archive/specs --include=walkthrough.md 2>/dev/null | grep -F '<파일>'
 grep -ril '<증상 낱말>' docs/rca specs archive/specs 2>/dev/null
 ```
 
-squash 로 합쳐진 커밋은 제목이 `fix` 가 아니어도 속에 `* fix(...)` 줄이 있어 그 줄까지 찾습니다. 합쳐진 커밋에는 다른 파일의 줄도 섞이니 diff 로 확인합니다. 결과가 많으면 증상 낱말로 줄입니다.
+squash 로 합쳐진 커밋은 제목이 `fix` 가 아니어도 속에 `* fix(...)` 줄이 있어 그 줄까지 찾습니다. 합쳐진 커밋에는 다른 파일의 줄도 섞이니 diff 로 확인합니다. 결과가 많으면 증상 낱말로 줄입니다. `sdd ship` 이 커밋의 원인을 walkthrough 에도 옮겨 두므로, 같은 수정이 두 곳에 나오면 한 번으로 셉니다.
 
 찾은 커밋은 본문까지 읽습니다. **장치 하나로 이번 것과 함께 막을 수 있으면 같은 버그**입니다. 증상이 나온 파일이 달라도 됩니다.
 

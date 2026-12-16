@@ -90,6 +90,8 @@ sdd — harness-kit 메타 명령
 
   ship [--check]                walkthrough/pr_description 작성 검증 (--check 시 변경 없음)
                                 통과 시 spec 디렉토리 전체를 docs(spec-NN-NN): ship ... 로 commit
+                                fix 커밋의 `원인:` 을 walkthrough.md 에 옮김
+  ship --causes                 ship 뒤에 더 고친 원인만 다시 옮김 (커밋하지 않음)
 
   archive [--keep=N] [--dry-run]  완료된 phase 의 spec/backlog 를 archive/ 로 이동
                                   --keep=N: 최근 N 개 완료 phase 유지 (기본: 0)
@@ -1856,12 +1858,64 @@ test_passed() {
 # ============================================================
 # ship (was: archive)
 # ============================================================
+# 이 브랜치의 fix 커밋에 적힌 `원인:` 을 walkthrough.md 에 옮긴다 (agent.md §10, ADR-011).
+# squash 메시지에 커밋 본문을 넣지 않는 머지 설정에서도 과거 검색에 남기기 위함이다.
+# 구역(sdd:causes)을 통째로 새로 쓰므로 다시 불러도 겹치지 않는다. 원인이 없으면 건드리지 않는다.
+_ship_record_causes() {
+  local wt="$1/walkthrough.md" ref base refs="" sha subject files lines=""
+  [ -f "$wt" ] || return 0
+
+  # 기준 브랜치(로컬·원격 중 있는 것 모두)에 이미 있는 커밋은 뺀다
+  base="$(state_get baseBranch 2>/dev/null || true)"
+  for ref in "$base" main master; do
+    { [ -z "$ref" ] || [ "$ref" = "null" ]; } && continue
+    git -C "$SDD_ROOT" rev-parse -q --verify "refs/heads/$ref" >/dev/null && refs="$refs refs/heads/$ref"
+    git -C "$SDD_ROOT" rev-parse -q --verify "refs/remotes/origin/$ref" >/dev/null && refs="$refs refs/remotes/origin/$ref"
+  done
+  [ -n "$refs" ] || return 0
+
+  # shellcheck disable=SC2086  # refs 는 공백 없는 ref 이름의 목록
+  for sha in $(git -C "$SDD_ROOT" log --reverse --no-merges --format=%H --grep='^원인:' HEAD --not $refs); do
+    subject="$(git -C "$SDD_ROOT" log -1 --format=%s "$sha")"
+    files="$(git -C "$SDD_ROOT" -c core.quotePath=false diff-tree --root --no-commit-id --name-only -r "$sha" \
+      | awk '{ printf "%s`%s`", (NR > 1 ? ", " : ""), $0 }')"
+    # 줄바꿈된 원인은 빈 줄·목록·트레일러 전까지 한 줄로 잇는다
+    lines="$lines$(git -C "$SDD_ROOT" log -1 --format=%b "$sha" | SUFFIX=" — $subject ($files)" awk '
+      function out() { if (c != "") print "- " c ENVIRON["SUFFIX"]; c = "" }
+      /^원인:/ { out(); c = $0; next }
+      /^[ \t]*$/ || /^[*-] / || /^[A-Za-z][A-Za-z-]*: / { out(); next }
+      c != "" { sub(/^[ \t]+/, ""); c = c " " $0 }
+      END { out() }')
+"
+  done
+  [ -n "$lines" ] || return 0
+
+  grep -qF '<!-- sdd:causes:start -->' "$wt" || printf '\n## 🧷 고친 버그의 원인\n\n<!-- sdd:causes:start -->\n<!-- sdd:causes:end -->\n' >> "$wt"
+  # awk -v 는 역슬래시를 해석하므로 환경변수로 넘긴다
+  LINES_IN="$lines" awk '
+    $0 == "<!-- sdd:causes:start -->" { print; printf "%s", ENVIRON["LINES_IN"]; skip = 1; next }
+    $0 == "<!-- sdd:causes:end -->" { skip = 0 }
+    !skip { print }
+  ' "$wt" > "$wt.tmp" && mv "$wt.tmp" "$wt"
+  ok "원인 $(printf '%s' "$lines" | grep -c '^- 원인:')건을 walkthrough.md 에 기록"
+}
+
 cmd_ship() {
-  local check_only=0
+  local check_only=0 causes_only=0
   for a in "$@"; do
     [ "$a" = "--check" ] && check_only=1
+    [ "$a" = "--causes" ] && causes_only=1
   done
   local spec_dir
+
+  # ship 뒤(리뷰 중)에 더 고친 원인을 다시 모은다. 그때는 활성 spec 이 비어 있어 브랜치 이름으로 찾는다
+  if [ $causes_only -eq 1 ]; then
+    spec_dir="$SDD_SPECS/$(git -C "$SDD_ROOT" branch --show-current 2>/dev/null)"
+    [ -f "$spec_dir/walkthrough.md" ] || spec_dir="$(state_spec_dir 2>/dev/null)" || die "이 브랜치의 spec 이 없음"
+    _ship_record_causes "$spec_dir"
+    return 0
+  fi
+
   spec_dir="$(state_spec_dir 2>/dev/null)" || die "active spec 없음"
 
   local missing=0
@@ -1890,6 +1944,7 @@ cmd_ship() {
     spec-x-*) scope="$spec_id" ;;
     *)        scope="$(echo "$spec_id" | awk -F- '{print $1"-"$2"-"$3}')" ;;
   esac
+  _ship_record_causes "$spec_dir"
   # spec 디렉토리 전체를 넣는다 — 파일을 골라 넣으면 나머지가 커밋되지 않은 채 남는다 (RCA-001)
   log "git add $(basename "$spec_dir")/ ..."
   git -C "$SDD_ROOT" add -A -- "$spec_dir" || die "산출물을 스테이징하지 못함: $spec_dir"

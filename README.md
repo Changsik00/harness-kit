@@ -463,10 +463,12 @@ sdd archive --keep=2
 
 같은 버그가 되풀이되지 않도록 다음 흐름이 커맨드 없이도 적용됩니다 (`agent.md` §10).
 
-1. **기록** — `fix` 커밋 본문에 `원인:` 한 줄. 빠지면 Claude 에게 안내하고, 막지는 않습니다.
-2. **알아채기** — 버그를 고치기 전에 Claude 가 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알립니다.
+1. **기록** — `fix` 커밋 본문에 `원인:` 한 줄. 빠지면 Claude 에게 안내하고, 막지는 않습니다. `sdd ship` 이 이 줄을 `walkthrough.md` 에도 옮깁니다.
+2. **알아채기** — 버그를 고치기 전에 Claude 가 커밋·walkthrough·RCA 에서 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알립니다.
 3. **올리기** — 같은 원인이 2번째이거나, 데이터·설정을 잃었거나, "이거 자주 난다, 관리하자" 라고 하면 `docs/rca/` 에 초안을 씁니다.
 4. **닫기** — 테스트·hook 같은 **막는 장치가 저장소에 들어가야** 닫힙니다. 그때까지 `sdd status` 에 미해결로 보입니다.
+
+> **squash 머지를 쓴다면** — GitHub 저장소의 Settings → General → Pull Requests 에서 squash 기본 메시지를 커밋 본문이 들어가는 것(`Default message` 또는 `Pull request title and commit details`)으로 두세요. PR 제목만 넣는 설정이면, walkthrough 가 없는 작은 수정(FF)의 `원인:` 은 사라집니다.
 
 `/hk-rca` 의 진단 단계는 [deepklarity/harness-kit](https://github.com/deepklarity/harness-kit)(MIT)을 참고해 새로 썼습니다. 이름이 비슷하지만 별개의 프로젝트입니다.
 
@@ -500,7 +502,8 @@ sdd archive --keep=2
 | `sdd config precheck remove <index>` | precheck 명령 제거 (1-기반 인덱스). 마커 자동 동기화 |
 | `sdd task done <num>` | task.md의 N번 항목을 완료 마킹 |
 | `sdd test passed` | 테스트 통과 시각 기록 (`lastTestPass` 갱신) |
-| `sdd ship [--check]` | walkthrough/pr_description 검증 후 spec 디렉토리 전체를 ship 커밋으로 생성 |
+| `sdd ship [--check]` | walkthrough/pr_description 검증 후 `원인:` 을 walkthrough 에 옮기고 spec 디렉토리 전체를 ship 커밋으로 생성 |
+| `sdd ship --causes` | ship 뒤에 더 고친 원인만 walkthrough 에 다시 옮김 (커밋하지 않음) |
 | `sdd archive [--keep=N] [--dry-run]` | 완료 Phase의 파일을 `archive/`로 이동 |
 | `sdd pr-watch <pr-number>` | PR merge 자동 감지 (30초 폴링, 60분 타임아웃) — merge 시 post-merge 절차 출력 |
 | `sdd run-test <cmd...>` | 테스트 결과 자동 기록 wrapper — exit 0 시 `sdd test passed` 자동 호출 |

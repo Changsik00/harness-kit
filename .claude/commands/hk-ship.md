@@ -75,7 +75,7 @@ done <<< "$prechecks"
 
 ## 3. Ship Commit
 
-`sdd ship` 가 spec 디렉토리의 산출물을 한 commit 으로 묶어줍니다:
+`sdd ship` 가 `fix` 커밋의 `원인:` 을 `walkthrough.md` 에 옮기고, spec 디렉토리의 산출물을 한 commit 으로 묶어줍니다:
 
 ```bash
 ./.harness-kit/bin/sdd ship
@@ -154,6 +154,8 @@ push 완료 후 수동 PR 생성을 안내:
 ```
 
 성공 시 PR URL/번호를 사용자에게 보고하고 **머지를 기다립니다**.
+
+> 리뷰 중 `fix` 를 더 커밋했으면 push 전에 `./.harness-kit/bin/sdd ship --causes` 로 원인을 다시 옮기고 `walkthrough.md` 를 커밋합니다.
 
 ## 6. State 업데이트
 
