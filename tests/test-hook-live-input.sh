@@ -146,6 +146,24 @@ bash_in "$M" "git -C . commit -m x";         expect "4-7 git -C (의도적 미�
 bash_in "$M" "git commit-graph verify";      expect "4-8 git commit-graph" silent
 bash_in "$M" 'grep -n "git add\|git commit" a.md'; expect "4-9 글자로만 들어간 git commit" silent
 
+echo "▶ 13. 같은 명령 안의 브랜치 이동"
+git -C "$M" branch -f feature-y; echo a > "$M/file.md"
+bash_in "$M" "git checkout -b new-a && $C";            expect "13-1 새 브랜치를 만들고 commit" silent
+bash_in "$M" "git switch -q -c new-a; git add . && $C"; expect "13-2 switch -c 뒤 commit" silent
+bash_in "$M" "git checkout feature-y && $C";           expect "13-3 있는 브랜치로 옮기고 commit" silent
+bash_in "$M" "git checkout -b \"\$B\" && $C";          expect "13-4 이름을 알 수 없는 새 브랜치" silent
+bash_in "$M" "git checkout -b new-a && git push -u origin new-a"; expect "13-5 새 브랜치 push" silent
+bash_in "$M" "git checkout file.md && $C";             expect "13-6 파일 되돌리기는 이동이 아님" block
+bash_in "$M" "git checkout feature-y -- file.md && $C"; expect "13-7 다른 브랜치의 파일 가져오기" block
+bash_in "$M" "git checkout -b feature-y; $C";          expect "13-8 이미 있는 이름이라 만들지 못함" block
+bash_in "$M" "git checkout -b new-a && cd apps && $C"; expect "13-9 이동 뒤 하위 폴더" silent
+git -C "$M" checkout -q feature-y
+bash_in "$M" "git checkout main && $C";                expect "13-10 기능 브랜치에서 main 으로 옮기고 commit" block
+bash_in "$M" "git switch main && git pull && git switch feature-y && $C"; expect "13-11 main 을 거쳐 돌아옴" silent
+bash_in "$M" "git checkout main && git pull -q";       expect "13-12 main 으로 옮기기만 함" silent
+bash_in "$M" "git checkout main && git push";          expect "13-13 main 으로 옮기고 push" block
+git -C "$M" checkout -q main
+
 echo "▶ 5. main 에서 push"
 bash_in "$M" "git push";                          expect "5-1 git push" block
 bash_in "$M" "git push origin main";              expect "5-2 git push origin main" block
