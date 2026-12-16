@@ -75,15 +75,16 @@ done <<< "$prechecks"
 
 ## 3. Ship Commit
 
-`sdd ship` 가 walkthrough.md / pr_description.md 를 한 commit 으로 묶어줍니다:
+`sdd ship` 가 spec 디렉토리의 산출물을 한 commit 으로 묶어줍니다:
 
 ```bash
 ./.harness-kit/bin/sdd ship
 # 위 명령은 내부에서:
-#   git add specs/spec-{phaseN}-{seq}-{slug}/walkthrough.md
-#   git add specs/spec-{phaseN}-{seq}-{slug}/pr_description.md
+#   git add -A -- specs/spec-{phaseN}-{seq}-{slug}/
 #   git commit -m "docs(spec-{phaseN}-{seq}): ship walkthrough and pr description"
 ```
+
+커밋이 hook 에 막히면 상태를 바꾸지 않고 실패합니다. 원인을 해결한 뒤 다시 실행합니다.
 
 ## 4. Push (자동 진행)
 

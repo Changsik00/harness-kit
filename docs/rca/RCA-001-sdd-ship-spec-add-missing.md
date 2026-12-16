@@ -3,7 +3,7 @@ id: RCA-001
 type: failure-pattern
 date: 2026-05-15
 severity: medium
-status: active
+status: resolved
 sources:
   - archive/specs/spec-x-readme-refresh/walkthrough.md
   - archive/specs/spec-x-phase-16-define/walkthrough.md
@@ -58,10 +58,13 @@ ship 의 의미는 "spec 산출물 일괄 인도" 이고, 누락된 add 는 인�
 
 ## 🚧 Prevention
 
-> **2026-12-16 확인: 아래 조치는 코드에 들어가지 않았다.** `sdd ship` 은 지금도 두 파일만 추가한다. backlog 와 wiki 에 "spec-17-01 로 해소" 라고 적혀 있었으나, spec-17-01 이 고친 것은 phase 표·큐의 *마커* 갱신이고 이 문제와 원인이 다르다.
+> **2026-12-16 확인: 아래 "당시 적은 조치" 는 그때까지 코드에 들어가지 않았다.** backlog 와 wiki 에 "spec-17-01 로 해소" 라고 적혀 있었으나, spec-17-01 이 고친 것은 phase 표·큐의 *마커* 갱신이고 이 문제와 원인이 다르다.
 > 규약 문장(spec-20-03)으로 막으려 한 뒤에도 다시 났으므로 문장보다 위의 장치가 필요하다.
 
-- **막는 장치**: 아직 없음 → `backlog/queue.md`. 후보는 구조 — `sdd ship` 이 활성 spec 디렉토리의 산출물을 모두 커밋에 넣고, 남은 것이 있으면 실패하는 테스트를 둔다.
+- **막는 장치** (2026-12-16): 구조 + 테스트.
+  - 구조: `sources/bin/sdd` 의 `cmd_ship` 이 파일을 골라 넣지 않고 spec 디렉토리 전체를 커밋한다. 커밋이 hook 에 막히면 실패로 끝나고 상태를 바꾸지 않는다(전에는 막혀도 "완료" 라고 하고 phase 표를 `Merged` 로 바꿨다 — 같은 불변식을 어기는 다른 길).
+  - 테스트: `tests/test-sdd-ship-artifacts.sh` 가 ship 뒤 남은 산출물이 있으면 실패한다.
+- **남은 한계**: ship 뒤에 바뀌는 `backlog/phase-N.md`·`queue.md` 의 상태 표시는 spec 디렉토리 밖이라 별도 커밋이 필요하다.
 
 당시 적은 조치 (별도 spec-x 후보, 본 RCA 의 *직접 fix* 는 본 spec scope 밖):
 

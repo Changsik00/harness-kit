@@ -52,7 +52,7 @@ SDD 작업의 상태 전이(phase·spec 생성과 완료, Plan Accept, 모드, s
 | `task` | `done <num>` | `task.md` 체크박스 |
 | `test` | `passed` | state `lastTestPass` |
 | `run-test` | 명령 실행, exit 0 이면 `test passed` | state `lastTestPass` |
-| `ship` | walkthrough·pr_description 검증 후 ship 커밋 | git 커밋, `phase-N.md` Merged, state 리셋 |
+| `ship` | walkthrough·pr_description 검증 후 spec 디렉토리 전체를 ship 커밋. 커밋이 막히면 실패하고 상태 유지 | git 커밋, `phase-N.md` Merged, state 리셋 |
 | `archive` | 완료 phase 의 spec·backlog 를 `archive/` 로 | `git mv` |
 | `specx` | `new`/`done` | `specs/spec-x-*/`, `queue.md`, state |
 | `mode` | `governed`/`turbo`/`auto` 전환 | state `mode` (settings.json 권한 토글은 0.21.0 에서 제거 — `cmd_mode` 주석) |
@@ -100,7 +100,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 ## 반복·미결
 
 1. **마커 갱신 버그가 반복됐다.** `spec-14-01`(queued 마커 미구현), `spec-17-01`(spec new·ship·phase done 마커 3건을 한 번에 수정). **상태: 해소** — spec-17-01 이후 같은 유형의 재발 기록을 찾지 못했다(판단: 기록 부재가 근거).
-2. **`ship` 이 spec 산출물을 빠뜨린다 (4회).** `walkthrough.md`·`pr_description.md` 만 커밋에 넣는다. spec-17-01 로 해소됐다고 적혀 있었으나 원인이 다르다(2026-12-16 정정, spec-32-01). **상태: 미결** → [[RCA-001]].
+2. **`ship` 이 spec 산출물을 빠뜨렸다 (4회).** `walkthrough.md`·`pr_description.md` 만 커밋에 넣었다. spec-17-01 로 해소됐다고 잘못 적혀 있었다. **상태: 해소** (2026-12-16 phase-32 FF — spec 디렉토리 전체를 커밋, `tests/test-sdd-ship-artifacts.sh`) → [[RCA-001]].
 3. **`sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는다.** 보정 명령(`sdd reconcile` 류)이 없다. phase-24 에서 2회 발생. `ship` 을 PR 생성 시점의 Merged 확정으로 보는 결정(2026-10-19, won't fix)과 별개로 남아 있다. **상태: 미결** (`backlog/queue.md` Icebox).
 4. **state 파일 부재 시 `phase done` 이 부분 실패한다** (queue 는 갱신되고 state 리셋에서 exit 1). **상태: 해소** (2026-12-14 spec-31-02) — state 를 사용자 소유로 바꾸며 `state_set` 이 파일이 없으면 기본 state 를 만든다(`lib/state.sh` `state_ensure`). Icebox(2026-06-01 발견) 항목은 흡수 표시.
 
@@ -114,5 +114,5 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 ## 관련 결정
 
 - [[ADR-009]] — auto 모드, 결정 로그 (`mode auto`, `decision`)
-- [[RCA-001]] — `ship` 이 spec 산출물을 커밋에 다 넣지 않음 (미해결)
+- [[RCA-001]] — `ship` 이 spec 산출물을 커밋에 다 넣지 않던 문제와 그 장치
 - agent.md §6.4 — Bash 단일 명령 원칙

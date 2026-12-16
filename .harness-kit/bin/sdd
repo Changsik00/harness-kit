@@ -89,7 +89,7 @@ sdd — harness-kit 메타 명령
                                 (테스트 직후 호출 — hook 가 검사함)
 
   ship [--check]                walkthrough/pr_description 작성 검증 (--check 시 변경 없음)
-                                통과 시 docs(spec-NN-NN): ship ... commit 생성
+                                통과 시 spec 디렉토리 전체를 docs(spec-NN-NN): ship ... 로 commit
 
   archive [--keep=N] [--dry-run]  완료된 phase 의 spec/backlog 를 archive/ 로 이동
                                   --keep=N: 최근 N 개 완료 phase 유지 (기본: 0)
@@ -1884,13 +1884,23 @@ cmd_ship() {
   # ship commit (사용자 동의 가정 — 본 명령은 실행 단계)
   local spec_id
   spec_id="$(state_get spec)"
-  # spec-{phaseN}-{seq}-{slug} → spec-{phaseN}-{seq}
+  # spec-{phaseN}-{seq}-{slug} → spec-{phaseN}-{seq}, spec-x-{slug} 는 그대로
   local scope
-  scope="$(echo "$spec_id" | awk -F- '{print $1"-"$2"-"$3}')"
-  log "git add ..."
-  git -C "$SDD_ROOT" add "$spec_dir/walkthrough.md" "$spec_dir/pr_description.md"
-  git -C "$SDD_ROOT" commit -m "docs(${scope}): ship walkthrough and pr description"
-  ok "ship commit 완료"
+  case "$spec_id" in
+    spec-x-*) scope="$spec_id" ;;
+    *)        scope="$(echo "$spec_id" | awk -F- '{print $1"-"$2"-"$3}')" ;;
+  esac
+  # spec 디렉토리 전체를 넣는다 — 파일을 골라 넣으면 나머지가 커밋되지 않은 채 남는다 (RCA-001)
+  log "git add $(basename "$spec_dir")/ ..."
+  git -C "$SDD_ROOT" add -A -- "$spec_dir" || die "산출물을 스테이징하지 못함: $spec_dir"
+  if git -C "$SDD_ROOT" diff --cached --quiet; then
+    ok "ship commit 생략 — 산출물이 이미 모두 커밋됨"
+  else
+    # 커밋이 막혔는데 아래의 Merged 표시·state 초기화로 넘어가면 산출물이 남은 채 끝난 것으로 기록된다
+    git -C "$SDD_ROOT" commit -m "docs(${scope}): ship walkthrough and pr description" \
+      || die "ship commit 실패 — 위 메시지를 해결한 뒤 sdd ship 을 다시 실행 (상태는 바꾸지 않음)"
+    ok "ship commit 완료"
+  fi
 
   # phase.md spec 상태 → Merged 자동 갱신
   local phase_id

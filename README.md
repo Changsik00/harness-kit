@@ -500,7 +500,7 @@ sdd archive --keep=2
 | `sdd config precheck remove <index>` | precheck 명령 제거 (1-기반 인덱스). 마커 자동 동기화 |
 | `sdd task done <num>` | task.md의 N번 항목을 완료 마킹 |
 | `sdd test passed` | 테스트 통과 시각 기록 (`lastTestPass` 갱신) |
-| `sdd ship [--check]` | walkthrough/pr_description 검증 후 ship 커밋 생성 |
+| `sdd ship [--check]` | walkthrough/pr_description 검증 후 spec 디렉토리 전체를 ship 커밋으로 생성 |
 | `sdd archive [--keep=N] [--dry-run]` | 완료 Phase의 파일을 `archive/`로 이동 |
 | `sdd pr-watch <pr-number>` | PR merge 자동 감지 (30초 폴링, 60분 타임아웃) — merge 시 post-merge 절차 출력 |
 | `sdd run-test <cmd...>` | 테스트 결과 자동 기록 wrapper — exit 0 시 `sdd test passed` 자동 호출 |
