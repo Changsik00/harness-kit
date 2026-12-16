@@ -56,11 +56,11 @@
 
 ## Task 6: 실제 세션 확인과 문서
 
-- [ ] 실제 Claude Code 세션으로 차단·경고 확인 (수동 검증 1)
-- [ ] 지난 명령 재생, 정상 작업을 막는 건 확인 (수동 검증 2)
-- [ ] RCA-002, wiki `hooks.md`·`index.md`, `README.md`, Icebox 2건
-- [ ] `test-wiki-verify`·`sdd doctor` 확인
-- [ ] Commit: `docs(spec-x-hook-input-delivery): record rca and hook delivery`
+- [x] 실제 Claude Code 세션으로 차단·경고 확인 (수동 검증 1)
+- [x] 지난 명령 재생, 정상 작업을 막는 건 확인 (수동 검증 2)
+- [x] RCA-002, wiki `hooks.md`·`index.md`, `README.md`, Icebox 2건
+- [x] `test-wiki-verify`·`sdd doctor` 확인
+- [x] Commit: `docs(spec-x-hook-input-delivery): record rca and hook delivery`
 
 ---
 

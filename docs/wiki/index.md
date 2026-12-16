@@ -54,6 +54,7 @@ updated: 2026-12-15
 | ID | 제목 | type | 날짜 | 상태 |
 |---|---|---|---|---|
 | [[RCA-001]] | sdd ship이 spec/plan/task를 git add 안 함 | failure-pattern | 2026-05-15 | active |
+| [[RCA-002]] | Claude Code hook 이 입력을 받지 못해 조용히 통과함 | failure-pattern | 2026-12-16 | resolved |
 
 ## 빠른 참조
 

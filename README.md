@@ -525,7 +525,7 @@ sdd archive --keep=2
 
 | Hook | 걸리는 곳 | 기본 모드 | 역할 |
 |---|---|:---:|---|
-| `check-branch.sh` | Bash | `block` | main 브랜치에서 `git commit` / `git push` 차단 |
+| `check-branch.sh` | Bash | `block` | main 브랜치에서 Claude 의 `git commit` / `git push` 차단 (태그·다른 브랜치 push 와 저장소 첫 커밋은 통과) |
 | `check-secrets.sh` | Bash + git pre-commit | `block` | staged 추가 라인의 시크릿 차단 |
 | `check-askquestion-auto.sh` | AskUserQuestion | `block` | auto 모드에서 차단형 질문을 막음 (기본값 + 결정 로그로 유도) |
 | `check-irreversible.sh` | Bash | auto `block` / attended `warn` | force push · history rewrite · 광범위 삭제 · 외부 발행 같은 비가역 행동 |
@@ -539,8 +539,8 @@ sdd archive --keep=2
 
 | 모드 | 동작 | 사용 시점 |
 |:---:|---|---|
-| `warn` (기본) | stderr 메시지 + exit 0 (통과) | 첫 1주 — 관찰 |
-| `block` | stderr 메시지 + exit 2 (차단) | 익숙해진 후 — 강제 |
+| `warn` (기본) | Claude 에게 메시지를 보이고 통과 | 첫 1주 — 관찰 |
+| `block` | 메시지를 보이고 차단 (exit 2) | 익숙해진 후 — 강제 |
 | `off` | 검사 비활성 | 일회성 우회 |
 
 ```bash
@@ -553,6 +553,12 @@ export HARNESS_HOOK_MODE_TEST_PASSED=block
 
 # 일회성 우회
 HARNESS_HOOK_MODE=off git commit -m "..."
+```
+
+`export` 는 Claude Code 를 시작하기 전에 해야 적용됩니다. 프로젝트에 계속 적용하려면 `.claude/settings.json` 의 `env` 에 넣습니다 (update 해도 남습니다).
+
+```json
+{ "env": { "HARNESS_HOOK_MODE_BRANCH": "warn" } }
 ```
 
 ---
@@ -640,15 +646,15 @@ Discord도 동일하게 `.env.discord`(`DISCORD_BOT_TOKEN` / `DISCORD_CHANNEL_ID
 
 **Q. Plan Accept 전에 코드를 못 만지는 이유는?**
 
-`check-plan-accept.sh` hook이 `Edit/Write/MultiEdit` 도구 호출을 검사합니다. `.harness-kit/`, `backlog/`, `specs/` 등 산출물 경로는 통과되지만, 실제 소스 코드 편집은 차단됩니다. constitution의 "Premature Execution = Critical Violation" 원칙을 코드로 강제하는 장치입니다.
+`check-plan-accept.sh` hook이 `Edit/Write/MultiEdit` 도구 호출을 검사합니다. `.harness-kit/`, `backlog/`, `specs/` 등 산출물 경로는 통과하고, 소스 코드 편집은 기본값(`warn`)에서 경고를 보낸 뒤 커밋할 때 git pre-commit 이 차단합니다. constitution의 "Premature Execution = Critical Violation" 원칙을 코드로 강제하는 장치입니다.
 
-**Q. 테스트 통과했는데 커밋이 차단됩니다.**
+**Q. 테스트 통과했는데 커밋할 때 경고가 나옵니다.**
 
 `sdd test passed`를 호출해 통과 시각을 기록하세요. 기본 임계는 30분입니다. `HARNESS_TEST_WINDOW_MIN` 환경변수로 조정할 수 있습니다.
 
 **Q. main에서 정말 커밋해야 하면?**
 
-`HARNESS_HOOK_MODE=off git commit ...`으로 일회성 우회하거나, 해당 hook의 모드를 `off`로 설정합니다.
+막히는 것은 Claude 가 실행하는 커밋뿐이고, 터미널에서 직접 하는 커밋은 막지 않습니다. Claude 에게 시키려면 `HARNESS_HOOK_MODE=off git commit ...`으로 일회성 우회하거나, 프로젝트의 `.claude/settings.json` `env` 에 `HARNESS_HOOK_MODE_BRANCH=warn` 을 넣습니다.
 
 **Q. settings.json에 추가한 권한이 update 시 사라지나요?**
 
