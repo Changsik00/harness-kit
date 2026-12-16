@@ -6,14 +6,14 @@
 ## Pre-flight
 
 - [x] 선행: hook 입력 버그 수정 머지 (#252, #253 — 0.23.1)
-- [ ] Plan Accept
+- [x] Plan Accept
 
 ---
 
 ## Task 1: 미해결 RCA 표시 (관리)
 
 ### 1-1. 브랜치 생성
-- [ ] `git checkout -b spec-32-01-hk-rca` (`phase-32-benchmark-adoption` 에서)
+- [x] `git checkout -b spec-32-01-hk-rca` (`phase-32-benchmark-adoption` 에서)
 - [ ] Commit: `docs(spec-32-01): add spec and task for rca flow`
 
 ### 1-2. 테스트 작성 (TDD Red)
