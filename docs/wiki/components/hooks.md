@@ -16,13 +16,15 @@ sources:
   - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
   - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
   - docs/decisions/ADR-009-governance-by-reliability-and-blast-radius.md
+  - docs/rca/RCA-002-hook-input-never-delivered.md
   - CHANGELOG.md
 linked:
   - "[[wiki/direction]]"
   - "[[ADR-009]]"
+  - "[[RCA-002]]"
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # 컴포넌트 — hooks (안전 가드)
@@ -38,12 +40,12 @@ updated: 2026-12-15
 
 ### 강제 수준 (기본 모드)
 
-모드: `block`(exit 2, 차단) / `warn`(stderr 경고, 통과) / `off`. 전환은 `HARNESS_HOOK_MODE_<NAME>` 환경변수, 글로벌 `HARNESS_HOOK_MODE` (`_lib.sh` `hook_resolve_mode`).
+모드: `block`(exit 2, 차단) / `warn`(모델에 보이는 경고, 통과) / `off`. 전환은 `HARNESS_HOOK_MODE_<NAME>` 환경변수, 글로벌 `HARNESS_HOOK_MODE` (`_lib.sh` `hook_resolve_mode`).
 
 <!-- verify: hooks-defaults -->
 | hook | 걸리는 곳 | 기본 | 비고 |
 |---|---|---|---|
-| check-branch | PreToolUse Bash | **block** | main 에서 commit/push 차단 |
+| check-branch | PreToolUse Bash | **block** | main 에서 commit/push 차단. 태그·다른 브랜치 push, 첫 커밋, 키트 없는 저장소는 통과. 사람이 터미널에서 하는 커밋은 보지 않음 |
 | check-secrets | PreToolUse Bash + git pre-commit | **block** | staged 추가 라인(`+`)만 검사. 듀얼 모드는 `HARNESS_GIT_HOOK_MODE=1` 명시 신호 |
 | check-askquestion-auto | PreToolUse AskUserQuestion | **block** | auto 모드에서만 발동 |
 | check-irreversible | PreToolUse Bash | **auto=block / attended=warn** | 모드 불명이면 block(fail-safe). 환경변수 이름은 `STOP_RULES` |
@@ -60,6 +62,17 @@ updated: 2026-12-15
 
 `permissions.deny` 가 별도 1층: `sudo`, `rm -rf /`·`~`, `git push --force`, `git clean -f`, `curl … | bash` 등 *never-justify* 명령을 settings 에서 직접 막는다. hook(`check-irreversible`)은 `reset --hard`·`rebase --onto` 같은 *맥락 의존* 명령을 맡는 2층 모델(spec-25-04).
 
+### 호출 방식 (2026-12-16, 실제 세션으로 확인)
+
+| 경로 | 입력 | 프로젝트 위치 | 모델에 보이는 것 |
+|---|---|---|---|
+| Claude Code PreToolUse | stdin JSON 의 `tool_input` (`hook_tool_input`) | `$CLAUDE_PROJECT_DIR` — 세션은 하위 폴더에 있을 수 있다 | block: exit 2 의 stderr / warn: `additionalContext` (항목당 300자) |
+| git pre-commit | 없음 (`HARNESS_GIT_HOOK_MODE=1`, stdin 을 읽지 않음) | 저장소 최상위 | git 출력에 섞인 stderr |
+
+- settings 의 명령은 `"$CLAUDE_PROJECT_DIR"/.harness-kit/…` 로 등록한다. exit 0 의 stderr 는 모델에 보이지 않는다.
+- `git commit`·`push` 는 `hook_has_git` 으로 찾는다. `&&`·`||`·`;`·줄바꿈 뒤도 보지만 파이프 뒤, `git -C`, 앞에 변수를 붙인 명령(`HARNESS_HOOK_MODE=off git commit` — 문서화된 우회)은 보지 않는다.
+- hook 테스트는 `tests/lib/hook-input.sh` 로 부른다. 다른 방식으로 입력을 넣는 길은 만들지 않는다([[RCA-002]]).
+
 ### 강제 수준 분류 (2026-10-22 처분)
 
 기본 모드가 왜 그 값인지의 분류. "승격 후보"는 *지금 승격하지 않는다* — 조건이 충족되면 별도 결정. "차단 (block)" 행은 선언 기본값이 `block` 이거나 모드별 변수인 hook 집합과 `hooks-classification` 키로 대조된다.
@@ -72,7 +85,7 @@ updated: 2026-12-15
 | 의도적 warn — 휴리스틱 | check-scope, check-diff-size, check-test-trust | 정확한 판정 불가(Proposed Changes 파싱, 500줄 임계, 정적 프록시). 오탐 비용 > 차단 이득 |
 | 의도적 warn — 구조적 | check-test-passed | 시각 기록(30분 창)만 보며 "이 변경이 테스트됐다"를 보장하지 못함. 헌법 TDD 의 red 커밋(실패 테스트 추가)과 충돌. docs/chore/style 은 면제 |
 | 의도적 warn — 환경 의존 | check-staged-lint | linter 가용성에 의존(shellcheck 미설치 등) |
-| 승격 후보 (조건부) | check-commit-msg | 결정론적이고 오탐 미관측(heredoc 포함 확인). 단 `grep` 이 줄 단위라 *어느 줄이든* 형식에 맞으면 통과 — **첫 줄만 검사하도록 엄격화한 뒤** 승격 검토 |
+| 승격 후보 (조건부) | check-commit-msg | 첫 `-m` 의 첫 줄만 판정하도록 고침(2026-12-16). "오탐 미관측" 이라던 이전 판단은 hook 이 실행되지 않아서였다 — 지난 명령 재생에서 오경고 32건이 나와 수정. 실제 운영을 본 뒤 승격 검토 |
 | 승격 후보 (조건부) | check-task-checkbox | 결정론적. push 대상·task.md 부재 케이스 범위 검증 후 |
 
 ### 설계 규칙
@@ -95,6 +108,7 @@ updated: 2026-12-15
 | 2026-06-19~21 (phase-24) | auto 모드: 모드를 모든 게이트에서 인식, scope commit-mode(blast-radius 가드), 정지규칙 ②③ (check-irreversible, hard-stop) | turbo 에서 Edit 은 통과·pre-commit 은 차단하던 불일치 발견·수정 — spec-24-01/02/03 |
 | 2026-06-22 (0.20.0, phase-25) | check-askquestion-auto (block), 비가역 2층 모델·모드 차등, test-trust | **전제 번복**: "AskUserQuestion 은 hook 으로 못 막는다"(24-04)를 공식문서+라이브 spike 로 반증 — spec-25-01. **방침 번복**: "warn 1주 후 block 승격" → "모드 차등(auto=block, attended=warn)" — spec-25-04 후속 |
 | 2026-07-05 (0.21.0) | 모드 불명 시 block(fail-safe) 통일, 우회 변형 경계를 테스트로 고정 | phase-26 W1/W2 |
+| 2026-12-16 | 입력: 환경변수 → stdin JSON. 등록 경로: 상대 → `$CLAUDE_PROJECT_DIR`. warn: stderr → `additionalContext`. git 명령 감지를 복합 명령까지 | 첫 버전부터 PreToolUse hook 9개가 실제로는 동작하지 않았음 — spec-x-hook-input-delivery, [[RCA-002]] |
 
 ## 반복·미결
 
@@ -105,8 +119,11 @@ updated: 2026-12-15
 5. **`warn→block` 방침 번복의 영향 범위.** "승격" 대신 "모드 차등"을 택한 결정(spec-25-04 후속)이 attended 모드 hook 들에는 적용되지 않았다 — attended 에서 irreversible 은 계속 warn. 이 결정이 위 3번의 미승격을 *정당화*하는지는 기록돼 있지 않다.
 6. **test-trust 가 TDD 의 green 커밋마다 경고한다 (4회 기록).** One Task = One Commit 으로 테스트를 red 커밋에 먼저 넣으면, 구현(green) 커밋에는 동반 테스트가 없어 "구현-무테스트" 경고가 뜬다. spec-25-04 walkthrough 가 "칸0 의 알려진 coarseness" 로 처음 기록했고 spec-28-01·28-02·30-03 walkthrough 에 같은 기록이 반복된다. **상태: 수용** (판단 — 경고 전용이고 red/green 분리가 규약이라 구조적이다. 직전 커밋의 테스트를 인정하는 식의 완화를 검토한 기록은 찾지 못했다).
 
+7. **실제 호출과 다른 방식으로 hook 을 테스트했다 (2회 발견).** 2026-05-23 #149 가 "환경변수 미제공" 증상을 봤으나 check-secrets 만 우회했고, 2026-12-15 에 9개 전체가 같은 원인임을 확인했다. 그 사이 이 페이지도 "main 차단 = block" 을 동작하는 사실로 적고 있었다. **상태: 해소** (2026-12-16 — 등록된 명령을 실제 입력으로 실행하는 `tests/test-hook-live-input.sh`). 남은 한계: Claude Code 가 입력 형식을 바꾸면 흉내 낸 입력으로는 잡지 못한다 → [[RCA-002]].
+
 ## 기술 부채
 
+- **다른 이벤트의 메시지는 아직 모델에 안 보인다**: SessionStart 의 `/hk-align` 안내와 `post-commit-verify` 의 되돌림 알림이 exit 0 의 stderr 다 (`backlog/queue.md` Icebox).
 - ~~`sdd hooks` 가 4개만 표시~~ → **해소 (phase-30)**: hook 파일의 `hook_resolve_mode` 선언에서 전체 11개를 읽는다(`tests/test-sdd-hooks-all.sh`). 모드별 차등 hook 은 "모드별" 로 표시.
 - ~~Plan Accept 판정 이중 구현~~ → **해소 (phase-30)**: 위 반복·미결 1번.
 - hook 은 에이전트의 의도를 읽지 못한다 — askquestion 에서 routine 과 정지규칙 ① 을 구분하려고 stderr 지침으로 우회(spec-25-01). 구조적 한계로 수용.

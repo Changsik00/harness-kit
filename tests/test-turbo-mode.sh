@@ -26,6 +26,7 @@ if [ ! -f "$LIB" ]; then
 fi
 
 source "$LIB"
+source "$(dirname "$LIB")/hook-input.sh"
 
 FIXTURES_TO_CLEAN=()
 cleanup() {
@@ -64,7 +65,7 @@ run_sdd() {
 # hook 실행 헬퍼
 run_hook() {
   local fx="$1" hook="$2"; shift 2
-  ( cd "$fx" && env "$@" bash "$fx/.harness-kit/hooks/${hook}.sh" 2>&1 )
+  ( cd "$fx" && hook_json file_path "${1:-}" | bash "$fx/.harness-kit/hooks/${hook}.sh" 2>&1 )
 }
 
 # ─────────────────────────────────────────────────────────
@@ -80,7 +81,7 @@ with_in_flight_phase "$FX1" "phase-99" "spec-99-01-test"
 set_state_bool "$FX1" planAccepted false
 
 # check: governed 상태에서는 차단
-pre=$(run_hook "$FX1" check-plan-accept "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+pre=$(run_hook "$FX1" check-plan-accept "src/app.ts" 2>&1) || true
 if ! echo "$pre" | grep -q "hook:warn\|hook:block"; then
   fail "S1 전제: governed 상태에서 check-plan-accept 차단 안 됨 (fixture 이상)"
   FIXTURES_TO_CLEAN+=()  # keep going
@@ -90,7 +91,7 @@ fi
 run_sdd "$FX1" mode turbo >/dev/null 2>&1
 
 # check: turbo → 통과
-out1=$(run_hook "$FX1" check-plan-accept "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+out1=$(run_hook "$FX1" check-plan-accept "src/app.ts" 2>&1) || true
 if echo "$out1" | grep -q "hook:warn\|hook:block"; then
   fail "S1: turbo 모드인데 check-plan-accept 차단 — got: $out1"
 else
@@ -145,7 +146,7 @@ set_state_bool "$FX3" planAccepted false
 # turbo 활성화
 run_sdd "$FX3" mode turbo >/dev/null 2>&1
 # check: 통과 확인
-check_turbo=$(run_hook "$FX3" check-plan-accept "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+check_turbo=$(run_hook "$FX3" check-plan-accept "src/app.ts" 2>&1) || true
 if echo "$check_turbo" | grep -q "hook:warn\|hook:block"; then
   fail "S3 전제: turbo에서 check-plan-accept 차단 (fixture 이상)"
 fi
@@ -153,7 +154,7 @@ fi
 # governed 복귀
 run_sdd "$FX3" mode governed >/dev/null 2>&1
 # check: 차단 확인
-out3=$(run_hook "$FX3" check-plan-accept "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+out3=$(run_hook "$FX3" check-plan-accept "src/app.ts" 2>&1) || true
 if echo "$out3" | grep -q "hook:warn\|hook:block"; then
   ok "S3: governed 복귀 → check-plan-accept 차단 재활성화"
 else
@@ -173,7 +174,7 @@ set_state_bool "$FX4" planAccepted false
 # mode 미설정 — governed 기본값
 
 # check-plan-accept 차단
-out4a=$(run_hook "$FX4" check-plan-accept "TOOL_INPUT_file_path=src/app.ts" 2>&1) || true
+out4a=$(run_hook "$FX4" check-plan-accept "src/app.ts" 2>&1) || true
 if echo "$out4a" | grep -q "hook:warn\|hook:block"; then
   ok "S4-a: governed 기본 → check-plan-accept 차단"
 else
@@ -192,7 +193,7 @@ cat > "$FX4/specs/spec-99-01-test/spec.md" <<'SPEC'
 test
 SPEC
 
-out4b=$(run_hook "$FX4" check-scope "TOOL_INPUT_file_path=other/not-in-plan.ts" 2>&1) || true
+out4b=$(run_hook "$FX4" check-scope "other/not-in-plan.ts" 2>&1) || true
 if echo "$out4b" | grep -q "hook:warn\|hook:block"; then
   ok "S4-b: governed 기본 → check-scope 이탈 차단"
 else

@@ -43,6 +43,7 @@
     ]
   },
   "hookCommands": [
-    "scripts/harness/bin/sdd status --brief 2>/dev/null || true"
+    "scripts/harness/bin/sdd status --brief 2>/dev/null || true",
+    ".harness-kit/bin/sdd status --brief 2>/dev/null || true"
   ]
 }

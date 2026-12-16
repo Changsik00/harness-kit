@@ -15,6 +15,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$SCRIPT_DIR/lib/hook-input.sh"
 
 PASS=0; FAIL=0
 ok()   { echo "  ✅ PASS: $*"; PASS=$(( PASS + 1 )); }
@@ -64,11 +65,11 @@ grep -q "롤백 계획" "$SPECDIR/spec.md" && ok "spec.md '롤백 계획' 섹션
 grep -q "Base 브랜치" "$SPECDIR/spec.md" && ok "spec.md 'Base 브랜치' 행 존재" || fail "Base 행 없음"
 
 # 5. plan-accept 게이트 (승인 전)
-OUT=$( cd "$T" && CLAUDE_TOOL_INPUT_file_path="src/app.ts" HARNESS_HOOK_MODE=block HARNESS_HOOK_MODE_PLAN_ACCEPT=block bash "$HOOK" 2>&1 ); RC=$?
+OUT=$( cd "$T" && hook_json file_path "src/app.ts" | HARNESS_HOOK_MODE=block HARNESS_HOOK_MODE_PLAN_ACCEPT=block bash "$HOOK" 2>&1 ); RC=$?
 [ "$RC" -eq 2 ] && ok "승인 전 production 편집 차단 (exit 2)" || fail "차단 안됨 (rc=$RC)"
 echo "$OUT" | grep -q "spec.md / task.md" && ok "차단 메시지='spec.md / task.md' (드리프트 수정 증명)" || fail "메시지 이상: $OUT"
 echo "$OUT" | grep -q "plan.md" && fail "메시지에 plan.md 잔재" || ok "메시지에 plan.md 없음"
-( cd "$T" && CLAUDE_TOOL_INPUT_file_path="$SPECDIR/spec.md" HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
+( cd "$T" && hook_json file_path "$SPECDIR/spec.md" | HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
   && ok "spec.md(.md) 편집은 승인 전에도 허용" || fail "안전경로 .md 막힘"
 
 # 6. plan accept (placeholder 치환 후)
@@ -79,7 +80,7 @@ run plan accept >"$T/.log" 2>&1 && ok "sdd plan accept 성공 (게이트: spec+t
 grep -qE '"planAccepted":[[:space:]]*true' "$T/.claude/state/current.json" && ok "planAccepted=true 기록" || fail "planAccepted 미기록"
 
 # 7. 승인 후
-( cd "$T" && CLAUDE_TOOL_INPUT_file_path="src/app.ts" HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
+( cd "$T" && hook_json file_path "src/app.ts" | HARNESS_HOOK_MODE=block bash "$HOOK" >/dev/null 2>&1 ) \
   && ok "accept 후 production 편집 허용" || fail "accept 후에도 막힘"
 
 # 8. 설치된 커맨드 문서 stale 없음

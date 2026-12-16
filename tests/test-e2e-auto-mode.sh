@@ -12,6 +12,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/lib/fixture.sh"
+source "$SCRIPT_DIR/lib/hook-input.sh"
 
 PASS=0; FAIL=0
 ok()   { echo "  ✅ PASS: $*"; PASS=$(( PASS + 1 )); }
@@ -80,7 +81,7 @@ git -C "$F" reset -q
 # ⑤ 정지규칙 ②: auto 에서 비가역 명령 *실제 정지*(block, exit 2) — 모드 차등 -------
 IR="$F/.harness-kit/hooks/check-irreversible.sh"
 set_state '.mode="auto"'
-irout=$( cd "$F" && CLAUDE_TOOL_INPUT_command="git push --force origin main" bash "$IR" 2>&1 1>/dev/null ); irrc=$?
+irout=$( cd "$F" && hook_json command "git push --force origin main" | bash "$IR" 2>&1 1>/dev/null ); irrc=$?
 if [ "$irrc" -eq 2 ] && echo "$irout" | grep -q "hook:block" && echo "$irout" | grep -q "force push"; then
   ok "⑤ 정지규칙 ②: auto 에서 block(exit 2)로 실제 정지"
 else

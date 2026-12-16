@@ -12,6 +12,7 @@ HOOK="$ROOT/sources/hooks/check-irreversible.sh"
 
 # ③ 테스트용 fixture (post-commit-verify 를 설치된 환경에서 검증)
 source "$SCRIPT_DIR/lib/fixture.sh"
+source "$SCRIPT_DIR/lib/hook-input.sh"
 FIXTURES_TO_CLEAN=()
 trap 'for d in "${FIXTURES_TO_CLEAN[@]:-}"; do [ -n "$d" ] && [ -d "$d" ] && rm -rf "$d"; done' EXIT
 
@@ -40,9 +41,9 @@ run_hook() {
   local mode="$1" cmd="$2"
   # 패턴 감지 테스트는 모드를 명시 고정(env override) — repo state.mode 의존 제거.
   if [ "$mode" = "block" ]; then
-    _out="$(CLAUDE_TOOL_INPUT_command="$cmd" HARNESS_HOOK_MODE_STOP_RULES=block bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
+    _out="$(hook_json command "$cmd" | HARNESS_HOOK_MODE_STOP_RULES=block bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
   else
-    _out="$(CLAUDE_TOOL_INPUT_command="$cmd" HARNESS_HOOK_MODE_STOP_RULES=warn bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
+    _out="$(hook_json command "$cmd" | HARNESS_HOOK_MODE_STOP_RULES=warn bash "$HOOK" 2>&1 1>/dev/null)"; _rc=$?
   fi
 }
 
@@ -52,7 +53,7 @@ run_hook_default() {
   local sm="$1" cmd="$2" d
   d=$(mktemp -d); FIXTURES_TO_CLEAN+=("$d")
   mkdir -p "$d/.claude/state"; printf '{"mode":"%s"}\n' "$sm" > "$d/.claude/state/current.json"
-  _out="$( cd "$d" && CLAUDE_TOOL_INPUT_command="$cmd" bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
+  _out="$( cd "$d" && hook_json command "$cmd" | bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
 }
 
 # 경고 발동 + 미차단(exit 0)
@@ -156,7 +157,7 @@ run_hook_nostate() {
   local cmd="$1" d
   d=$(mktemp -d); FIXTURES_TO_CLEAN+=("$d")
   # state 파일 의도적 부재 → hook_state mode = "" (불명)
-  _out="$( cd "$d" && CLAUDE_TOOL_INPUT_command="$cmd" bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
+  _out="$( cd "$d" && hook_json command "$cmd" | bash "$HOOK" 2>&1 1>/dev/null )"; _rc=$?
 }
 # W2-a: 불명 + force push → block(exit 2)
 run_hook_nostate "git push --force origin main"

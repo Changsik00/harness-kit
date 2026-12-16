@@ -193,7 +193,7 @@ F1="$(new_install)"
 S1="$F1/.claude/settings.json"
 # 옛 키트 흉내: Stop 에 post-commit-verify 없음 + notify 명령이 다름
 jq_edit "$S1" '
-  .hooks.Stop[0].hooks |= map(select(.command != ".harness-kit/hooks/post-commit-verify.sh"))
+  .hooks.Stop[0].hooks |= map(select(.command | endswith("/.harness-kit/hooks/post-commit-verify.sh") | not))
   | .hooks.Stop[0].hooks[0].command = ".harness-kit/hooks/notify-on-input-wait.sh --old"
 '
 update_in "$F1"

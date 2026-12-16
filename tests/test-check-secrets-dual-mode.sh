@@ -4,7 +4,7 @@ set -uo pipefail
 # test-check-secrets-dual-mode.sh
 # spec-x-check-secrets-dual-mode:
 #   - 직접 git commit 시 (pre-commit.sh → HARNESS_GIT_HOOK_MODE=1) secret 검사 동작
-#   - Claude Code 모드 (CLAUDE_TOOL_INPUT_command) 동작
+#   - Claude Code 모드 (stdin JSON) 동작
 #   - pre-commit.sh 에서 HARNESS_GIT_HOOK_MODE=1 로 check-secrets.sh 호출 여부
 #
 # 주의: _lib.sh 가 HARNESS_ROOT="$(pwd)" 로 무조건 덮어씀 → 스크립트 실행 시
@@ -12,6 +12,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$SCRIPT_DIR/lib/hook-input.sh"
 SECRETS_HOOK="$ROOT/sources/hooks/check-secrets.sh"
 PRECOMMIT_HOOK="$ROOT/sources/hooks/pre-commit.sh"
 
@@ -45,12 +46,17 @@ _install_hooks() {
 }
 
 # _run_secrets: cwd=repo 에서 check-secrets.sh 실행
-# env_prefix: 환경변수 인라인 (예: "HARNESS_GIT_HOOK_MODE=1" 또는 "CLAUDE_TOOL_INPUT_command='git commit -m x'")
+# env_prefix: 환경변수 인라인 (예: "HARNESS_GIT_HOOK_MODE=1")
 _run_secrets() {
   local repo="$1"
   local env_prefix="${2:-}"
   local script="$repo/.harness-kit/hooks/check-secrets.sh"
-  bash -c "cd '$repo' && ${env_prefix} bash '$script'" 2>/dev/null
+  bash -c "cd '$repo' && ${env_prefix} bash '$script'" 2>/dev/null </dev/null
+}
+
+# _run_secrets_claude: Claude Code 처럼 stdin JSON 으로 실행
+_run_secrets_claude() {
+  ( cd "$1" && hook_json command "$2" | bash "$1/.harness-kit/hooks/check-secrets.sh" ) 2>/dev/null
 }
 
 _run_precommit() {
@@ -127,7 +133,7 @@ _AKIA_PFX="AKIA"; echo "${_AKIA_PFX}IOSFODNN7EXAMPLE12345" > "$REPO4/secret.sh"
 git -C "$REPO4" add secret.sh
 
 exit_code=0
-_run_secrets "$REPO4" "CLAUDE_TOOL_INPUT_command='git commit -m test'" || exit_code=$?
+_run_secrets_claude "$REPO4" "git commit -m test" || exit_code=$?
 
 if [ "$exit_code" -ne 0 ]; then
   ok "Test 4: Claude Code 모드에서 AWS 키 staged → 차단됨 (exit=$exit_code)"
@@ -147,7 +153,7 @@ _AKIA_PFX="AKIA"; echo "${_AKIA_PFX}IOSFODNN7EXAMPLE12345" > "$REPO5/secret.sh"
 git -C "$REPO5" add secret.sh
 
 exit_code=0
-_run_secrets "$REPO5" "CLAUDE_TOOL_INPUT_command='git status'" || exit_code=$?
+_run_secrets_claude "$REPO5" "git status" || exit_code=$?
 
 if [ "$exit_code" -eq 0 ]; then
   ok "Test 5: git status 명령 → secret 검사 skip (exit=0)"
