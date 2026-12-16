@@ -217,6 +217,9 @@ flowchart LR
 #### [MODIFY] `docs/wiki/index.md`
 RCA 목록에 새 문서.
 
+#### [MODIFY] `docs/README.md`
+RCA 를 쓰는 기준을 새 정의에 맞춤.
+
 #### [MODIFY] `docs/assumption-registry.md`
 `/hk-rca` 의 가정 한 줄, 옛 설정 경로 2곳 정정(phase-31 누락분).
 

@@ -55,9 +55,9 @@
 
 ## Task 5: 문서 반영
 
-- [ ] `README.md`, `docs/wiki/components/governance-commands.md`, `docs/assumption-registry.md`
-- [ ] `test-wiki-verify` → Pass, `sdd doctor` 새 경고 0건 확인
-- [ ] Commit: `docs(spec-32-01): document rca flow in readme and wiki`
+- [x] `README.md`, `docs/wiki/components/governance-commands.md`, `docs/assumption-registry.md`
+- [x] `test-wiki-verify` → Pass, `sdd doctor` 새 경고 0건 확인
+- [x] Commit: `docs(spec-32-01): document rca flow in readme and wiki`
 
 ---
 

@@ -7,7 +7,7 @@
 | 종류 | 위치 | 파일명 | 비고 |
 |---|---|---|---|
 | 아키텍처 결정 (ADR) | `docs/decisions/` | `ADR-NNN-slug.md` | 인덱스는 `sdd adr-index` 가 `README.md` 에 자동 생성 |
-| 장애 원인 분석 (RCA) | `docs/rca/` | `RCA-NNN-slug.md` | 재발 방지 규칙으로 이어질 때 |
+| 반복 버그 (RCA) | `docs/rca/` | `RCA-NNN-slug.md` | 막는 장치가 들어갈 때까지 `active` (agent.md §10) |
 | 합성 지식 (wiki) | `docs/wiki/` | `direction.md` · `components/<name>.md` · `threads.md` (3층), `decisions.md` · `patterns.md` (출처별 로그) | 갱신은 `/hk-wiki-ingest`, 손으로 고칠 때도 `schema.md` 규약(제자리 갱신 + 변경 이력, 충돌은 확인, 출처 필수)을 따른다 |
 | 설계 문서 (장문 기획·리뷰) | `docs/design/` | `Title_YYYY-MM-DD.md` | 일회성 설계 스냅샷 |
 | 운영·가이드 (현행 기준 문서) | `docs/` 루트 | `kebab-case.md` | `project-guide.md`, `release-strategy.md`, `assumption-registry.md` 처럼 *살아 있는* 문서만 |
@@ -16,7 +16,7 @@
 ## 신규 문서 판단 순서
 
 1. 결정의 *이유* 가 핵심이면 ADR. (재검토 대상이 되는 선택)
-2. 한 번 터진 *장애의 원인* 이면 RCA.
+2. 같은 원인이 2번째이거나 데이터·사용자 설정을 잃은 버그면 RCA. 처음 난 버그는 `fix` 커밋의 `원인:` 한 줄로 충분하다.
 3. 특정 spec 안에서 끝나는 내용이면 해당 spec 의 `walkthrough.md` (별도 문서 만들지 않음).
 4. 이슈 트래커(GitHub issue)로 충분한 버그 리포트는 문서화하지 않는다.
 5. 위 어디에도 안 맞고 계속 갱신될 문서면 `docs/` 루트, 일회성 스냅샷이면 `docs/design/`.
