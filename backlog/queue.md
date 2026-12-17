@@ -14,7 +14,6 @@
 ## 📥 spec-x 대기
 
 <!-- sdd:specx:start -->
-- [ ] spec-x-check-accuracy — check-accuracy
 <!-- sdd:specx:end -->
 
 ## 🧊 Icebox
@@ -159,6 +158,7 @@
 - **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — completed 2026-12-15
 - [x] spec-x-hook-input-delivery (완료)
 - **phase-32** — 외부 하네스 벤치마킹 도입 — completed 2026-12-16
+- [x] spec-x-check-accuracy (완료)
 <!-- sdd:done:end -->
 
 ---
