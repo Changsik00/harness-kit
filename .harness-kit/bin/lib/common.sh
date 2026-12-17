@@ -74,6 +74,18 @@ sdd_slug_ok() {
 # 마커 형식: <!-- sdd:<name>:start --> ... <!-- sdd:<name>:end -->
 # ─────────────────────────────────────────────────────────
 
+# 마커 함수의 공통 부분: awk 프로그램으로 파일을 고쳐 쓴다. 실패하면 원래 파일을 두고 임시 파일을 지운다.
+# 글은 환경변수(HK_*)로 넘긴다. awk -v 는 역슬래시를 해석하고, macOS awk 는 줄바꿈이 있으면 실패한다 (RCA-007).
+_marker_rewrite() {
+  local file="$1" prog="$2"
+  if awk "$prog" "$file" > "$file.tmp"; then
+    mv "$file.tmp" "$file"
+  else
+    rm -f "$file.tmp"
+    return 1
+  fi
+}
+
 # 마커 사이에 한 줄 append (end 마커 직전).
 # - 동일 라인이 영역 내부에 이미 있으면 영역 단위로 append 생략 (멱등).
 # - 같은 이름의 마커 쌍이 여러 개 있어도 각 영역마다 독립적으로 멱등 보장.
@@ -90,8 +102,8 @@ sdd_marker_append() {
     return 1
   fi
 
-  awk -v s="$start" -v e="$end" -v ln="$line" '
-    BEGIN { in_section = 0; found = 0 }
+  HK_S="$start" HK_E="$end" HK_LINE="$line" _marker_rewrite "$file" '
+    BEGIN { s = ENVIRON["HK_S"]; e = ENVIRON["HK_E"]; ln = ENVIRON["HK_LINE"]; in_section = 0; found = 0 }
     $0 == s && !in_section { in_section = 1; found = 0; print; next }
     $0 == e && in_section {
       if (!found) print ln
@@ -101,7 +113,7 @@ sdd_marker_append() {
     }
     in_section && $0 == ln { found = 1 }
     { print }
-  ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  '
 }
 
 # 마커 사이를 지정 콘텐츠로 교체 (멀티라인 가능)
@@ -110,12 +122,12 @@ sdd_marker_replace() {
   [ -f "$file" ] || die "파일 없음: $file"
   local start="<!-- sdd:${name}:start -->"
   local end="<!-- sdd:${name}:end -->"
-  awk -v s="$start" -v e="$end" -v c="$content" '
-    BEGIN { in_section = 0 }
+  HK_S="$start" HK_E="$end" HK_TEXT="$content" _marker_rewrite "$file" '
+    BEGIN { s = ENVIRON["HK_S"]; e = ENVIRON["HK_E"]; c = ENVIRON["HK_TEXT"]; in_section = 0 }
     $0 == s { print; print c; in_section = 1; next }
     $0 == e { in_section = 0; print; next }
     !in_section { print }
-  ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  '
 }
 
 # 마커 사이의 한 줄을 다른 한 줄로 교체 (정확 매치)
@@ -125,13 +137,13 @@ sdd_marker_update_row() {
   [ -f "$file" ] || die "파일 없음: $file"
   local start="<!-- sdd:${name}:start -->"
   local end="<!-- sdd:${name}:end -->"
-  awk -v s="$start" -v e="$end" -v needle="$needle" -v newline="$newline" '
-    BEGIN { in_section = 0 }
+  HK_S="$start" HK_E="$end" HK_NEEDLE="$needle" HK_LINE="$newline" _marker_rewrite "$file" '
+    BEGIN { s = ENVIRON["HK_S"]; e = ENVIRON["HK_E"]; needle = ENVIRON["HK_NEEDLE"]; newline = ENVIRON["HK_LINE"]; in_section = 0 }
     $0 == s { in_section = 1; print; next }
     $0 == e { in_section = 0; print; next }
     in_section && index($0, needle) > 0 { print newline; next }
     { print }
-  ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  '
 }
 
 # 마커 영역 내부에서 needle 검색 — exit 0 (찾음) / 1 (못찾음)
@@ -140,8 +152,8 @@ sdd_marker_grep() {
   [ -f "$file" ] || return 1
   local start="<!-- sdd:${name}:start -->"
   local end="<!-- sdd:${name}:end -->"
-  awk -v s="$start" -v e="$end" -v n="$needle" '
-    BEGIN { in_section = 0; found = 0 }
+  HK_S="$start" HK_E="$end" HK_NEEDLE="$needle" awk '
+    BEGIN { s = ENVIRON["HK_S"]; e = ENVIRON["HK_E"]; n = ENVIRON["HK_NEEDLE"]; in_section = 0; found = 0 }
     $0 == s { in_section = 1; next }
     $0 == e { in_section = 0; next }
     in_section && index($0, n) > 0 { found = 1 }
