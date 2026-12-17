@@ -25,6 +25,8 @@
 - ~~precheck 명령이 2개 이상이면 `task.md` 체크리스트가 갱신되지 않음~~ → ✓ **해소** (2026-12-17 FF). 원인·장치는 RCA-007
 - ~~`sdd specx done` 이 이름이 겹치는 다른 spec-x 도 대기 목록에서 지움~~ → ✓ **해소** (2026-12-17 FF, `tests/test-specx-queue.sh`)
 - ~~새로 설치한 프로젝트의 첫 작업이 spec-x 면 대기 목록에 오르지 않고 `specx done` 이 실패함~~ → ✓ **해소** (2026-12-17 FF, `tests/test-specx-queue.sh`)
+- ~~새로 복제한 저장소에서 `sdd status` 가 멀쩡한 ADR 을 stale 로 알리고 테스트 4개가 실패함~~ → ✓ **해소** (2026-12-17 FF). 원인·장치는 RCA-008
+- **`sdd archive` 가 옮긴 문서를 적은 ADR 이 stale 로 나옴** (2026-12-17 RCA-008 작업 중 확인) — `specs/` 의 문서를 `archive/` 로 옮긴 것은 키트 자신인데 ADR 을 고치라고 알린다. ADR 이 많은 프로젝트 하나에서 남은 55곳 중 9곳. `archive/<경로>` 가 있으면 조용히 하거나, 옮길 때 ADR 의 경로를 함께 바꾸는 것 중 골라야 한다
 - **닫힌 RCA 의 장치 경로가 실제로 있는지 검사** (2026-12-17 문서 점검) — ADR-011 은 `resolved` 카드에 막는 장치의 경로를 요구하지만, 경로가 비었거나 파일이 지워져도 알 수 없다. `sdd doctor` 의 docs 무결성에 경고로 넣는 작은 일
 - **phase 의 spec 과 spec-x 가 state 의 `spec` 칸 하나를 함께 씀** (2026-05-17 spec-x-sdd-state-guard 의 이월, 2026-12-17 문서 점검에서 다시 등록) — 지금은 `die_if_active_spec` 이 덮어쓰기를 막는다. 두 칸으로 나누는 것이 근본 해결이라며 ADR 로 미뤘으나 등록되지 않았다. 가드로 충분했으므로, 다시 불편해지면 검토
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다

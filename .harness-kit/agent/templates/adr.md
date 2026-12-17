@@ -9,8 +9,8 @@ status: proposed
 # ADR-{NNN}: <한 줄 제목>
 
 > **Note — 경로 표기와 stale ADR 검사 대상**: 본 ADR 의 inline backtick 경로(예: src/foo.ts 를 backtick 으로 감싼 것)는 `sdd status` 의 stale ADR 검사 대상입니다.
-> 검사 패턴은 *inline backtick + 슬래시 + 확장자* 만. ` ``` ` code fence 안 경로, 슬래시 없는 토큰, URL 은 무시됩니다.
-> 코드 경로가 이동/삭제되면 stale 라인이 떠 ADR 갱신 신호가 됩니다.
+> git 에 있던 경로가 이동/삭제되면 stale 라인이 떠 ADR 갱신 신호가 됩니다. 저장소에 있던 적이 없는 예시·자리표시와 git 이 무시하는 파일은 알리지 않습니다.
+> 검사 대상은 *inline backtick + 슬래시 + 확장자(또는 끝 슬래시)* 만. ` ``` ` code fence 안 경로와 슬래시 없는 토큰은 보지 않습니다.
 
 ## 📚 Context
 <!-- 어떤 상황/제약/요구가 이 결정을 *필요하게* 만들었는가. 2~5 줄.
