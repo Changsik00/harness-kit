@@ -5,7 +5,7 @@ sources:
   - docs/wiki/components/
   - archive/backlog/phase-30.md
   - archive/backlog/phase-31.md
-  - backlog/phase-32.md
+  - archive/backlog/phase-32.md
   - backlog/queue.md
   - archive/backlog/phase-03.md
   - archive/backlog/phase-05.md
@@ -23,7 +23,7 @@ linked:
   - "[[wiki/components/install-update]]"
   - "[[wiki/components/state-config]]"
   - "[[wiki/components/docs-wiki]]"
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # 이슈 스레드 — 무엇이 번복·반복·미결인가
@@ -56,7 +56,7 @@ updated: 2026-12-16
 
 ### 외부 검증(nextmarket-api) 미확인 (F8)
 - **상태**: 미결
-- **경과**: CLAUDE.md 원칙 1 은 모든 변경이 결국 nextmarket-api 에 설치돼 검증돼야 한다고 하나, 그 결과는 이 저장소 밖에 있다. 2026-10-22 phase-30 triage 에서 "사용자 입력 대기" 로 처분. 2026-12-13 현재 입력 없음. 2026-12-14 사용자 확인: nextmarket-api 는 키트를 쓰고 있다(gitignore 모드, 혼자·머신 1대 — spec-31-01 Q4). 2026-12-15 결정(phase-31 ship): install·update·uninstall 경로를 바꾼 릴리스는 내기 전에 nextmarket-api 에 update 해 확인한다(`docs/release-strategy.md` 절차 2). 아직 실행 기록은 없고 첫 적용은 다음 릴리스.
+- **경과**: CLAUDE.md 원칙 1 은 모든 변경이 결국 nextmarket-api 에 설치돼 검증돼야 한다고 하나, 그 결과는 이 저장소 밖에 있다. 2026-10-22 phase-30 triage 에서 "사용자 입력 대기" 로 처분. 2026-12-13 현재 입력 없음. 2026-12-14 사용자 확인: nextmarket-api 는 키트를 쓰고 있다(gitignore 모드, 혼자·머신 1대 — spec-31-01 Q4). 2026-12-15 결정(phase-31 ship): install·update·uninstall 경로를 바꾼 릴리스는 내기 전에 nextmarket-api 에 update 해 확인한다(`docs/release-strategy.md` 절차 2). 2026-12-17 정정: 첫 적용이던 0.23.0 에서는 작업 머신에 프로젝트가 없어 실행하지 못했고, 실제 설치본 8개의 복사본에 update 해 대신 확인했다(#251). nextmarket-api 자체에서 확인한 기록은 아직 없다.
 - **관련 페이지**: [[wiki/direction]] (원칙 1, 열린 질문)
 
 ### ADR supersedes 필요성
@@ -91,6 +91,11 @@ updated: 2026-12-16
 - **경과**: Bash 경유 편집(0.7.0) → MCP/Serena 편집(spec-24-02, 커밋 시점 scope 가드) → refspec `+` force push(0.20.0) → `git -C` 변형(의도적 미감지로 테스트 고정, phase-26).
 - **관련 페이지**: [[wiki/components/hooks]] (반복·미결 2)
 
+### 규약 문장만으로는 지켜지지 않음
+- **상태**: 수용 (판단 — 규약을 더할 때 기계 신호를 함께 두는 것으로 대응)
+- **경과**: "같은 실패가 2번이면 RCA(MUST)" 가 2026-05 부터 7개월 동안 거의 지켜지지 않았고, 조치가 문서에만 적힌 RCA 3건은 닫히지 않았다 → phase-32([[ADR-011]]) 가 막는 장치를 닫기 조건으로, `sdd status` 와 커밋 hook 을 신호로 둠. 그러고도 "고치기 전에 과거를 찾는다" 는 agent.md 의 문장으로만 남아 있었고, 시험하니 커맨드 없이 2번째를 알아챈 세션은 5개 중 1개였다. hook 이 알려 주는 `원인:` 기록은 같은 시험에서 모두 지켰다. 요약 한 줄과 hook 안내를 넣은 뒤 13/13 (2026-12-16, 작은 임시 프로젝트). 같은 관찰: phase-30 의 사실 검증(W-5), hook 단계론 미이행.
+- **관련 페이지**: [[wiki/components/governance-commands]] (반복 버그 흐름), [[wiki/components/hooks]]
+
 ## 해소
 
 ### 게이트 간 정책 불일치 (3회)
@@ -100,7 +105,7 @@ updated: 2026-12-16
 
 ### phase 파일 상태가 현실과 어긋남
 - **상태**: 해소
-- **경과**: phase-03~06 이 `Planning` 으로 archive 됐으나 실제로는 spec 6개가 실행됐다(시범 초안의 "실행 기록 없음" 판단은 틀렸음). 2026-10-22 phase-30 F5 로 각 archive phase 파일 상태를 정정. 관련 미결: `sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는 문제는 sdd-cli 페이지에서 별도 추적.
+- **경과**: phase-03~06 이 `Planning` 으로 archive 됐으나 실제로는 spec 6개가 실행됐다(시범 초안의 "실행 기록 없음" 판단은 틀렸음). 2026-10-22 phase-30 F5 로 각 archive phase 파일 상태를 정정. 관련 미결: `sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는 문제는 sdd-cli 페이지에서 별도 추적. 2026-12-17 재확인: 그때 정정은 phase-03~06 뿐이었고, archive 된 32개 중 20개가 여전히 `Planning`·`In Progress` 다(phase-32 는 이번에 정정). `sdd phase done` 이 이 칸을 바꾸지 않아 phase 를 끝낼 때마다 생긴다. **⚠ 충돌 대기**: 상태 `해소` → `미결` 로 바꾸자는 제안(사용자 확인 필요).
 - **관련 페이지**: [[wiki/direction]], [[wiki/components/sdd-cli]] (반복·미결 3)
 
 ### sdd 마커 갱신 버그 반복

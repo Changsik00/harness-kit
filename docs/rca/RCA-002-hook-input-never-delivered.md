@@ -5,7 +5,7 @@ date: 2026-12-16
 severity: high
 status: resolved
 sources:
-  - specs/spec-x-hook-input-delivery/walkthrough.md
+  - archive/specs/spec-x-hook-input-delivery/walkthrough.md
   - archive/specs/spec-x-check-secrets-dual-mode/walkthrough.md
 linked:
   - "[[wiki/components/hooks]]"

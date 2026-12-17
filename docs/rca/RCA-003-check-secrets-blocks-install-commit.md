@@ -5,7 +5,7 @@ date: 2026-12-16
 severity: medium
 status: resolved
 sources:
-  - specs/spec-32-01-hk-rca/walkthrough.md
+  - archive/specs/spec-32-01-hk-rca/walkthrough.md
 linked:
   - "[[wiki/components/hooks]]"
   - "[[wiki/components/install-update]]"

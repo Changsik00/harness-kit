@@ -7,7 +7,7 @@ linked:
   - "[[wiki/patterns]]"
   - "[[wiki/direction]]"
   - "[[wiki/threads]]"
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
 # Wiki Index

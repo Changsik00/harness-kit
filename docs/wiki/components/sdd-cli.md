@@ -23,7 +23,7 @@ linked:
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
   - "[[RCA-001]]"
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # 컴포넌트 — sdd CLI
@@ -71,7 +71,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 
 ### 구조
 
-- 본체 `sources/bin/sdd` 한 파일(약 3,400줄, 2026-12-13 기준) + `lib/` 5개: `common.sh`(로그·`sdd_find_root`·마커 헬퍼 `sdd_marker_*`), `state.sh`(current.json 읽기/쓰기), `config.sh`(설정 두 파일 읽기/쓰기·기본값·이전), `extend.sh`(phase-22 serena 통합), `settings.sh`(settings.json 키트 항목 식별·머지 — install·uninstall 이 사용). 뒤의 셋은 install 도 source 한다.
+- 본체 `sources/bin/sdd` 한 파일(3,558줄, 2026-12-17 기준) + `lib/` 5개: `common.sh`(로그·`sdd_find_root`·마커 헬퍼 `sdd_marker_*`), `state.sh`(current.json 읽기/쓰기), `config.sh`(설정 두 파일 읽기/쓰기·기본값·이전), `extend.sh`(phase-22 serena 통합), `settings.sh`(settings.json 키트 항목 식별·머지 — install·uninstall 이 사용). 뒤의 셋은 install 도 source 한다.
 - 설치본은 `.harness-kit/bin/` 이고 자기 위치에서 `lib/` 를 찾는다(`SDD_BIN_DIR`). 원본↔사본 drift 는 phase-28 검사가 잡는다 → [[wiki/components/install-update]].
 - 마커 구간(`<!-- sdd:specs:start -->` 등) 안만 sdd 가 다시 쓴다. 그 밖의 `queue.md`·`phase-N.md` 본문은 사람이 편집한다(`backlog/queue.md` 머리말).
 
@@ -95,6 +95,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 | 2026-06-22 (0.20.0) | → `mode auto` + `decision add/list` | unattended 자율 실행, 결정은 기본값+로그 | CHANGELOG 0.20.0, [[ADR-009]] |
 | 2026-07-05 ~ 10-21 (0.21.0·0.22.0) | doctor = 환경 진단 → 문서 무결성(ADR·인덱스)·신선도·원본↔사본 drift 까지 | 문서 계층을 도구로 검사 (phase-27·28) | CHANGELOG 0.21.0, 0.22.0 |
 | 2026-10~12 (phase-30, 미릴리스) | 신선도(인제스트했나) → wiki **사실 검증**(코드와 일치하나)이 주 신호 | 신선도는 정확성을 재지 못함 | spec-30-02 (W-5), spec-30-03 (W-2 하위 전체) |
+| 2026-12-16 (phase-32) | `ship` 이 이름을 적어 둔 파일 두 개만 커밋하고 실패를 보지 않음 → spec 디렉토리 전체를 커밋하고, 막히면 실패하며 상태를 바꾸지 않음. 커밋의 `원인:` 을 walkthrough 에 옮김(`--causes`) | 산출물 누락 4회([[RCA-001]]), squash 설정에 따라 커밋 본문이 사라짐 | [[ADR-011]], #256 |
 | 2026-12-14 (phase-31 spec-31-02) | `config`·`extend` 가 `installed.json` 에 씀 → 범위별 사용자 소유 두 파일에 씀. 커맨드·거버넌스는 파일 대신 `sdd config … effective`·`precheck list --raw` 로 읽음 | install 이 덮는 파일에 사용자 값이 섞여 있었음 | [[ADR-010]], [[wiki/components/state-config]] |
 
 ## 반복·미결
@@ -106,9 +107,10 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 
 ## 기술 부채
 
+- **`phase done` 이 phase 파일의 상태 칸을 바꾸지 않는다**: `queue.md` 와 state 만 갱신한다. archive 된 phase 32개 중 20개가 `Planning`·`In Progress` 로 남아 있었다(2026-12-17 확인, phase-32 는 손으로 정정) → [[wiki/threads]] "phase 파일 상태" (Icebox).
 - **`set -uo pipefail` (`-e` 없음)**: CLAUDE.md 원칙 3 은 `set -euo pipefail` 필수인데 sdd 는 도입 커밋(`8d90fcc`)부터 `-e` 가 없다. 이유 기록은 찾지 못했다(미확인). 판단: 많은 함수가 비-0 반환을 분기에 쓰므로 의도일 가능성이 크지만, 규칙과의 차이가 문서화돼 있지 않다.
 - **`decision` 이 `sdd help` 에 없다**: `main()` dispatch 에는 있다(2026-12-13 확인).
-- **단일 파일 약 3,400줄**: lib 로 나간 것은 설정(`config.sh`)·serena(`extend.sh`)·settings 머지(`settings.sh`)뿐이고 서브커맨드는 모두 본체에 있다. 이 크기가 문제를 일으킨 기록은 없다.
+- **단일 파일 3,558줄**: lib 로 나간 것은 설정(`config.sh`)·serena(`extend.sh`)·settings 머지(`settings.sh`)뿐이고 서브커맨드는 모두 본체에 있다. 이 크기가 문제를 일으킨 기록은 없다.
 - **kit 새 버전 알림의 도달이 약하다**: `status` drift 섹션 한 줄(Icebox). `--brief` 에 `→UPDATE:X.Y.Z` 를 붙이는 보완은 0.12.1 에 들어갔다.
 
 ## 관련 결정

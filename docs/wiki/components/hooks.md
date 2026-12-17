@@ -17,14 +17,18 @@ sources:
   - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
   - docs/decisions/ADR-009-governance-by-reliability-and-blast-radius.md
   - docs/rca/RCA-002-hook-input-never-delivered.md
+  - docs/decisions/ADR-011-rca-closes-with-guard.md
   - CHANGELOG.md
+covers:
+  - sources/hooks/
 linked:
   - "[[wiki/direction]]"
   - "[[ADR-009]]"
+  - "[[ADR-011]]"
   - "[[RCA-002]]"
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # 컴포넌트 — hooks (안전 가드)
@@ -71,6 +75,7 @@ updated: 2026-12-16
 
 - settings 의 명령은 `"$CLAUDE_PROJECT_DIR"/.harness-kit/…` 로 등록한다. exit 0 의 stderr 는 모델에 보이지 않는다.
 - `git commit`·`push` 는 `hook_has_git` 으로 찾는다. `&&`·`||`·`;`·줄바꿈 뒤도 보지만 파이프 뒤, `git -C`, 앞에 변수를 붙인 명령(`HARNESS_HOOK_MODE=off git commit` — 문서화된 우회)은 보지 않는다.
+- **PreToolUse hook 은 명령이 실행되기 전에 돈다.** `git add … && git commit` 은 아직 스테이징 전, `sed … && git add … && git commit` 은 아직 고치기도 전이라 `git diff --cached` 가 비어 있다. check-commit-msg 는 명령에 적힌 파일 이름까지 읽어 메운다(`past_fixes`). git pre-commit 으로 도는 검사(시크릿·scope·test-trust·Plan Accept)는 영향이 없다.
 - check-branch 는 같은 명령 안의 `cd` 와 `git checkout`·`switch` 를 따라가 판정한다. 옮긴 위치나 브랜치 이름이 변수라 알 수 없으면 통과한다.
 - check-irreversible 의 force push 와 `rm -rf` 는 위험 인자를 그 명령의 구간 안에서만 찾는다. 따옴표나 heredoc 안의 글자는 구분하지 못해 걸릴 수 있다(수용).
 - hook 테스트는 `tests/lib/hook-input.sh` 로 부른다. 다른 방식으로 입력을 넣는 길은 만들지 않는다([[RCA-002]]).
@@ -112,6 +117,7 @@ updated: 2026-12-16
 | 2026-07-05 (0.21.0) | 모드 불명 시 block(fail-safe) 통일, 우회 변형 경계를 테스트로 고정 | phase-26 W1/W2 |
 | 2026-12-16 | 입력: 환경변수 → stdin JSON. 등록 경로: 상대 → `$CLAUDE_PROJECT_DIR`. warn: stderr → `additionalContext`. git 명령 감지를 복합 명령까지 | 첫 버전부터 PreToolUse hook 9개가 실제로는 동작하지 않았음 — spec-x-hook-input-delivery, [[RCA-002]] |
 | 2026-12-16 | 이어 쓴 명령 판정 보정: 브랜치 이동 추적, 위험 인자를 구간 안에서만 검색 | hook 이 실제로 동작하자 드러남. `git checkout -b x && git commit` 을 막고 `git push; tail -n +3` 을 force push 로 봤다 (FF) |
+| 2026-12-16 (phase-32) | check-commit-msg: 형식 검사 → `fix` 커밋이면 빠진 `원인:` 과 그 파일에서 전에 고친 버그(최대 5줄)도 보여 줌. 항상 warn. `-F - <<EOF` 메시지도 읽음 | 규약 문장만으로는 2번째 버그를 알아채지 못했다(임시 프로젝트 세션 1/5 → 13/13) — [[ADR-011]] |
 
 ## 반복·미결
 
@@ -126,6 +132,8 @@ updated: 2026-12-16
 
 ## 기술 부채
 
+- **check-diff-size 는 `git add … && git commit` 을 한 명령으로 쓰면 경고하지 못한다** (2026-12-17 재현 — 901줄이 통과). 위 "명령이 실행되기 전에 돈다" 와 같은 원인이고 git pre-commit 에 걸려 있지 않다 (`backlog/queue.md` Icebox).
+- **check-secrets 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓친다** (2026-12-16 [[RCA-003]] 진단 중 발견, Icebox).
 - **다른 이벤트의 메시지는 아직 모델에 안 보인다**: SessionStart 의 `/hk-align` 안내와 `post-commit-verify` 의 되돌림 알림이 exit 0 의 stderr 다 (`backlog/queue.md` Icebox).
 - ~~`sdd hooks` 가 4개만 표시~~ → **해소 (phase-30)**: hook 파일의 `hook_resolve_mode` 선언에서 전체 11개를 읽는다(`tests/test-sdd-hooks-all.sh`). 모드별 차등 hook 은 "모드별" 로 표시.
 - ~~Plan Accept 판정 이중 구현~~ → **해소 (phase-30)**: 위 반복·미결 1번.
@@ -138,5 +146,6 @@ updated: 2026-12-16
 ## 관련 결정
 
 - [[ADR-009]] — 거버넌스를 신뢰도·blast-radius 로 재배분, auto 모드, Addendum(AskUserQuestion 백스톱)
+- [[ADR-011]] — RCA 는 막는 장치가 들어가야 닫는다. 커밋 hook 은 보여 주기만 한다
 - spec-25-04 — 비가역 2층 모델 (분류표는 `check-irreversible.sh` 헤더에 있음)
 - [[wiki/direction]] 원칙 5 (Hook 단계론)
