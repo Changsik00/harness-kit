@@ -48,7 +48,7 @@ sdd — harness-kit 메타 명령
                                 --force: 활성 spec 가드 우회 (활성 spec 컨텍스트 silent reset).
   phase list                    모든 phase 와 spec 카운트
   phase show [phase-N]          phase 상세 (생략 시 active)
-  phase done [phase-N]          phase 를 완료 처리 (queue 의 done 으로 이동)
+  phase done [phase-N]          phase 를 완료 처리 (queue 의 done 으로 이동 + phase 파일의 상태)
 
   spec new <slug> [--force]     active phase 안에 새 spec-{phaseN}-{seq}-{slug} 생성
                                 phase-{N}.md 의 spec 표 자동 append + queue 갱신
@@ -949,12 +949,14 @@ cmd_phase() {
 phase_done() {
   local id="${1:-$(state_get phase)}"
   [ -z "$id" ] || [ "$id" = "null" ] && die "active phase 없음"
+  local where="queue.md"
   queue_mark_done "$id"
+  if phase_mark_done "$id"; then where="queue.md · phase 파일의 상태"; else warn "phase 파일에 상태 칸이 없어 queue.md 에만 적음: $id"; fi
   state_set phase "null"
   state_set spec "null"
   state_set planAccepted "false"
   state_set baseBranch "null"
-  ok "phase done: $id (queue.md 갱신)"
+  ok "phase done: $id ($where 갱신)"
 }
 
 phase_new() {
@@ -1222,24 +1224,34 @@ queue_phase_is_done() {
   sdd_marker_grep "$q" "done" "**${phase_id}**"
 }
 
+# phase 파일 경로. 먼저 archive 된 경우도 찾는다. 'phase done 16' 처럼 prefix 없는 이름도 받는다
+phase_file() {
+  local pf="$SDD_BACKLOG/phase-${1#phase-}.md"
+  [ -f "$pf" ] || pf="$SDD_ROOT/archive/backlog/phase-${1#phase-}.md"
+  printf '%s' "$pf"
+}
+
+# phase 파일의 첫 번째 상태 칸을 완료로 바꾼다. 날짜까지 적힌 Done 은 사람이 적은 것이므로 남긴다.
+# 파일이나 칸이 없으면 1.
+phase_mark_done() {
+  local pf; pf="$(phase_file "$1")"
+  grep -q '^| \*\*상태\*\*' "$pf" 2>/dev/null || return 1
+  awk -v row="| **상태** | Done ($(date +%Y-%m-%d)) |" '
+    !seen && index($0, "| **상태**") == 1 { seen = 1; if ($0 !~ /[|] *Done.*20[0-9][0-9]-[0-9][0-9]/) $0 = row }
+    { print }
+  ' "$pf" > "$pf.tmp" && mv "$pf.tmp" "$pf"
+}
+
 queue_mark_done() {
   local phase_id="${1:-$(state_get phase)}"
   [ -z "$phase_id" ] || [ "$phase_id" = "null" ] && return 0
-  # normalize: 사용자가 'phase done 16' 처럼 prefix 없이 호출 시 자동 보정
-  case "$phase_id" in
-    phase-*) ;;
-    *) phase_id="phase-$phase_id" ;;
-  esac
+  phase_id="phase-${phase_id#phase-}"
   local q="$(state_queue_file)"
   ensure_queue_file
   local title=""
-  local pf="$SDD_BACKLOG/${phase_id}.md"
-  # archive fallback
-  if [ ! -f "$pf" ]; then
-    pf="$SDD_ROOT/archive/backlog/$(basename "$pf")"
-  fi
+  local pf; pf="$(phase_file "$phase_id")"
   [ -f "$pf" ] && title=$(head -1 "$pf" | sed 's|^# *phase-[0-9]*: *||')
-  sdd_marker_append "$q" "done" "- **${phase_id}** — ${title:-?} — completed $(date -u +%Y-%m-%d)"
+  sdd_marker_append "$q" "done" "- **${phase_id}** — ${title:-?} — completed $(date +%Y-%m-%d)"
   # active 를 비움
   sdd_marker_replace "$q" "active" "(active phase 없음. \`bin/sdd phase new <slug>\` 로 시작)"
 }
