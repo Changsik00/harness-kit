@@ -541,13 +541,14 @@ sdd archive --keep=2
 | Hook | 걸리는 곳 | 기본 모드 | 역할 |
 |---|---|:---:|---|
 | `check-branch.sh` | Bash | `block` | main 브랜치에서 Claude 의 `git commit` / `git push` 차단 (태그·다른 브랜치 push 와 저장소 첫 커밋은 통과) |
-| `check-secrets.sh` | Bash + git pre-commit | `block` | staged 추가 라인의 시크릿 차단 |
+| `check-secrets.sh` | Bash + git pre-commit | `block` | staged 추가 라인의 시크릿 차단. 이름에 대입된 값으로 판정하고 걸린 곳을 `파일:줄` 로 알림 |
 | `check-askquestion-auto.sh` | AskUserQuestion | `block` | auto 모드에서 차단형 질문을 막음 (기본값 + 결정 로그로 유도) |
 | `check-irreversible.sh` | Bash | auto `block` / attended `warn` | force push · history rewrite · 광범위 삭제 · 외부 발행 같은 비가역 행동 |
 | `check-plan-accept.sh` | Edit · Write | `warn` | Plan Accept 전 편집 경고 (turbo·auto 는 통과) |
 | `check-scope.sh` | Edit · Write + git pre-commit | `warn` | spec.md Proposed Changes 범위 밖 파일 경고 |
 | `check-test-passed.sh` | Bash | `warn` | 최근 테스트 통과 기록 없이 커밋 |
-| `check-commit-msg.sh` · `check-diff-size.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식·`fix` 커밋의 `원인:` 줄과 그 파일의 과거 버그 · 커밋 크기 · push 전 미완 체크박스 |
+| `check-commit-msg.sh` · `check-task-checkbox.sh` | Bash | `warn` | 커밋 메시지 형식·`fix` 커밋의 `원인:` 줄과 그 파일의 과거 버그 · push 전 미완 체크박스 |
+| `check-diff-size.sh` | git pre-commit | `warn` | 커밋이 500줄을 넘음 (`HARNESS_DIFF_MAX_LINES` 로 조정, 병합 커밋 제외) |
 | `check-staged-lint.sh` | git pre-commit | `warn` | staged 파일 선택적 lint |
 
 모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류.

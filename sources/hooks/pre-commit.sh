@@ -2,7 +2,9 @@
 # harness-kit managed — git pre-commit hook
 # 목적:
 #   1. staged 파일 기반 lint 실행 (check-staged-lint.sh 위임)
-#   2. Plan Accept 전 whitelist 외 production 파일 staged 시 커밋 차단
+#   2. 스테이징된 내용 검사: 시크릿(차단), 크기·범위·테스트 동반(경고)
+#      Claude Code 의 PreToolUse 는 명령 실행 전에 돌므로 커밋될 내용을 보는 검사는 여기에 둔다 (RCA-006)
+#   3. Plan Accept 전 whitelist 외 production 파일 staged 시 커밋 차단
 #
 # 이 파일은 install.sh 이 .git/hooks/pre-commit 에 설치합니다.
 # 직접 편집하지 마세요 — update.sh 실행 시 재생성됩니다.
@@ -22,6 +24,11 @@ fi
 # HARNESS_GIT_HOOK_MODE=1: check-secrets.sh 에 직접 commit 경로임을 명시
 if [ -f "$HARNESS_HOOKS/check-secrets.sh" ]; then
   HARNESS_GIT_HOOK_MODE=1 bash "$HARNESS_HOOKS/check-secrets.sh" || exit 1
+fi
+
+# 크기 검사 (경고 모드 — HARNESS_HOOK_MODE_DIFF_SIZE=block 이면 커밋 중단)
+if [ -f "$HARNESS_HOOKS/check-diff-size.sh" ]; then
+  HARNESS_GIT_HOOK_MODE=1 bash "$HARNESS_HOOKS/check-diff-size.sh" || exit 1
 fi
 
 # scope 검사 (경고 모드 — staged diff 가 spec 범위 밖이면 stderr 경고, 커밋은 진행).

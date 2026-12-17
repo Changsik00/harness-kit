@@ -121,6 +121,20 @@ done
 [ "$n" -ge 5 ] && ok "6-0 전제: 스테이징을 읽는 hook ${n}개를 찾음" || fail "6-0 ${n}개만 찾음 — 검사가 헛돎"
 is "6-1 스테이징을 읽는데 pre-commit 에 없는 hook" "" "$bad"
 
+# hook 하나만 끄는 설정이 모든 hook 에서 들어야 한다 (sdd hooks 가 안내하는 방법)
+loud=""; n=0
+git -C "$F" checkout -q -B main; big off.txt; git -C "$F" add off.txt; state "$F" '.lastTestPass = null'
+for f in "$ROOT"/sources/hooks/check-*.sh; do
+  name="$(sed -n 's/^hook_resolve_mode "\([A-Z_]*\)".*/\1/p' "$f" | head -1)"; [ -n "$name" ] || continue
+  n=$((n + 1))
+  for git_mode in 0 1; do
+    out="$(cd "$F" && hook_json command 'git commit -m "update stuff"' | env "HARNESS_HOOK_MODE_$name=off" HARNESS_GIT_HOOK_MODE=$git_mode bash "$f" 2>&1)" \
+      && [ -z "$out" ] || loud="$loud $name"
+  done
+done
+[ "$n" -ge 8 ] && ok "6-2 전제: 모드를 가진 hook ${n}개" || fail "6-2 ${n}개만 찾음"
+is "6-3 껐는데 말하거나 막는 hook" "" "$loud"
+
 echo ""
 echo "  결과: PASS=$PASS  FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

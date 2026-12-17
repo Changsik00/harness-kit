@@ -27,14 +27,14 @@
 ## Task 3: 명령 실행 전 상태를 보던 hook
 
 ### 3-1. 테스트 (Red)
-- [ ] `tests/test-hook-before-run.sh` — 한 명령으로 쓴 커밋의 크기 경고, 한 번만 나옴, 테스트 기록 오경고, 등록된 hook 전수 검사
-- [ ] 실행 → Fail 확인
-- [ ] Commit: `test(spec-x-check-accuracy): add failing cases for hooks that run too early`
+- [x] `tests/test-hook-before-run.sh` — 한 명령으로 쓴 커밋의 크기 경고, 한 번만 나옴, 테스트 기록 오경고, 등록된 hook 전수 검사
+- [x] 실행 → Fail 확인
+- [x] Commit: `test(spec-x-check-accuracy): add failing cases for hooks that run too early`
 
 ### 3-2. 구현 (Green)
-- [ ] `check-diff-size.sh`, `pre-commit.sh`, `settings.json.fragment`, `check-test-passed.sh`
-- [ ] 실행 → Pass, 0.24.0 설치본 update 확인
-- [ ] Commit: `fix(spec-x-check-accuracy): check commit size after staging`
+- [x] `check-diff-size.sh`, `pre-commit.sh`, `settings.json.fragment`, `check-test-passed.sh`
+- [x] 실행 → Pass, 0.24.0 설치본 update 확인
+- [x] Commit: `fix(spec-x-check-accuracy): check commit size after staging`
 
 ## Task 4: phase done 이 상태 칸을 쓴다
 

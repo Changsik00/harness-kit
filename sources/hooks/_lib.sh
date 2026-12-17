@@ -40,6 +40,7 @@ hook_resolve_mode() {
     HARNESS_HOOK_MODE="$default_mode"
   fi
   export HARNESS_HOOK_MODE
+  [ "$HARNESS_HOOK_MODE" != "off" ] || exit 0   # hook 하나만 끈 경우
 }
 
 # off 모드 → 즉시 통과 (hook_resolve_mode 호출 전에도 글로벌로 off 가능)

@@ -27,6 +27,16 @@ if echo "$cmd" | grep -qE '\b(docs|chore|style)(\([^)]*\))?:[[:space:]]'; then
   exit 0
 fi
 
+# hook 은 명령이 실행되기 전에 돈다. 같은 명령이 커밋 앞에서 테스트를 기록하면 지금의 기록은 옛것이다 (RCA-006).
+# run-test 는 && 로 이어졌을 때만 — 실패하면 커밋도 되지 않아야 한다.
+if printf '%s\n' "$cmd" | awk 'BEGIN { RS = "\001" } {
+     if (!match($0, /git[ \t]+commit/)) exit 1
+     s = substr($0, 1, RSTART - 1)
+     exit !(s ~ /sdd[ \t]+test[ \t]+passed/ || s ~ /sdd[ \t]+run-test[^;\n]*&&[^;\n]*$/)
+   }'; then
+  exit 0
+fi
+
 last_pass="$(hook_state lastTestPass)"
 if [ -z "$last_pass" ] || [ "$last_pass" = "null" ]; then
   hook_violation \
