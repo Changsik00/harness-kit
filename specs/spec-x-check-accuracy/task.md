@@ -39,17 +39,17 @@
 ## Task 4: phase done 이 상태 칸을 쓴다
 
 ### 4-1. 테스트 (Red)
-- [ ] `tests/test-sdd-phase-done-status.sh`
-- [ ] 실행 → Fail 확인
-- [ ] Commit: `test(spec-x-check-accuracy): add failing cases for phase done status`
+- [x] `tests/test-sdd-phase-done-status.sh`
+- [x] 실행 → Fail 확인
+- [x] Commit: `test(spec-x-check-accuracy): add failing cases for phase done status`
 
 ### 4-2. 구현 (Green)
-- [ ] `sources/bin/sdd`
-- [ ] Commit: `fix(spec-x-check-accuracy): write phase status on phase done`
+- [x] `sources/bin/sdd`
+- [x] Commit: `fix(spec-x-check-accuracy): write phase status on phase done`
 
 ### 4-3. 지난 파일 정정
-- [ ] `archive/backlog/phase-*.md` 19개의 상태 칸
-- [ ] Commit: `docs(spec-x-check-accuracy): correct status of finished phases`
+- [x] `archive/backlog/phase-*.md` 19개의 상태 칸
+- [x] Commit: `docs(spec-x-check-accuracy): correct status of finished phases`
 
 ## Task 5: RCA
 
