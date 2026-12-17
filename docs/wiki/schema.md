@@ -3,7 +3,8 @@ kind: catalog
 sources: []
 linked:
   - "[[wiki/index]]"
-updated: 2026-12-13
+  - "[[ADR-013]]"
+updated: 2026-12-17
 ---
 
 # docs/wiki/ — 스키마 (에이전트·사람 공용 운영 규약)
@@ -84,6 +85,8 @@ updated: YYYY-MM-DD
 Obsidian에서 `docs/` 를 vault root로 열면 자동 탐색됩니다.
 
 ## 페이지 작성 규약
+
+> 왜 덧붙이기가 아니라 제자리 갱신인지 → [[ADR-013]]
 
 ### 1. 제자리 갱신 + 이력 보존 (append-only 아님)
 

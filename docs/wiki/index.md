@@ -49,6 +49,8 @@ updated: 2026-12-17
 | [[ADR-009]] | 거버넌스를 신뢰도·blast-radius 기준으로 재배분 + 자율(auto) 모드 | decision | 2026-06-19 | accepted |
 | [[ADR-010]] | update 는 키트 소유 영역 덮어쓰기 — 소유권 경계로 복원 단계를 없앤다 | decision | 2026-12-13 | accepted |
 | [[ADR-011]] | RCA 는 막는 장치가 저장소에 들어가야 닫는다 | convention | 2026-12-16 | accepted |
+| [[ADR-012]] | 검사는 판정할 사실이 있는 자리에서 돈다 | invariant | 2026-12-17 | accepted |
+| [[ADR-013]] | wiki 는 제자리에서 고치고 이력을 남긴다 | convention | 2026-12-17 | accepted |
 
 ## RCA 인벤토리
 

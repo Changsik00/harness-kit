@@ -24,6 +24,11 @@ updated: 2026-12-17
 
 ---
 
+### 2026-12-17 — README·ADR·RCA 문서 점검 (인제스트 아님)
+- **대상**: README, ADR-012(검사를 두는 자리), ADR-013(wiki 갱신 규칙), `docs/rca/README.md`
+- **갱신된 wiki 페이지**: components/hooks.md, components/governance-commands.md, components/docs-wiki.md, threads.md, schema.md, index.md
+- **변경 요약**: 새 입장은 없다. 이미 시행 중이던 두 결정을 ADR 로 적고 연결했다. RCA "올리기" 의 기계 신호 "없음" → "2번째인 경우만 커밋 hook 이 안내"(0.24.0 코드에 맞춤)
+
 ### 2026-12-17 — spec-x-check-accuracy 반영 (인제스트 아님)
 - **대상**: `specs/spec-x-check-accuracy/spec.md`, RCA-005, RCA-006
 - **갱신된 wiki 페이지**: components/hooks.md, components/sdd-cli.md, threads.md, index.md
