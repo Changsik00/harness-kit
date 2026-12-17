@@ -93,6 +93,25 @@ is "4-7 테스트가 실패해도 커밋하는 명령" 1 "$(recs "$S run-test ba
 state "$F" '.lastTestPass = null'
 is "4-8 기록이 아예 없을 때도"         0 "$(recs "$S test passed && $C")"
 
+echo "▶ 7. 시크릿 검사: 지운 시크릿 때문에 다시 막지 않고, 남은 시크릿은 어느 길로도 막는다"
+state "$F" '.lastTestPass = (now | todate)'
+K=pass; K="${K}word"; V="hunter2-Zq9"   # 지어낸 값. 이 파일이 걸리지 않게 나눠 적는다
+head_is() { git -C "$F" log -1 --format=%s; }
+claude_runs 'git commit -q --allow-empty -m "test: base"'
+echo "$K=$V" > "$F/s.conf"; claude_runs 'git add s.conf && git commit -q -m "test: leak"'
+is "7-1 시크릿은 한 명령으로 커밋해도 막음" "test: base" "$(head_is)"
+echo "$K=\$FROM_ENV" > "$F/s.conf"; claude_runs 'git add s.conf && git commit -q -m "test: fixed"'
+is "7-2 고친 뒤 같은 방식으로 커밋하면 됨" "test: fixed" "$(head_is)"
+echo "$K=$V" > "$F/s.conf"; git -C "$F" add s.conf; echo x > "$F/o.txt"
+claude_runs 'git commit -q -m "test: leak"';                                is "7-3 스테이징된 시크릿" "test: fixed" "$(head_is)"
+claude_runs 'git add o.txt && git commit -q --no-verify -m "test: leak"';    is "7-4 --no-verify 로 건너뛰면 Claude hook 이 막음" "test: fixed" "$(head_is)"
+claude_runs 'git add o.txt && git commit -qnm "test: leak"';                 is "7-5 -n 으로 건너뛰어도" "test: fixed" "$(head_is)"
+mv "$F/.git/hooks/pre-commit" "$F/.git/hooks/off"
+claude_runs 'git add o.txt && git commit -q -m "test: leak"';                is "7-6 git pre-commit 이 없으면 Claude hook 이 막음" "test: fixed" "$(head_is)"
+mv "$F/.git/hooks/off" "$F/.git/hooks/pre-commit"
+claude_runs 'git rm -q --cached -f s.conf && git add o.txt && git commit -q -m "test: unstaged" | tail -n 3'
+is "7-7 시크릿을 스테이징에서 빼고 이어서 커밋" "test: unstaged" "$(head_is)"
+
 echo "▶ 5. 옛 등록이 남아 있어도 두 번 나오지 않는다"
 O="$(repo feature-y)"; CLEAN+=("$O"); t="$(mktemp)"
 jq '.hooks.PreToolUse += [{"matcher":"Bash","hooks":[
@@ -108,18 +127,25 @@ is "5-2 update 하면 옛 등록이 사라짐" 0 "$(printf '%s\n' "$cmds" | grep
 is "5-3 사용자 hook 은 남음" 1 "$(printf '%s\n' "$cmds" | grep -c 'MY_OWN_HOOK')"
 
 echo "▶ 6. 새 hook 이 같은 실수를 하지 않게 하는 정적 검사"
-# 스테이징을 읽는 hook 은 git pre-commit 에서 돌아야 한다.
-# 예외: check-commit-msg — 메시지가 필요해 pre-commit 에서 돌 수 없다. 명령에 적힌 파일을 함께 본다 (test-rca-flow 11-23~28)
+# 스테이징을 읽는 hook 은 git pre-commit 에서 돌아야 한다. 명령 실행 전에 도는 쪽(PreToolUse Bash)에도 등록하려면
+# 이어 쓴 명령을 어떻게 판정하는지 정하고 테스트한 뒤 아래 목록에 넣는다.
+#   check-commit-msg: 메시지가 필요해 pre-commit 에서 돌 수 없다. 명령에 적힌 파일을 함께 본다 (test-rca-flow 11-23~28)
+#   check-secrets:    명령이 스테이징을 바꾸면 pre-commit 에 맡긴다 (위 7)
+early_ok=" check-commit-msg.sh check-secrets.sh "
+early="$(jq -r '.hooks.PreToolUse[] | select(.matcher | test("Bash")) | .hooks[].command' "$ROOT/sources/claude-fragments/settings.json.fragment")"
+unsure=""
 bad=""; n=0
 for f in "$ROOT"/sources/hooks/check-*.sh; do
   b="$(basename "$f")"
   grep -vE '^[[:space:]]*#' "$f" | grep -qE -- '--cached|--staged' || continue
   n=$((n + 1))
+  case "$early" in *"$b"*) case "$early_ok" in *" $b "*) ;; *) unsure="$unsure $b" ;; esac ;; esac
   [ "$b" = check-commit-msg.sh ] && continue
   grep -vE '^[[:space:]]*#' "$ROOT/sources/hooks/pre-commit.sh" | grep -q "$b" || bad="$bad $b"
 done
 [ "$n" -ge 5 ] && ok "6-0 전제: 스테이징을 읽는 hook ${n}개를 찾음" || fail "6-0 ${n}개만 찾음 — 검사가 헛돎"
 is "6-1 스테이징을 읽는데 pre-commit 에 없는 hook" "" "$bad"
+is "6-1b 명령 실행 전에 스테이징을 읽는데 판정 방법을 정하지 않은 hook" "" "$unsure"
 
 # hook 하나만 끄는 설정이 모든 hook 에서 들어야 한다 (sdd hooks 가 안내하는 방법)
 loud=""; n=0
