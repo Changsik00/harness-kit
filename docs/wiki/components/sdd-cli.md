@@ -9,6 +9,7 @@ sources:
   - sources/governance/align.md
   - docs/design/Harness_Buildout_Plan_2026-04-09.md
   - docs/rca/RCA-001-sdd-ship-spec-add-missing.md
+  - docs/rca/RCA-007-awk-v-changes-text.md
   - archive/specs/spec-17-01-sdd-marker-bugs-fix/walkthrough.md
   - archive/specs/spec-28-01-wiki-freshness-check/walkthrough.md
   - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
@@ -23,6 +24,7 @@ linked:
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
   - "[[RCA-001]]"
+  - "[[RCA-007]]"
 updated: 2026-12-17
 ---
 
@@ -98,10 +100,11 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 | 2026-12-16 (phase-32) | `ship` 이 이름을 적어 둔 파일 두 개만 커밋하고 실패를 보지 않음 → spec 디렉토리 전체를 커밋하고, 막히면 실패하며 상태를 바꾸지 않음. 커밋의 `원인:` 을 walkthrough 에 옮김(`--causes`) | 산출물 누락 4회([[RCA-001]]), squash 설정에 따라 커밋 본문이 사라짐 | [[ADR-011]], #256 |
 | 2026-12-14 (phase-31 spec-31-02) | `config`·`extend` 가 `installed.json` 에 씀 → 범위별 사용자 소유 두 파일에 씀. 커맨드·거버넌스는 파일 대신 `sdd config … effective`·`precheck list --raw` 로 읽음 | install 이 덮는 파일에 사용자 값이 섞여 있었음 | [[ADR-010]], [[wiki/components/state-config]] |
 | 2026-12-17 | `phase done` 이 `queue.md`·state 만 씀 → phase 파일의 상태 칸도 `Done (날짜)` 로 바꿈. 완료 날짜 UTC → 현지 날짜 | 끝난 phase 32개 중 20개가 `Planning`·`In Progress` 로 남았다. 지난 파일은 정정 | spec-x-check-accuracy, `tests/test-sdd-phase-done-status.sh` |
+| 2026-12-17 | 마커 함수가 글을 `awk -v` 로 넘김 → 환경변수(`ENVIRON`)로 넘김. 실패하면 임시 파일을 지움 | 역슬래시가 바뀌고 macOS 에서 여러 줄이 실패했다 | [[RCA-007]], `tests/test-marker-text-verbatim.sh` |
 
 ## 반복·미결
 
-1. **마커 갱신 버그가 반복됐다.** `spec-14-01`(queued 마커 미구현), `spec-17-01`(spec new·ship·phase done 마커 3건을 한 번에 수정). **상태: 해소** — spec-17-01 이후 같은 유형의 재발 기록을 찾지 못했다(판단: 기록 부재가 근거).
+1. **마커 갱신 버그가 반복됐다.** `spec-14-01`(queued 마커 미구현), `spec-17-01`(spec new·ship·phase done 마커 3건을 한 번에 수정). **상태: 해소** — spec-17-01 이후 같은 유형의 재발 기록을 찾지 못했다(판단: 기록 부재가 근거). 2026-12-17 에 찾은 글이 바뀌는 문제는 마커를 빠뜨린 것이 아니라 글을 넘기는 방법의 문제라 따로 다룬다([[RCA-007]]).
 2. **`ship` 이 spec 산출물을 빠뜨렸다 (4회).** `walkthrough.md`·`pr_description.md` 만 커밋에 넣었다. spec-17-01 로 해소됐다고 잘못 적혀 있었다. **상태: 해소** (2026-12-16 phase-32 FF — spec 디렉토리 전체를 커밋, `tests/test-sdd-ship-artifacts.sh`) → [[RCA-001]].
 3. **`sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는다.** 보정 명령(`sdd reconcile` 류)이 없다. phase-24 에서 2회 발생. `ship` 을 PR 생성 시점의 Merged 확정으로 보는 결정(2026-10-19, won't fix)과 별개로 남아 있다. **상태: 미결** (`backlog/queue.md` Icebox).
 4. **state 파일 부재 시 `phase done` 이 부분 실패한다** (queue 는 갱신되고 state 리셋에서 exit 1). **상태: 해소** (2026-12-14 spec-31-02) — state 를 사용자 소유로 바꾸며 `state_set` 이 파일이 없으면 기본 state 를 만든다(`lib/state.sh` `state_ensure`). Icebox(2026-06-01 발견) 항목은 흡수 표시.
@@ -117,4 +120,5 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 
 - [[ADR-009]] — auto 모드, 결정 로그 (`mode auto`, `decision`)
 - [[RCA-001]] — `ship` 이 spec 산출물을 커밋에 다 넣지 않던 문제와 그 장치
+- [[RCA-007]] — 마커 함수가 사람이 쓴 글을 바꾸던 문제와 그 장치
 - agent.md §6.4 — Bash 단일 명령 원칙

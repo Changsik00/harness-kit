@@ -62,6 +62,7 @@ updated: 2026-12-17
 | [[RCA-004]] | 변수 바로 뒤에 한글이 오면 macOS bash 가 변수 이름으로 읽어 죽음 | failure-pattern | 2026-12-16 | resolved |
 | [[RCA-005]] | check-secrets 가 값이 아니라 줄의 모양으로 시크릿을 판정함 (2회) | failure-pattern | 2026-12-17 | resolved |
 | [[RCA-006]] | hook 이 명령을 실행하기 전의 상태로 판정함 (3회) | failure-pattern | 2026-12-17 | resolved |
+| [[RCA-007]] | `awk -v` 로 넘긴 글이 바뀌거나 실패함 (2회) | failure-pattern | 2026-12-17 | resolved |
 
 ## 빠른 참조
 
