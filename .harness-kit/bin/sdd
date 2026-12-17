@@ -2226,15 +2226,13 @@ specx_done() {
   q="$(state_queue_file)"
   ensure_queue_file
 
-  # specx 섹션에서 해당 slug 포함 행 제거
-  local tmp
-  tmp="$(mktemp)"
-  awk -v s="<!-- sdd:specx:start -->" -v e="<!-- sdd:specx:end -->" -v slug="$slug" '
-    $0 == s { in_sec=1; print; next }
-    $0 == e { in_sec=0; print; next }
-    in_sec && index($0, slug) > 0 { next }
+  # specx 섹션에서 이 spec-x 의 행 제거. 행의 주인은 처음 나오는 ID 다 — 이름이 겹치거나 설명에 적힌 것은 남긴다.
+  HK_ID="$id" _marker_rewrite "$q" '
+    $0 == "<!-- sdd:specx:start -->" { in_sec = 1 }
+    $0 == "<!-- sdd:specx:end -->" { in_sec = 0 }
+    in_sec && match($0, /spec-x-[a-z0-9-]+/) && substr($0, RSTART, RLENGTH) == ENVIRON["HK_ID"] { next }
     { print }
-  ' "$q" > "$tmp" && mv "$tmp" "$q"
+  '
 
   # done 섹션에 추가
   sdd_marker_append "$q" "done" "- [x] ${id} (완료)"
