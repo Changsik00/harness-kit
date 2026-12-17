@@ -101,6 +101,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 | 2026-12-14 (phase-31 spec-31-02) | `config`·`extend` 가 `installed.json` 에 씀 → 범위별 사용자 소유 두 파일에 씀. 커맨드·거버넌스는 파일 대신 `sdd config … effective`·`precheck list --raw` 로 읽음 | install 이 덮는 파일에 사용자 값이 섞여 있었음 | [[ADR-010]], [[wiki/components/state-config]] |
 | 2026-12-17 | `phase done` 이 `queue.md`·state 만 씀 → phase 파일의 상태 칸도 `Done (날짜)` 로 바꿈. 완료 날짜 UTC → 현지 날짜 | 끝난 phase 32개 중 20개가 `Planning`·`In Progress` 로 남았다. 지난 파일은 정정 | spec-x-check-accuracy, `tests/test-sdd-phase-done-status.sh` |
 | 2026-12-17 | 마커 함수가 글을 `awk -v` 로 넘김 → 환경변수(`ENVIRON`)로 넘김. 실패하면 임시 파일을 지움 | 역슬래시가 바뀌고 macOS 에서 여러 줄이 실패했다 | [[RCA-007]], `tests/test-marker-text-verbatim.sh` |
+| 2026-12-17 | `specx` 는 `queue.md` 가 있다고 봄 → 없으면 만든다. `specx done` 은 slug 가 든 줄을 모두 지움 → 처음 나오는 ID 가 같은 줄만 지운다 | 새 프로젝트의 첫 spec-x 를 끝낼 수 없었고, `aa` 를 끝내면 `aa-bar` 도 목록에서 사라졌다 | `tests/test-specx-queue.sh` |
 
 ## 반복·미결
 
