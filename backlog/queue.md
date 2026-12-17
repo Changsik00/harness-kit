@@ -22,6 +22,9 @@
 
 - ~~`check-diff-size` 가 `git add … && git commit` 을 한 명령으로 쓰면 경고하지 못함~~ → ✓ **해소** (2026-12-17 spec-x-check-accuracy — git pre-commit 으로 옮김). 원인·장치는 RCA-006
 - ~~`sdd phase done` 이 phase 파일의 상태 칸을 바꾸지 않음~~ → ✓ **해소** (2026-12-17 spec-x-check-accuracy — 명령이 쓰고, 지난 파일 19개 정정)
+- **precheck 명령이 2개 이상이면 `task.md` 체크리스트가 갱신되지 않음** (2026-12-17 문서 점검 중 재현, macOS) — `task.md` 에 `sdd:precheck` 마커가 있을 때 `sdd config precheck add` 가 `awk: newline in string` 과 exit 2 로 끝난다. 설정은 저장되고 `/hk-ship` 의 실행에는 영향이 없다. `sources/bin/lib/common.sh` 의 `sdd_marker_replace` 가 여러 줄 값을 `awk -v` 로 넘기는데 macOS awk 가 받지 못한다. 같은 함정을 spec-27-01 에서 `adr-index` 만 피해 갔으므로 고칠 때 2번째로 다룬다. 테스트 T6 은 명령 1개만 봐서 놓쳤다
+- **닫힌 RCA 의 장치 경로가 실제로 있는지 검사** (2026-12-17 문서 점검) — ADR-011 은 `resolved` 카드에 막는 장치의 경로를 요구하지만, 경로가 비었거나 파일이 지워져도 알 수 없다. `sdd doctor` 의 docs 무결성에 경고로 넣는 작은 일
+- **phase 의 spec 과 spec-x 가 state 의 `spec` 칸 하나를 함께 씀** (2026-05-17 spec-x-sdd-state-guard 의 이월, 2026-12-17 문서 점검에서 다시 등록) — 지금은 `die_if_active_spec` 이 덮어쓰기를 막는다. 두 칸으로 나누는 것이 근본 해결이라며 ADR 로 미뤘으나 등록되지 않았다. 가드로 충분했으므로, 다시 불편해지면 검토
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
 - **`docs/wiki/patterns.md` 에 "신호" 와 날짜 붙은 사례 필드** (2026-12-16 phase-32 에서 이연) — "이제 될 겁니다" 처럼 멈춰야 할 순간의 말을 패턴마다 적는 형식. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 하지 않는다
 - ~~`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침~~ → ✓ **해소** (2026-12-17 spec-x-check-accuracy — 값으로 판정). 원인·장치는 RCA-005

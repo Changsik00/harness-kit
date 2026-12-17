@@ -29,5 +29,5 @@
 - `tests/` — 키트 자체 테스트 (`tests/run.sh`). 고정 fixture 디렉토리는 없고 각 테스트가 `mktemp -d` 로 만든다(`tests/lib/fixture.sh`)
 - `docs/design/` — 설계 근거 (Harness Engineering Review 등)
 - `docs/decisions/` — ADR (`README.md` 는 `sdd adr-index` 가 frontmatter 로부터 자동 생성)
-- `docs/rca/` — RCA (반복 실패 패턴 기록, agent.md §10)
+- `docs/rca/` — RCA (되풀이된 버그 카드. 막는 장치가 저장소에 들어가야 닫는다 — [`docs/rca/README.md`](rca/README.md), agent.md §10)
 - `docs/wiki/` — 지식 레이어: 방향(`direction.md`)·구현(`components/`)·이슈 스레드(`threads.md`) 3층 + 출처별 로그. 갱신 `/hk-wiki-ingest`, 점검 `sdd doctor`·`/hk-wiki-lint`. 규약 → `docs/wiki/schema.md`

@@ -7,7 +7,7 @@
 | 종류 | 위치 | 파일명 | 비고 |
 |---|---|---|---|
 | 아키텍처 결정 (ADR) | `docs/decisions/` | `ADR-NNN-slug.md` | 인덱스는 `sdd adr-index` 가 `README.md` 에 자동 생성 |
-| 반복 버그 (RCA) | `docs/rca/` | `RCA-NNN-slug.md` | 막는 장치가 들어갈 때까지 `active` (agent.md §10) |
+| 반복 버그 (RCA) | `docs/rca/` | `RCA-NNN-slug.md` | 막는 장치가 들어갈 때까지 `active` (agent.md §10). 동작 방식은 [`rca/README.md`](rca/README.md) |
 | 합성 지식 (wiki) | `docs/wiki/` | `direction.md` · `components/<name>.md` · `threads.md` (3층), `decisions.md` · `patterns.md` (출처별 로그) | 갱신은 `/hk-wiki-ingest`, 손으로 고칠 때도 `schema.md` 규약(제자리 갱신 + 변경 이력, 충돌은 확인, 출처 필수)을 따른다 |
 | 설계 문서 (장문 기획·리뷰) | `docs/design/` | `Title_YYYY-MM-DD.md` | 일회성 설계 스냅샷 |
 | 운영·가이드 (현행 기준 문서) | `docs/` 루트 | `kebab-case.md` | `project-guide.md`, `release-strategy.md`, `assumption-registry.md` 처럼 *살아 있는* 문서만 |

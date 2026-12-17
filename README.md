@@ -6,7 +6,7 @@
 > 한 번 만들어두고, 다음 프로젝트에서는 한 줄로 같은 하네스를 깐다.
 
 [![version](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Changsik00/harness-kit/main/version.json&query=$.version&label=version&color=blue)](./version.json)
-[![target](https://img.shields.io/badge/target-macOS%20%2B%20Claude%20Code-green)](#대상-환경)
+[![target](https://img.shields.io/badge/target-macOS%20%2B%20Claude%20Code-green)](#-대상-환경-및-의존성)
 [![status](https://img.shields.io/badge/status-alpha-orange)](#)
 
 ---
@@ -97,6 +97,7 @@ bash install.sh --dry-run ~/Project/my-app
 | 🏗 **Phase** | 연관 Spec 묶음 (Epic) | ✅ | 3개+ Spec이 묶이거나 통합 테스트가 필요할 때. `--base`로 Phase 전용 브랜치 생성 가능 |
 | 📝 **Spec** | Phase 내 단일 PR 단위 | ✅ | 1 Spec = 1 PR. `spec.md` → `task.md` 작성 후 Plan Accept |
 | 🔧 **spec-x** | Phase 없이 독립 단발 PR | ✅ | 버그 수정, 문서 정리 등. `sdd specx done <slug>`으로 마무리 |
+| 🪶 **phase-FF** | Phase 안의 작은 항목 | ❌ | 되돌리기 쉬운 1~2 커밋. spec 없이 Phase 브랜치에 직접 커밋하고 Phase PR 에서 함께 검토 (`--base` 로 만든 Phase 에서만, [ADR-004](docs/decisions/ADR-004-phase-ff-first-class.md)) |
 | ⚡ **FF** | PR 없이 직접 커밋 | ❌ | 오탈자, 설정 변경 등 사소한 수정. state.json 변경 없음 |
 | 🧊 **Icebox** | 아이디어 보관소 | — | 실행 불가. `queue.md`에 기록 후 나중에 Phase나 spec-x로 승격 |
 
@@ -108,6 +109,9 @@ bash install.sh --dry-run ~/Project/my-app
 | `backlog/phase-{NN}.md` | 📋 Phase별 작업 지도 — Spec 표 + 통합 테스트 시나리오 |
 | `specs/spec-{NN}-{NN}-{slug}/` | 📁 작업 산출물 — spec.md, task.md, walkthrough.md, pr_description.md |
 | `archive/` | 🗄 완료 항목 보관 — `sdd archive`로 정리. 조회 시 `(archived)` 표시 |
+| `docs/decisions/` | 🧭 ADR — 여러 spec 에 걸쳐 오래 가는 결정과 그 이유 |
+| `docs/rca/` | 🩹 RCA — 되풀이된 버그 카드. 막는 장치가 들어가야 닫힘 (→ [반복되는 버그 관리](#반복되는-버그-관리)) |
+| `docs/wiki/` | 📚 지금의 설계·번복·미결을 모은 지식 (`/hk-wiki-ingest` 로 갱신) |
 | `.claude/state/current.json` | ⚙️ 런타임 상태 — `phase`, `spec`, `planAccepted`, `lastTestPass` 등. hook이 읽어 Plan Accept·테스트 통과 여부를 판단. `.gitignore` 대상 |
 
 ### 🔒 핵심 규칙
@@ -359,7 +363,7 @@ sdd archive --keep=2
 │   │   └── templates/              #     산출물 양식 10개 (spec, task, walkthrough, phase, adr, wiki-component 등)
 │   ├── bin/                        #   에이전트 전용 메타 명령
 │   │   ├── sdd                     #     메인 메타 명령
-│   │   └── lib/{common,config,state,extend}.sh
+│   │   └── lib/{common,config,settings,state,extend}.sh
 │   ├── hooks/                      #   안전 가드 hook 16개 + 공유 헬퍼 (→ 🔒 Hook 모드)
 │   │   ├── check-branch.sh         #     main 보호
 │   │   ├── check-plan-accept.sh    #     PLANNING 모드 가드
@@ -367,6 +371,8 @@ sdd archive --keep=2
 │   │   └── ...                     #     check-*.sh, pre-commit.sh, post-commit-verify.sh 등
 │   ├── installed.json              #   설치 메타 (버전·출처·커맨드 명단 — 키트 소유)
 │   └── CLAUDE.fragment.md          #   CLAUDE.md @import 대상
+│
+├── .git/hooks/pre-commit           # 커밋 직전 검사 (키트 블록만 추가, git 저장소일 때)
 │
 ├── .claude/                        # Claude Code 통합
 │   ├── settings.json               #   permissions + hooks (jq 머지)
@@ -461,12 +467,21 @@ sdd archive --keep=2
 
 ### 반복되는 버그 관리
 
-같은 버그가 되풀이되지 않도록 다음 흐름이 커맨드 없이도 적용됩니다 (`agent.md` §10).
+같은 버그가 되풀이되지 않게 하는 흐름입니다. 커맨드를 부르지 않아도 버그를 고칠 때 적용됩니다.
 
-1. **기록** — `fix` 커밋 본문에 `원인:` 한 줄. 빠지면 Claude 에게 안내하고, 막지는 않습니다. `sdd ship` 이 이 줄을 `walkthrough.md` 에도 옮깁니다.
-2. **알아채기** — 버그를 고치기 전에 Claude 가 커밋·walkthrough·RCA 에서 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알립니다. 빠뜨려도 `fix` 커밋 때 hook 이 그 파일에서 전에 고친 버그를 보여 줍니다.
-3. **올리기** — 같은 원인이 2번째이거나, 데이터·설정을 잃었거나, "이거 자주 난다, 관리하자" 라고 하면 `docs/rca/` 에 초안을 씁니다.
-4. **닫기** — 테스트·hook 같은 **막는 장치가 저장소에 들어가야** 닫힙니다. 그때까지 `sdd status` 에 미해결로 보입니다.
+| 단계 | 무엇을 하나 | 잊었을 때 알려 주는 것 |
+|---|---|---|
+| **1. 기록** | `fix` 커밋 본문에 `원인:` 한 줄. `sdd ship` 이 `walkthrough.md` 에도 옮김 | 커밋할 때 hook 이 빠졌다고 알림 |
+| **2. 알아채기** | 고치기 전에 과거 기록을 찾아 "처음" 인지 "N번째" 인지 알림 | 커밋할 때 hook 이 그 파일에서 전에 고친 버그를 최대 5줄 보여 줌 |
+| **3. 올리기** | `docs/rca/` 에 RCA 카드 초안을 쓰고 사용자에게 확인 | 2의 안내에 함께 나옴 |
+| **4. 닫기** | 같은 실수를 막는 장치가 저장소에 들어간 뒤에만 `resolved` | 닫히지 않은 카드는 `sdd status` 에 계속 표시 |
+
+- **RCA 로 올리는 경우는 셋입니다** — 같은 원인이 2번째일 때, 데이터나 사용자 설정을 잃었을 때, "이거 자주 난다, 관리하자" 라고 했을 때. 처음 난 버그는 1번의 한 줄로 충분합니다.
+- **막는 장치** 는 위에서부터 되는 것을 고릅니다: 실수할 수 없는 구조 → 실패하는 테스트나 hook → 안전한 기본값 → 항상 읽히는 규약 문장. 문서만 쓰고 닫을 수는 없습니다.
+- **알리기만 하고 막지 않습니다.** 같은 원인인지는 Claude 가 판단해 제안하고 사용자가 확인합니다.
+- **원인을 모르면 `/hk-rca <증상>`** — 재현부터 가설까지 진행한 뒤, 코드를 고치기 전에 멈추고 어떻게 고칠지 묻습니다.
+
+실제 카드와 동작 방식 → [`docs/rca/`](docs/rca/README.md), 이렇게 정한 이유 → [ADR-011](docs/decisions/ADR-011-rca-closes-with-guard.md).
 
 > **squash 머지를 쓴다면** — GitHub 저장소의 Settings → General → Pull Requests 에서 squash 기본 메시지를 커밋 본문이 들어가는 것(`Default message` 또는 `Pull request title and commit details`)으로 두세요. PR 제목만 넣는 설정이면, walkthrough 가 없는 작은 수정(FF)의 `원인:` 은 사라집니다.
 
@@ -551,7 +566,7 @@ sdd archive --keep=2
 | `check-diff-size.sh` | git pre-commit | `warn` | 커밋이 500줄을 넘음 (`HARNESS_DIFF_MAX_LINES` 로 조정, 병합 커밋 제외) |
 | `check-staged-lint.sh` | git pre-commit | `warn` | staged 파일 선택적 lint |
 
-모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류.
+모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류. 검사를 Claude hook 과 git pre-commit 중 어디에 두는지 → [ADR-012](docs/decisions/ADR-012-check-where-the-fact-exists.md).
 
 | 모드 | 동작 | 사용 시점 |
 |:---:|---|---|
@@ -598,10 +613,7 @@ sdd config precheck list --raw   # 한 줄에 명령 하나 (스크립트용)
 sdd config precheck remove 1
 ```
 
-`add` / `remove` 시 활성 spec의 `task.md`에 `<!-- sdd:precheck:start/end -->` 마커가 있으면 체크리스트를 자동으로 동기화합니다. 마커가 없으면 경고 후 계속합니다.
-
-> spec-18-02: task.md 템플릿 마커 자동 삽입 (예정)
-> spec-18-03: `hk-ship` precheck 자동 실행 + 실패 UX (예정)
+`/hk-ship` 은 등록된 명령을 순서대로 실행하고, 하나라도 실패하면 push 하기 전에 멈춥니다.
 
 ---
 

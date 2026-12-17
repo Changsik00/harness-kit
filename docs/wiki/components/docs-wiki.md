@@ -7,6 +7,8 @@ sources:
   - docs/decisions/README.md
   - docs/decisions/ADR-001-knowledge-types.md
   - docs/decisions/ADR-003-wiki-frontmatter-schema.md
+  - docs/decisions/ADR-013-wiki-update-in-place.md
+  - docs/rca/README.md
   - sources/governance/constitution.md
   - sources/governance/agent.md
   - sources/bin/sdd
@@ -27,7 +29,8 @@ linked:
   - "[[wiki/components/sdd-cli]]"
   - "[[ADR-001]]"
   - "[[ADR-003]]"
-updated: 2026-12-15
+  - "[[ADR-013]]"
+updated: 2026-12-17
 ---
 
 # 컴포넌트 — 문서·wiki 계층
@@ -49,11 +52,11 @@ updated: 2026-12-15
 | `backlog/phase-N.md` | phase 업무 지도 | 템플릿 `phase.md`, spec 표는 마커 | 템플릿 |
 | `archive/specs/`, `archive/backlog/` | 완료 phase 의 spec·phase 파일 | `sdd archive` 로 이동(`git mv`), 이후 불변 | agent.md "Archive timing", `specs/CLAUDE.md` |
 | `docs/decisions/` | ADR (`ADR-NNN-slug.md`) | frontmatter `type:` 필수, 인덱스는 `README.md` 마커 안에 `sdd adr-index` 가 생성 | constitution §6.3·6.4, `docs/decisions/README.md` |
-| `docs/rca/` | RCA (`RCA-NNN-slug.md`) | `type: failure-pattern` 만 | constitution §6.4 |
+| `docs/rca/` | RCA (`RCA-NNN-slug.md`) | `type: failure-pattern` 만. 막는 장치가 들어가야 `resolved` | constitution §6.4, agent.md §10, `docs/rca/README.md` |
 | `docs/wiki/` | 합성 지식 — 3층 + 출처별 로그 | `schema.md` 가 규약 | [[wiki/schema]] |
 | `docs/design/`, `docs/` 루트 | 설계 스냅샷, 살아 있는 운영 문서 | `docs/README.md` 판단 순서 | `docs/README.md` |
 
-실측(2026-12-15, phase-31 archive 후): `archive/specs/` 161개, `archive/backlog/` 30개, ADR 10개, RCA 1개.
+실측(2026-12-17): `archive/specs/` 163개, `archive/backlog/` 31개, ADR 13개, RCA 6개(모두 `resolved`).
 
 ### 지식 유형 어휘 (closure)
 
@@ -101,6 +104,8 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 
 ## 기술 부채
 
+- **닫힌 RCA 의 장치 경로를 기계가 확인하지 않는다**: [[ADR-011]] 은 `resolved` 에 장치의 경로를 요구하지만 검사는 없다. 2026-12-17 에 6건을 직접 확인했고 모두 있다. `backlog/queue.md` Icebox.
+- **ADR 후보가 쓰이지 않고 잊힌다**: spec 의 "ADR 후보" 칸은 다시 찾아 주는 것이 없다. 2026-12-17 점검에서 "사용자 결정 대기" 로 두 달 남은 후보 1건을 찾아 [[ADR-013]] 으로 썼다. 판단: 드물어서 문서 점검 때 함께 보는 것으로 충분하다.
 - ~~`docs/README.md` 의 wiki 설명이 낡았다~~ → **해소 (2026-12-13 문서 정리)**: 3층 + 출처별 로그로 고쳤다. 같은 정리에서 `docs/project-guide.md`·`sources/CLAUDE.md`·루트 README 의 낡은 경로·목록도 고쳤다.
 - **`sdd archive` 가 wiki 의 `sources:` 경로를 고치지 않는다**: phase-30 archive 직후 `threads.md` 의 `backlog/phase-30.md`·`specs/spec-30-01-…` 가 깨졌고 W-5 가 잡았다(2026-12-13, 수동 정정). 경고가 잡아 주므로 **수용** (판단) — archive 후 `sdd doctor` 를 한 번 보면 된다.
 - **W-3 은 decisions·rca 만 보고 wiki 는 보지 않는다**: wiki 의 정확성은 W-5 와 `/hk-wiki-lint` 가 맡는다.
@@ -112,5 +117,6 @@ ADR·RCA frontmatter 의 `type:` 은 `decision` / `invariant` / `failure-pattern
 
 - [[ADR-001]] — 지식 유형 5 어휘 closure
 - [[ADR-003]] — wiki `kind:` 와 ADR/RCA `type:` 네임스페이스 분리
+- [[ADR-013]] — wiki 는 제자리에서 고치고 이력을 남긴다
 - spec-30-01 — 3층 구조와 제자리 갱신 규약
 - spec-30-02 — 사실 검증 W-5 와 `/hk-wiki-lint`
