@@ -36,6 +36,10 @@
 - [x] 실행 → Pass, 0.24.0 설치본 update 확인
 - [x] Commit: `fix(spec-x-check-accuracy): check commit size after staging`
 
+### 3-3. 시크릿을 지워도 다시 막히는 것 (마무리 중 발견, 같은 원인)
+- [x] 테스트 → Fail 확인 — Commit: `test(spec-x-check-accuracy): add failing case for a corrected file blocked again`
+- [x] `check-secrets.sh` — Commit: `fix(spec-x-check-accuracy): stop blocking a corrected file again`
+
 ## Task 4: phase done 이 상태 칸을 쓴다
 
 ### 4-1. 테스트 (Red)

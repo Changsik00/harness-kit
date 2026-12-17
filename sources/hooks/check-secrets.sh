@@ -17,10 +17,25 @@ HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HOOK_DIR/_lib.sh"
 hook_resolve_mode "SECRETS" "block"
 
+# 이 커밋에서 키트의 git pre-commit 이 돌 것인가 (설치돼 있고 --no-verify·-n 으로 건너뛰지 않음)
+precommit_will_run() {
+  hook_segments "$1" | sed 's/|.*//' | grep -E '^[[:space:]]*git[[:space:]]+commit' \
+    | grep -qE '[[:space:]](--no-verify|-[A-Za-z]*n[A-Za-z]*)([[:space:]]|$)' && return 1
+  ( cd "$HARNESS_ROOT" && f="$(git rev-parse --git-path hooks 2>/dev/null)/pre-commit" \
+      && [ -x "$f" ] && grep -q 'harness-kit:start' "$f" ) 2>/dev/null
+}
+
 cmd="$(hook_tool_input command)"
 if [ -n "$cmd" ]; then
   # Claude Code 모드 — git commit 명령만 검사
   hook_has_git commit "$cmd" || exit 0
+  # 명령이 스테이징을 바꾸면 지금의 스테이징은 옛것이다: 고친 파일을 `git add … && git commit` 해도 다시 막힌다 (RCA-006).
+  # 커밋 직전에 도는 pre-commit 에 맡긴다. 그것이 돌지 않으면 여기가 마지막이므로 그대로 본다.
+  if { hook_has_git 'add|rm|mv|reset|restore|checkout|stash' "$cmd" \
+       || hook_segments "$cmd" | grep -qE '^[[:space:]]*git[[:space:]]+commit[[:space:]]+(.*[[:space:]])?(-[A-Za-z]*a[A-Za-z]*|--all)([[:space:]]|$)'; } \
+     && precommit_will_run "$cmd"; then
+    exit 0
+  fi
 elif [ "${HARNESS_GIT_HOOK_MODE:-0}" = "1" ]; then
   # pre-commit.sh 에서 호출 (직접 commit 모드) — 명령어 매칭 불필요
   :

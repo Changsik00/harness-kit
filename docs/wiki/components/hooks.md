@@ -80,7 +80,7 @@ updated: 2026-12-17
 
 - settings 의 명령은 `"$CLAUDE_PROJECT_DIR"/.harness-kit/…` 로 등록한다. exit 0 의 stderr 는 모델에 보이지 않는다.
 - `git commit`·`push` 는 `hook_has_git` 으로 찾는다. `&&`·`||`·`;`·줄바꿈 뒤도 보지만 파이프 뒤, `git -C`, 앞에 변수를 붙인 명령(`HARNESS_HOOK_MODE=off git commit` — 문서화된 우회)은 보지 않는다.
-- **PreToolUse hook 은 명령이 실행되기 전에 돈다.** `git add … && git commit` 은 아직 스테이징 전, `sed … && git add … && git commit` 은 아직 고치기도 전이라 `git diff --cached` 가 비어 있다. 그래서 **커밋될 내용을 보는 검사는 git pre-commit 에 둔다**(시크릿·크기·scope·test-trust·Plan Accept) — 스테이징을 읽는 hook 이 거기 없으면 `tests/test-hook-before-run.sh` 가 실패한다. 커밋 메시지가 필요해 옮길 수 없는 check-commit-msg 는 명령에 적힌 파일 이름까지 읽어 메운다(`past_fixes`) → [[RCA-006]].
+- **PreToolUse hook 은 명령이 실행되기 전에 돈다.** `git add … && git commit` 은 아직 스테이징 전, `sed … && git add … && git commit` 은 아직 고치기도 전이라 `git diff --cached` 가 비어 있다. 그래서 **커밋될 내용을 보는 검사는 git pre-commit 에 둔다**(시크릿·크기·scope·test-trust·Plan Accept) — 스테이징을 읽는 hook 이 거기 없으면 `tests/test-hook-before-run.sh` 가 실패한다. 두 곳에서 도는 check-secrets 는 명령이 스테이징을 바꾸면 pre-commit 에 맡기고, pre-commit 이 없거나 `--no-verify` 면 스스로 막는다. 커밋 메시지가 필요해 옮길 수 없는 check-commit-msg 는 명령에 적힌 파일 이름까지 읽어 메운다(`past_fixes`) → [[RCA-006]].
 - check-branch 는 같은 명령 안의 `cd` 와 `git checkout`·`switch` 를 따라가 판정한다. 옮긴 위치나 브랜치 이름이 변수라 알 수 없으면 통과한다.
 - check-irreversible 의 force push 와 `rm -rf` 는 위험 인자를 그 명령의 구간 안에서만 찾는다. 따옴표나 heredoc 안의 글자는 구분하지 못해 걸릴 수 있다(수용).
 - hook 테스트는 `tests/lib/hook-input.sh` 로 부른다. 다른 방식으로 입력을 넣는 길은 만들지 않는다([[RCA-002]]).
