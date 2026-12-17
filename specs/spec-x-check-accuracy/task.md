@@ -70,16 +70,16 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] **전체 테스트 실행** → 모두 PASS
-- [ ] 실제 Claude 세션 확인 (spec 검증 3)
+- [x] **전체 테스트 실행** → 모두 PASS
+- [x] 실제 Claude 세션 확인 (spec 검증 3)
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-x-check-accuracy): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-x-check-accuracy): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-x-check-accuracy`
-- [ ] PR 생성
+- [x] `git push -u origin spec-x-check-accuracy`
+- [x] PR 생성
