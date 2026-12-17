@@ -97,6 +97,7 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 | 2026-10~12 (phase-30, 미릴리스) | 신선도(인제스트했나) → wiki **사실 검증**(코드와 일치하나)이 주 신호 | 신선도는 정확성을 재지 못함 | spec-30-02 (W-5), spec-30-03 (W-2 하위 전체) |
 | 2026-12-16 (phase-32) | `ship` 이 이름을 적어 둔 파일 두 개만 커밋하고 실패를 보지 않음 → spec 디렉토리 전체를 커밋하고, 막히면 실패하며 상태를 바꾸지 않음. 커밋의 `원인:` 을 walkthrough 에 옮김(`--causes`) | 산출물 누락 4회([[RCA-001]]), squash 설정에 따라 커밋 본문이 사라짐 | [[ADR-011]], #256 |
 | 2026-12-14 (phase-31 spec-31-02) | `config`·`extend` 가 `installed.json` 에 씀 → 범위별 사용자 소유 두 파일에 씀. 커맨드·거버넌스는 파일 대신 `sdd config … effective`·`precheck list --raw` 로 읽음 | install 이 덮는 파일에 사용자 값이 섞여 있었음 | [[ADR-010]], [[wiki/components/state-config]] |
+| 2026-12-17 | `phase done` 이 `queue.md`·state 만 씀 → phase 파일의 상태 칸도 `Done (날짜)` 로 바꿈. 완료 날짜 UTC → 현지 날짜 | 끝난 phase 32개 중 20개가 `Planning`·`In Progress` 로 남았다. 지난 파일은 정정 | spec-x-check-accuracy, `tests/test-sdd-phase-done-status.sh` |
 
 ## 반복·미결
 
@@ -107,7 +108,6 @@ state = `.claude/state/current.json` (`lib/state.sh` `state_set`). 소유 관계
 
 ## 기술 부채
 
-- **`phase done` 이 phase 파일의 상태 칸을 바꾸지 않는다**: `queue.md` 와 state 만 갱신한다. archive 된 phase 32개 중 20개가 `Planning`·`In Progress` 로 남아 있었다(2026-12-17 확인, phase-32 는 손으로 정정) → [[wiki/threads]] "phase 파일 상태" (Icebox).
 - **`set -uo pipefail` (`-e` 없음)**: CLAUDE.md 원칙 3 은 `set -euo pipefail` 필수인데 sdd 는 도입 커밋(`8d90fcc`)부터 `-e` 가 없다. 이유 기록은 찾지 못했다(미확인). 판단: 많은 함수가 비-0 반환을 분기에 쓰므로 의도일 가능성이 크지만, 규칙과의 차이가 문서화돼 있지 않다.
 - **`decision` 이 `sdd help` 에 없다**: `main()` dispatch 에는 있다(2026-12-13 확인).
 - **단일 파일 3,558줄**: lib 로 나간 것은 설정(`config.sh`)·serena(`extend.sh`)·settings 머지(`settings.sh`)뿐이고 서브커맨드는 모두 본체에 있다. 이 크기가 문제를 일으킨 기록은 없다.

@@ -53,14 +53,14 @@
 
 ## Task 5: RCA
 
-- [ ] `docs/rca/RCA-005-*.md` (시크릿 판정) — Commit: `docs(rca-005): ...`
-- [ ] `docs/rca/RCA-006-*.md` (실행 전 상태를 보는 hook) — Commit: `docs(rca-006): ...`
+- [x] `docs/rca/RCA-005-*.md` (시크릿 판정) — Commit: `docs(rca-005): ...`
+- [x] `docs/rca/RCA-006-*.md` (실행 전 상태를 보는 hook) — Commit: `docs(rca-006): ...`
 
 ## Task 6: 문서와 사본
 
-- [ ] README, wiki(hooks·sdd-cli·threads), queue Icebox
-- [ ] `./update.sh --yes .` 로 사본 동기화 (각 구현 커밋에 함께 넣음)
-- [ ] Commit: `docs(spec-x-check-accuracy): update readme and wiki`
+- [x] README, wiki(hooks·sdd-cli·threads), queue Icebox
+- [x] `./update.sh --yes .` 로 사본 동기화 (각 구현 커밋에 함께 넣음)
+- [x] Commit: `docs(spec-x-check-accuracy): update readme and wiki`
 
 ## Task 7: Ship (필수)
 

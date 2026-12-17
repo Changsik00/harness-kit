@@ -24,6 +24,11 @@ updated: 2026-12-17
 
 ---
 
+### 2026-12-17 — spec-x-check-accuracy 반영 (인제스트 아님)
+- **대상**: `specs/spec-x-check-accuracy/spec.md`, RCA-005, RCA-006
+- **갱신된 wiki 페이지**: components/hooks.md, components/sdd-cli.md, threads.md, index.md
+- **변경 요약**: 시크릿 판정 "줄의 모양" → "대입된 값". 크기 검사 "PreToolUse" → "git pre-commit". `phase done` "queue·state 만" → "phase 파일의 상태까지". threads "phase 파일 상태" 의 충돌 대기를 명령 수정으로 끝냄(`해소` 유지)
+
 ### 2026-12-17 — phase-32 아카이브 인제스트
 - **대상**: archive/specs/spec-32-01-hk-rca, archive/specs/spec-x-hook-input-delivery + phase-FF 5건 (phase-32 머지 #256 직후)
 - **갱신된 wiki 페이지**: direction.md, threads.md, components/hooks.md, components/sdd-cli.md, components/governance-commands.md, index.md
