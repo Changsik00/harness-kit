@@ -2204,11 +2204,8 @@ specx_new() {
   state_set planAccepted "false"
 
   # queue.md specx 섹션에 등록
-  local q
-  q="$(state_queue_file)"
-  if [ -f "$q" ]; then
-    sdd_marker_append "$q" "specx" "- [ ] ${id} — ${slug}"
-  fi
+  ensure_queue_file
+  sdd_marker_append "$(state_queue_file)" "specx" "- [ ] ${id} — ${slug}"
 
   ok "생성 완료: ${dir#$SDD_ROOT/}"
   echo ""
@@ -2227,7 +2224,7 @@ specx_done() {
   local id="spec-x-${slug}"
   local q
   q="$(state_queue_file)"
-  [ -f "$q" ] || die "queue.md 없음"
+  ensure_queue_file
 
   # specx 섹션에서 해당 slug 포함 행 제거
   local tmp
