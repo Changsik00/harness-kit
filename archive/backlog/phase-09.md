@@ -11,7 +11,7 @@
 |---|---|
 | **Phase ID** | `phase-09` |
 | **Base Branch** | `phase-09-install-conflict-defense` |
-| **상태** | In Progress |
+| **상태** | Done (2026-04-17) |
 | **시작일** | 2026-04-14 |
 | **목표 종료일** | 미정 |
 | **소유자** | ck |

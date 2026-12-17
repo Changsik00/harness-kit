@@ -58,6 +58,8 @@ updated: 2026-12-17
 | [[RCA-002]] | Claude Code hook 이 입력을 받지 못해 조용히 통과함 | failure-pattern | 2026-12-16 | resolved |
 | [[RCA-003]] | 키트를 설치한 직후의 커밋을 check-secrets 가 막음 | failure-pattern | 2026-12-16 | resolved |
 | [[RCA-004]] | 변수 바로 뒤에 한글이 오면 macOS bash 가 변수 이름으로 읽어 죽음 | failure-pattern | 2026-12-16 | resolved |
+| [[RCA-005]] | check-secrets 가 값이 아니라 줄의 모양으로 시크릿을 판정함 (2회) | failure-pattern | 2026-12-17 | resolved |
+| [[RCA-006]] | hook 이 명령을 실행하기 전의 상태로 판정함 (3회) | failure-pattern | 2026-12-17 | resolved |
 
 ## 빠른 참조
 

@@ -20,11 +20,11 @@
 
 > 아이디어·보류 항목 보관소. 실행 불가. 관련 항목이 쌓이면 Phase로, 단발이면 spec-x로 승격.
 
-- **`check-diff-size` 가 `git add … && git commit` 을 한 명령으로 쓰면 경고하지 못함** (2026-12-17 재현 — 901줄이 통과) — hook 은 명령이 실행되기 전에 돌아 스테이징이 비어 있다. `check-commit-msg` 에서 고친 것(phase-32 FF)과 같은 원인. 스테이징이 끝난 뒤 도는 git pre-commit 으로 옮기는 것이 맞는 장치로 보인다
-- **`sdd phase done` 이 phase 파일의 상태 칸을 바꾸지 않음** (2026-12-17 확인) — archive 된 phase 32개 중 20개가 `Planning`·`In Progress` 로 남아 있었다. 2026-10-22 에 4개를 손으로 고쳤지만 생기는 원인은 그대로다. `phase done` 이 `Done (날짜)` 로 바꾸고, 지난 파일은 한 번에 정정
+- ~~`check-diff-size` 가 `git add … && git commit` 을 한 명령으로 쓰면 경고하지 못함~~ → ✓ **해소** (2026-12-17 spec-x-check-accuracy — git pre-commit 으로 옮김). 원인·장치는 RCA-006
+- ~~`sdd phase done` 이 phase 파일의 상태 칸을 바꾸지 않음~~ → ✓ **해소** (2026-12-17 spec-x-check-accuracy — 명령이 쓰고, 지난 파일 19개 정정)
 - **다른 hook 이벤트의 안내가 Claude 에게 보이지 않음** (2026-12-16 spec-x-hook-input-delivery 에서 발견) — exit 0 의 stderr 는 모델에 보이지 않는다. ① SessionStart 의 "/hk-align 권유" ② `post-commit-verify` 의 "커밋을 되돌렸다"·연속 실패 정지 알림(turbo·auto). ②는 되돌려진 줄 모르고 작업을 이어갈 수 있어 더 중요하다. ①은 압축 직후에도 안내할지 정해야 한다
 - **`docs/wiki/patterns.md` 에 "신호" 와 날짜 붙은 사례 필드** (2026-12-16 phase-32 에서 이연) — "이제 될 겁니다" 처럼 멈춰야 할 순간의 말을 패턴마다 적는 형식. phase-30 의 3층 구조(patterns.md = 출처별 로그)와 충돌하면 하지 않는다
-- **`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침** (2026-12-16 RCA-003 진단 중 발견, 지어낸 값으로 재현) — 예외 조건이 시크릿 이름 바로 뒤가 아니라 줄 안의 아무 `=` 뒤나 본다. 주석은 "계속 탐지된다" 고 적혀 있어 의도와 다르다
+- ~~`check-secrets` 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓침~~ → ✓ **해소** (2026-12-17 spec-x-check-accuracy — 값으로 판정). 원인·장치는 RCA-005
 - **`/hk-extend` 로 설치한 serena 가 세션마다 대시보드 탭을 엶** (2026-12-16) — 세션이 끝나면 남은 탭에 "Error loading configuration" 이 떠 고장처럼 보인다. `sources/bin/lib/extend.sh` 의 등록 명령에 `--open-web-dashboard false` 를 넣고, 이미 등록한 사용자에게는 전역 설정 `web_dashboard_open_on_launch: false` 를 안내한다
 - **`permissions.deny` 의 `Write(...)` 규칙을 Claude Code 가 쓰지 않음** (2026-12-16 같은 spec, Claude Code 2.1.347 시작 경고) — 파일 권한 검사는 `Edit(...)` 규칙만 본다. 같은 경로의 `Edit` 규칙이 함께 있어 보호는 유지되지만 시작할 때마다 경고가 나온다. fragment 에서 빼고 은퇴 목록에 등록
 - **`test-sdd-status-cross-check` 가 600초 넘게 멈춘 건** (phase-29, 1회) — "원격 fetch 대기로 추정" 이나 fixture 에 원격이 없어 추정이 틀렸을 수 있음. 다시 나면 원인 조사 (2026-12-15 spec-32-01 도그푸딩 대상에서 제외하며 기록)
@@ -158,6 +158,7 @@
 - **phase-31** — update = 키트 소유 영역 덮어쓰기 (복원 없는 update) — completed 2026-12-15
 - [x] spec-x-hook-input-delivery (완료)
 - **phase-32** — 외부 하네스 벤치마킹 도입 — completed 2026-12-16
+- [x] spec-x-check-accuracy (완료)
 <!-- sdd:done:end -->
 
 ---

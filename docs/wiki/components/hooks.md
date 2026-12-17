@@ -17,6 +17,8 @@ sources:
   - archive/specs/spec-28-02-source-sync-drift/walkthrough.md
   - docs/decisions/ADR-009-governance-by-reliability-and-blast-radius.md
   - docs/rca/RCA-002-hook-input-never-delivered.md
+  - docs/rca/RCA-005-secret-judged-by-whole-line.md
+  - docs/rca/RCA-006-hook-runs-before-command.md
   - docs/decisions/ADR-011-rca-closes-with-guard.md
   - CHANGELOG.md
 covers:
@@ -26,6 +28,8 @@ linked:
   - "[[ADR-009]]"
   - "[[ADR-011]]"
   - "[[RCA-002]]"
+  - "[[RCA-005]]"
+  - "[[RCA-006]]"
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
 updated: 2026-12-17
@@ -50,13 +54,14 @@ updated: 2026-12-17
 | hook | 걸리는 곳 | 기본 | 비고 |
 |---|---|---|---|
 | check-branch | PreToolUse Bash | **block** | main 에서 commit/push 차단. 태그·다른 브랜치 push, 첫 커밋, 키트 없는 저장소는 통과. 사람이 터미널에서 하는 커밋은 보지 않음 |
-| check-secrets | PreToolUse Bash + git pre-commit | **block** | staged 추가 라인(`+`)만 검사. 듀얼 모드는 `HARNESS_GIT_HOOK_MODE=1` 명시 신호 |
+| check-secrets | PreToolUse Bash + git pre-commit | **block** | staged 추가 라인(`+`)만 검사. 이름에 대입된 값으로 판정하고 걸린 곳을 `파일:줄` 로 알린다([[RCA-005]]). 듀얼 모드는 `HARNESS_GIT_HOOK_MODE=1` 명시 신호 |
 | check-askquestion-auto | PreToolUse AskUserQuestion | **block** | auto 모드에서만 발동 |
 | check-irreversible | PreToolUse Bash | **auto=block / attended=warn** | 모드 불명이면 block(fail-safe). 환경변수 이름은 `STOP_RULES` |
 | check-plan-accept | PreToolUse Edit·Write | warn | turbo·auto 는 통과. 허용 경로는 `_plan_accept_paths.sh` 공유 |
 | check-scope | PreToolUse Edit·Write + git pre-commit | warn | edit 모드는 turbo/auto 통과, commit 모드는 모드 무관 경고 |
-| check-test-passed | PreToolUse Bash | warn | 최근 테스트 PASS 기록 없으면 commit 알림 |
-| check-commit-msg / check-diff-size / check-task-checkbox | PreToolUse Bash | warn | 형식(`fix` 는 `원인:` 줄과 그 파일의 과거 버그 안내, 항상 warn)·크기·체크박스 |
+| check-test-passed | PreToolUse Bash | warn | 최근 테스트 PASS 기록 없으면 commit 알림. 같은 명령이 커밋 앞에서 기록하면 조용함 |
+| check-commit-msg / check-task-checkbox | PreToolUse Bash | warn | 형식(`fix` 는 `원인:` 줄과 그 파일의 과거 버그 안내, 항상 warn)·체크박스 |
+| check-diff-size | git pre-commit | warn | 500줄 초과(`HARNESS_DIFF_MAX_LINES`). 병합 커밋 제외. 터미널에서 하는 커밋에도 나온다 |
 | check-test-trust | git pre-commit | 경고만 | 모드 무관. 구현 변경에 테스트 동반했나/단언 있나 휴리스틱 |
 | check-staged-lint | git pre-commit | warn | |
 | pre-commit.sh | git pre-commit | **block (자체 로직)** | 활성 spec 이 있고 Plan Accept 전이면 whitelist 외 staged 파일 차단 |
@@ -75,7 +80,7 @@ updated: 2026-12-17
 
 - settings 의 명령은 `"$CLAUDE_PROJECT_DIR"/.harness-kit/…` 로 등록한다. exit 0 의 stderr 는 모델에 보이지 않는다.
 - `git commit`·`push` 는 `hook_has_git` 으로 찾는다. `&&`·`||`·`;`·줄바꿈 뒤도 보지만 파이프 뒤, `git -C`, 앞에 변수를 붙인 명령(`HARNESS_HOOK_MODE=off git commit` — 문서화된 우회)은 보지 않는다.
-- **PreToolUse hook 은 명령이 실행되기 전에 돈다.** `git add … && git commit` 은 아직 스테이징 전, `sed … && git add … && git commit` 은 아직 고치기도 전이라 `git diff --cached` 가 비어 있다. check-commit-msg 는 명령에 적힌 파일 이름까지 읽어 메운다(`past_fixes`). git pre-commit 으로 도는 검사(시크릿·scope·test-trust·Plan Accept)는 영향이 없다.
+- **PreToolUse hook 은 명령이 실행되기 전에 돈다.** `git add … && git commit` 은 아직 스테이징 전, `sed … && git add … && git commit` 은 아직 고치기도 전이라 `git diff --cached` 가 비어 있다. 그래서 **커밋될 내용을 보는 검사는 git pre-commit 에 둔다**(시크릿·크기·scope·test-trust·Plan Accept) — 스테이징을 읽는 hook 이 거기 없으면 `tests/test-hook-before-run.sh` 가 실패한다. 두 곳에서 도는 check-secrets 는 명령이 스테이징을 바꾸면 pre-commit 에 맡기고, pre-commit 이 없거나 `--no-verify` 면 스스로 막는다. 커밋 메시지가 필요해 옮길 수 없는 check-commit-msg 는 명령에 적힌 파일 이름까지 읽어 메운다(`past_fixes`) → [[RCA-006]].
 - check-branch 는 같은 명령 안의 `cd` 와 `git checkout`·`switch` 를 따라가 판정한다. 옮긴 위치나 브랜치 이름이 변수라 알 수 없으면 통과한다.
 - check-irreversible 의 force push 와 `rm -rf` 는 위험 인자를 그 명령의 구간 안에서만 찾는다. 따옴표나 heredoc 안의 글자는 구분하지 못해 걸릴 수 있다(수용).
 - hook 테스트는 `tests/lib/hook-input.sh` 로 부른다. 다른 방식으로 입력을 넣는 길은 만들지 않는다([[RCA-002]]).
@@ -118,6 +123,7 @@ updated: 2026-12-17
 | 2026-12-16 | 입력: 환경변수 → stdin JSON. 등록 경로: 상대 → `$CLAUDE_PROJECT_DIR`. warn: stderr → `additionalContext`. git 명령 감지를 복합 명령까지 | 첫 버전부터 PreToolUse hook 9개가 실제로는 동작하지 않았음 — spec-x-hook-input-delivery, [[RCA-002]] |
 | 2026-12-16 | 이어 쓴 명령 판정 보정: 브랜치 이동 추적, 위험 인자를 구간 안에서만 검색 | hook 이 실제로 동작하자 드러남. `git checkout -b x && git commit` 을 막고 `git push; tail -n +3` 을 force push 로 봤다 (FF) |
 | 2026-12-16 (phase-32) | check-commit-msg: 형식 검사 → `fix` 커밋이면 빠진 `원인:` 과 그 파일에서 전에 고친 버그(최대 5줄)도 보여 줌. 항상 warn. `-F - <<EOF` 메시지도 읽음 | 규약 문장만으로는 2번째 버그를 알아채지 못했다(임시 프로젝트 세션 1/5 → 13/13) — [[ADR-011]] |
+| 2026-12-17 | check-secrets: 줄 전체의 모양 → 이름에 대입된 값으로 판정. check-diff-size: PreToolUse → git pre-commit. hook 하나만 끄는 설정이 실제로 동작 | 시크릿을 놓치면서 평범한 코드는 막았다(큰 저장소 이력에서 막히는 커밋 96 → 67, 111 → 48). 크기 경고는 이어 쓴 명령에서 나오지 않았다. `off` 는 모드가 생긴 0.3.0 부터 경고로 동작했다 — spec-x-check-accuracy, [[RCA-005]], [[RCA-006]] |
 
 ## 반복·미결
 
@@ -129,11 +135,12 @@ updated: 2026-12-17
 6. **test-trust 가 TDD 의 green 커밋마다 경고한다 (4회 기록).** One Task = One Commit 으로 테스트를 red 커밋에 먼저 넣으면, 구현(green) 커밋에는 동반 테스트가 없어 "구현-무테스트" 경고가 뜬다. spec-25-04 walkthrough 가 "칸0 의 알려진 coarseness" 로 처음 기록했고 spec-28-01·28-02·30-03 walkthrough 에 같은 기록이 반복된다. **상태: 수용** (판단 — 경고 전용이고 red/green 분리가 규약이라 구조적이다. 직전 커밋의 테스트를 인정하는 식의 완화를 검토한 기록은 찾지 못했다).
 
 7. **실제 호출과 다른 방식으로 hook 을 테스트했다 (2회 발견).** 2026-05-23 #149 가 "환경변수 미제공" 증상을 봤으나 check-secrets 만 우회했고, 2026-12-15 에 9개 전체가 같은 원인임을 확인했다. 그 사이 이 페이지도 "main 차단 = block" 을 동작하는 사실로 적고 있었다. **상태: 해소** (2026-12-16 — 등록된 명령을 실제 입력으로 실행하는 `tests/test-hook-live-input.sh`). 남은 한계: Claude Code 가 입력 형식을 바꾸면 흉내 낸 입력으로는 잡지 못한다 → [[RCA-002]].
+8. **명령을 실행하기 전의 상태로 판정했다 (3회).** 브랜치 이동(#253), 과거 버그 안내(#256), 크기·테스트 기록(2026-12-17). 앞의 두 번은 걸린 hook 만 고쳤다. **상태: 해소** (2026-12-17 — 크기 검사를 pre-commit 으로 옮기고 스테이징을 읽는 hook 전체를 테스트로 검사). 남은 한계: 스테이징이 아닌 상태를 읽는 새 hook 은 걸러 내지 못한다 → [[RCA-006]].
 
 ## 기술 부채
 
-- **check-diff-size 는 `git add … && git commit` 을 한 명령으로 쓰면 경고하지 못한다** (2026-12-17 재현 — 901줄이 통과). 위 "명령이 실행되기 전에 돈다" 와 같은 원인이고 git pre-commit 에 걸려 있지 않다 (`backlog/queue.md` Icebox).
-- **check-secrets 가 한 줄에 다른 변수 대입이 있으면 시크릿을 놓친다** (2026-12-16 [[RCA-003]] 진단 중 발견, Icebox).
+- **check-task-checkbox 는 체크박스 수정과 push 를 한 명령으로 쓰면** 이미 고친 항목을 남았다고 경고한다. 경고만 하므로 둔다 ([[RCA-006]] 남은 한계).
+- **check-secrets 가 찾지 못하는 것**: 여러 줄에 걸친 값, 공백이 든 암호 문구, 목록에 없는 이름(`token`·`passwd`). 테스트 파일의 가짜 비밀번호는 진짜와 구분할 수 없어 막는다 ([[RCA-005]] 남은 한계).
 - **다른 이벤트의 메시지는 아직 모델에 안 보인다**: SessionStart 의 `/hk-align` 안내와 `post-commit-verify` 의 되돌림 알림이 exit 0 의 stderr 다 (`backlog/queue.md` Icebox).
 - ~~`sdd hooks` 가 4개만 표시~~ → **해소 (phase-30)**: hook 파일의 `hook_resolve_mode` 선언에서 전체 11개를 읽는다(`tests/test-sdd-hooks-all.sh`). 모드별 차등 hook 은 "모드별" 로 표시.
 - ~~Plan Accept 판정 이중 구현~~ → **해소 (phase-30)**: 위 반복·미결 1번.

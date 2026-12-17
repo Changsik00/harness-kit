@@ -105,7 +105,7 @@ updated: 2026-12-17
 
 ### phase 파일 상태가 현실과 어긋남
 - **상태**: 해소
-- **경과**: phase-03~06 이 `Planning` 으로 archive 됐으나 실제로는 spec 6개가 실행됐다(시범 초안의 "실행 기록 없음" 판단은 틀렸음). 2026-10-22 phase-30 F5 로 각 archive phase 파일 상태를 정정. 관련 미결: `sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는 문제는 sdd-cli 페이지에서 별도 추적. 2026-12-17 재확인: 그때 정정은 phase-03~06 뿐이었고, archive 된 32개 중 20개가 여전히 `Planning`·`In Progress` 다(phase-32 는 이번에 정정). `sdd phase done` 이 이 칸을 바꾸지 않아 phase 를 끝낼 때마다 생긴다. **⚠ 충돌 대기**: 상태 `해소` → `미결` 로 바꾸자는 제안(사용자 확인 필요).
+- **경과**: phase-03~06 이 `Planning` 으로 archive 됐으나 실제로는 spec 6개가 실행됐다(시범 초안의 "실행 기록 없음" 판단은 틀렸음). 2026-10-22 phase-30 F5 로 각 archive phase 파일 상태를 정정. 관련 미결: `sdd ship` 없이 머지하면 phase 표가 `Active` 로 남는 문제는 sdd-cli 페이지에서 별도 추적. 2026-12-17 재확인: 그때 정정은 phase-03~06 뿐이었고, archive 된 32개 중 20개가 여전히 `Planning`·`In Progress` 였다. `sdd phase done` 이 이 칸을 바꾸지 않아 phase 를 끝낼 때마다 생겼다 — 즉 2026-10-22 의 `해소` 는 파일만 고친 것이었다. 같은 날 spec-x-check-accuracy 가 명령을 고치고 남은 파일을 모두 정정해 `해소` 를 유지한다(`tests/test-sdd-phase-done-status.sh`).
 - **관련 페이지**: [[wiki/direction]], [[wiki/components/sdd-cli]] (반복·미결 3)
 
 ### sdd 마커 갱신 버그 반복

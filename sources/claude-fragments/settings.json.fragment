@@ -173,10 +173,6 @@
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.harness-kit/hooks/check-diff-size.sh"
-          },
-          {
-            "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.harness-kit/hooks/check-secrets.sh"
           },
           {
