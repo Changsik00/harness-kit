@@ -67,6 +67,7 @@ t block a.ts  "const ${S} = process.env.KEY || '$V';"  "환경변수가 없을 �
 t block a.ts  "const ${S} = process.env.KEY ?? '$V';"  "환경변수가 없을 때 쓰는 값 (??)"
 t block a.py  "${P} = os.environ.get('X') or '$V'"     "환경변수가 없을 때 쓰는 값 (or)"
 t block a.py  "${P} = os.getenv('X', '$V')"            "환경변수의 기본값"
+t block a.ts  "  ${U}: z.string().min(8).default('$V'),"  "설정 스키마의 기본값"
 t block a.go  "dsn := \"host=x ${P}=$V dbname=y\""   "코드 안의 접속 문자열"
 t block a.cs  "var c = \"Server=x;Password=$V;\";"   "코드 안의 접속 문자열 (C#)"
 t block a.py  "dsn = \"host=x ${P}='$V'\""           "접속 문자열 안의 따옴표"
@@ -113,9 +114,16 @@ t pass a.ts "  ${P}: ${B}\${prefix}-x${B},"          "템플릿 문자열"
 t pass a.py "${P} = os.environ[\"X\"]"               "파이썬 환경변수"
 t pass a.py "${P}=f\"{x}\""                          "파이썬 f-문자열"
 t pass a.ts "  ${S}: err.${S} || '',"                "빈 기본값"
+t pass a.ts "  ${U}: z.string().default(''),"         "스키마의 빈 기본값"
 t pass a.ts "  RESET_${U#DB_}: 'reset-${P}',"        "이름을 그대로 적은 상수"
 t pass a.ts "log('${P}='+pw)"                        "이어 붙인 글"
 t pass a.ts "log(\"${P}: \" + pw)"                   "이어 붙인 글 (콜론)"
+t pass a.ts "icon = on ? \"hide-${P}\" : \"show-${P}\""  "삼항식"
+t pass a.ts "  ${S}: cfg.get({ ${S}: 'JWT_${E}' }),"  "환경변수의 이름"
+t pass app.json "\"${P}\": \"${U}\","                 "환경변수의 이름 (JSON)"
+t pass guide.md "- \`${P}\`: \`z.string().min(8)\`"   "문서의 인라인 코드"
+t block guide.md "- \`${P}\`: \`$V\`"                "문서에 적은 값"
+t pass a.tsx "<In ${P}={pw} type=\"text\" />"         "JSX 의 다른 속성"
 t pass a.ts "q(\"SET ${P}=? WHERE id=?\")"           "SQL 자리 표시"
 t pass a.ts "q('SET ${P}=EXCLUDED.${P}')"            "SQL 의 같은 칸"
 t pass a.go "fmt.Sprintf(\"${P}=%s&x=1\", pw)"       "서식 자리 표시"
@@ -151,6 +159,13 @@ t block "한글 폴더/.env" "A=1" "한글 폴더의 .env"
 out="$(printf '%s\n' "x=1" "${P}=$V" > "$D/where.conf"; git -C "$D" add where.conf; cd "$D" && HARNESS_GIT_HOOK_MODE=1 bash "$HOOK" </dev/null 2>&1)"
 case "$out" in *where.conf:2*) ok "걸린 곳을 파일:줄로 알림" ;; *) fail "걸린 곳을 알리지 않음" ;; esac
 case "$out" in *"$V"*) fail "메시지에 값이 나옴" ;; *) ok "메시지에 값은 적지 않음" ;; esac
+
+echo "▶ 7. 검사 자체가 실패하면 통과시키지 않음"
+mkdir -p "$D/.bin"; printf '#!/bin/sh\nexit 2\n' > "$D/.bin/awk"; chmod +x "$D/.bin/awk"
+echo "x=1" > "$D/e.conf"; git -C "$D" add e.conf
+out="$(cd "$D" && PATH="$D/.bin:$PATH" HARNESS_GIT_HOOK_MODE=1 bash "$HOOK" </dev/null 2>&1)"; rc=$?
+[ "$rc" -ne 0 ] && ok "awk 가 실패하면 막음" || fail "awk 가 실패했는데 통과"
+case "$out" in *"검사하지 못함"*) ok "이유를 알림" ;; *) fail "이유를 알리지 않음" ;; esac
 
 echo ""
 echo "  결과: PASS=$PASS  FAIL=$FAIL"

@@ -14,15 +14,15 @@
 ## Task 2: 시크릿을 값으로 판정
 
 ### 2-1. 테스트 (Red)
-- [ ] `tests/test-check-secrets-values.sh` — spec 의 24가지 + 파일 종류별 판정
-- [ ] 실행 → Fail 확인
-- [ ] Commit: `test(spec-x-check-accuracy): add failing cases for secret values`
+- [x] `tests/test-check-secrets-values.sh` — spec 의 24가지 + 파일 종류별 판정
+- [x] 실행 → Fail 확인
+- [x] Commit: `test(spec-x-check-accuracy): add failing cases for secret values`
 
 ### 2-2. 구현 (Green)
-- [ ] `sources/hooks/check-secrets.sh`
-- [ ] 실행 → Pass, 기존 `test-check-secrets-dual-mode`·`test-install-first-commit` Pass
-- [ ] 저장소 이력 비교(개수만), Linux 확인
-- [ ] Commit: `fix(spec-x-check-accuracy): judge secrets by the assigned value`
+- [x] `sources/hooks/check-secrets.sh`
+- [x] 실행 → Pass, 기존 `test-check-secrets-dual-mode`·`test-install-first-commit` Pass
+- [x] 저장소 이력 비교(개수만), Linux 확인
+- [x] Commit: `fix(spec-x-check-accuracy): judge secrets by the assigned value`
 
 ## Task 3: 명령 실행 전 상태를 보던 hook
 
