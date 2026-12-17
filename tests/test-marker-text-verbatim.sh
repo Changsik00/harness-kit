@@ -79,7 +79,7 @@ is "3-2 원래 파일은 그대로" "$before" "$(cat "$T/f.md")"
 
 echo "▶ 4. 저장소의 셸 스크립트"
 # 아래 변수는 사람이 쓴 글이 아니라 숫자·날짜·이름표라 -v 로 넘겨도 된다. 글을 담는 변수는 여기에 넣지 말고 ENVIRON 으로 바꾼다.
-SAFE='PURGE_STATE|FP|num|spec_id|scope|slug|field|hn|ln'
+SAFE='PURGE_STATE|FP|num|spec_id|scope|field|hn|ln'
 scan() {
   grep -nE -- '-v[[:space:]]*[A-Za-z_][A-Za-z0-9_]*=' "$@" | grep -F awk | grep -vE '^[^:]*:?[0-9]+:[[:space:]]*#' \
     | sed -E "s/\"\\\$\{?($SAFE)\}?\"//g; s/\\\$\(date [^)]*\)//g" \

@@ -24,10 +24,10 @@ updated: 2026-12-17
 
 ---
 
-### 2026-12-17 — 마커 함수 수정 반영 (인제스트 아님)
-- **대상**: RCA-007
+### 2026-12-17 — 마커 함수·specx 수정 반영 (인제스트 아님)
+- **대상**: RCA-007, `specx new`·`done` 수정
 - **갱신된 wiki 페이지**: components/sdd-cli.md, components/docs-wiki.md(개수), index.md
-- **변경 요약**: 마커 함수가 글을 넘기는 방법 "`awk -v`" → "환경변수"
+- **변경 요약**: 마커 함수가 글을 넘기는 방법 "`awk -v`" → "환경변수". `specx done` 이 지우는 줄 "slug 가 든 줄" → "ID 가 같은 줄"
 
 ### 2026-12-17 — README·ADR·RCA 문서 점검 (인제스트 아님)
 - **대상**: README, ADR-012(검사를 두는 자리), ADR-013(wiki 갱신 규칙), `docs/rca/README.md`
