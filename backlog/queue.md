@@ -14,6 +14,7 @@
 ## 📥 spec-x 대기
 
 <!-- sdd:specx:start -->
+- [ ] spec-x-check-accuracy — check-accuracy
 <!-- sdd:specx:end -->
 
 ## 🧊 Icebox
