@@ -63,6 +63,7 @@ updated: 2026-12-17
 | [[RCA-005]] | check-secrets 가 값이 아니라 줄의 모양으로 시크릿을 판정함 (2회) | failure-pattern | 2026-12-17 | resolved |
 | [[RCA-006]] | hook 이 명령을 실행하기 전의 상태로 판정함 (3회) | failure-pattern | 2026-12-17 | resolved |
 | [[RCA-007]] | `awk -v` 로 넘긴 글이 바뀌거나 실패함 (2회) | failure-pattern | 2026-12-17 | resolved |
+| [[RCA-008]] | 지금 없는 경로를 모두 지워진 것으로 봄 (4회) | failure-pattern | 2026-12-17 | resolved |
 
 ## 빠른 참조
 

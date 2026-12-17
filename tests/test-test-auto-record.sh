@@ -6,9 +6,15 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-SDD="$ROOT/sources/bin/sdd"
-SDD_INSTALLED="$ROOT/.harness-kit/bin/sdd"
-STATE_FILE="$ROOT/.claude/state/current.json"
+# shellcheck source=tests/lib/fixture.sh
+source "$ROOT/tests/lib/fixture.sh"
+
+# 임시 저장소에서 돈다 — 실제 저장소에서 run-test true 를 하면 돌린 적 없는 "테스트 통과" 가 기록된다
+F="$(make_fixture)"
+trap 'rm -rf "$F"' EXIT
+cd "$F"
+SDD="$F/.harness-kit/bin/sdd"
+STATE_FILE="$F/.claude/state/current.json"
 
 FAIL=0
 TOTAL=0
@@ -104,7 +110,7 @@ fi
 echo ""
 echo "▶ Check 5: sources/bin/sdd ↔ .harness-kit/bin/sdd 동기화"
 check
-if diff -q "$SDD" "$SDD_INSTALLED" > /dev/null 2>&1; then
+if diff -q "$ROOT/sources/bin/sdd" "$ROOT/.harness-kit/bin/sdd" > /dev/null 2>&1; then
   pass "두 파일 동일 (동기화됨)"
 else
   fail "sources/bin/sdd 와 .harness-kit/bin/sdd 불일치 — cp sources/bin/sdd .harness-kit/bin/sdd 필요"

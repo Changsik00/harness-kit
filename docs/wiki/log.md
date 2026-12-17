@@ -24,6 +24,11 @@ updated: 2026-12-17
 
 ---
 
+### 2026-12-17 — stale ADR 판정 수정 반영 (인제스트 아님)
+- **대상**: RCA-008
+- **갱신된 wiki 페이지**: components/sdd-cli.md, components/docs-wiki.md(개수), index.md
+- **변경 요약**: stale ADR 의 기준 "지금 없는 경로" → "git 에 있었는데 지금 없는 경로"
+
 ### 2026-12-17 — 마커 함수·specx 수정 반영 (인제스트 아님)
 - **대상**: RCA-007, `specx new`·`done` 수정
 - **갱신된 wiki 페이지**: components/sdd-cli.md, components/docs-wiki.md(개수), index.md
