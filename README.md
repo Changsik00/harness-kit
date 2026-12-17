@@ -615,6 +615,8 @@ sdd config precheck remove 1
 
 `/hk-ship` 은 등록된 명령을 순서대로 실행하고, 하나라도 실패하면 push 하기 전에 멈춥니다.
 
+> `task.md` 에도 체크리스트로 보이게 하려면 원하는 자리에 `<!-- sdd:precheck:start -->` 와 `<!-- sdd:precheck:end -->` 를 한 줄씩 직접 넣으세요. 템플릿에는 들어 있지 않습니다. 마커가 있으면 `add`·`remove` 때 목록이 갱신되고, 없으면 경고만 나옵니다.
+
 ---
 
 ## 🔗 Bitbucket PR 설정
