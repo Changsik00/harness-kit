@@ -441,65 +441,51 @@ _drift_extension_recommend() {
   return 0
 }
 
-# Stale ADR 탐지: 본문의 backtick-wrapped 경로 중 존재하지 않는 것 검사
-# - 검사 대상: docs/decisions/ADR-*.md (RCA 제외)
-# - 추출 규칙: backtick(`) 안 토큰 중 슬래시 포함 + URL 제외 + 확장자/끝슬래시
-# - 출력: 1 줄 (ADR 별 missing path 1 개 이상이면 stale 카운트 ++)
+# Stale ADR 탐지: ADR 이 backtick 으로 적은 경로가 git 에 있었는데 지금 없는 것
+# - 검사 대상: docs/decisions/ADR-*.md (RCA 제외). 슬래시가 있고 확장자나 끝 슬래시가 있는 토큰
+# - 이력이 없으면(얕은 복제 등) 판정하지 않는다
+# - 출력: 1 줄 (ADR 별 1 개 이상이면 stale 카운트 ++)
 _drift_stale_adr() {
   local adr_dir="$SDD_ROOT/docs/decisions"
   [ -d "$adr_dir" ] || return 1
 
-  local stale_count=0
-  local stale_list=""
-  local adr token has_missing
+  # 1) ADR 의 backtick 경로(슬래시 + 확장자 또는 끝 슬래시) 중 지금 없는 것: "경로<TAB>ADR"
+  local line adr token missing
+  missing="$(grep -HoE '`[^`]+`' "$adr_dir"/ADR-*.md 2>/dev/null | while IFS= read -r line; do
+    adr="${line%%:\`*}"
+    token="${line#*:\`}"; token="${token%\`}"; token="${token#./}"
+    case "$token" in (*/|*/*.*) ;; (*) continue ;; esac   # 여는 괄호: bash 3.2 는 $( ) 안에서 없으면 잘못 읽는다
+    [ -e "$SDD_ROOT/$token" ] && continue
+    printf '%s\t%s\n' "$token" "${adr#"$SDD_ROOT"/}"
+  done || true)"
+  [ -n "$missing" ] || return 1
 
-  for adr in "$adr_dir"/ADR-*.md; do
-    [ -f "$adr" ] || continue
+  # 2) 그중 git 이력에서 지워진 것만 남긴다. 한 번도 없던 것은 예시·줄여 쓴 이름이라 판정하지 않는다 (RCA-008)
+  local stale
+  stale="$(git -C "$SDD_ROOT" -c core.quotePath=false log --no-color --format= --name-only \
+      --diff-filter=D --no-renames --relative 2>/dev/null \
+    | awk '
+        FNR == NR { t = index($0, "\t"); p = substr($0, 1, t - 1); want[p] = want[p] $0 "\n"; next }
+        { hit($0); for (i = 1; i < length($0); i++) if (substr($0, i, 1) == "/") hit(substr($0, 1, i)) }
+        function hit(p) { if (p in want) { printf "%s", want[p]; delete want[p] } }
+      ' <(printf '%s\n' "$missing") - || true)"
+  [ -n "$stale" ] || return 1
 
-    has_missing=0
-    # 본문에서 backtick 토큰 추출 → 한 줄씩 필터 → 존재 검사
-    while IFS= read -r token; do
-      [ -z "$token" ] && continue
-      # 1) 슬래시 포함 필수
-      echo "$token" | grep -q '/' || continue
-      # 2) URL/SSH 패턴 제외
-      echo "$token" | grep -qE '^(https?:|git@)' && continue
-      # 2-1) glob 패턴(설명용 예시)은 리터럴 파일이 아님 → 제외
-      echo "$token" | grep -q '[*?]' && continue
-      # 2-2) npm 스코프 패키지(@scope/pkg, @scope/pkg@ver) / IAM role(roles/x.y) 는 파일 경로가 아님 → 제외 (GitHub #167)
-      #      '^@' 는 슬래시가 정확히 1개인 `@scope/pkg` 형태로 한정 — 모노레포 alias(`@app/foo/bar.ts`)는 경로로 검사
-      echo "$token" | grep -qE '^@[^/]+/[^/]+$|@[0-9]|^roles/' && continue
-      # 3) 확장자 또는 끝 슬래시 보유
-      echo "$token" | grep -qE '\.[a-zA-Z0-9]+$|/$' || continue
-      # 4) 존재하면 skip
-      [ -e "$SDD_ROOT/$token" ] && continue
-      has_missing=1
-      break
-    done < <(grep -oE '`[^`]+`' "$adr" 2>/dev/null | tr -d '`')
-
-    if [ "$has_missing" -eq 1 ]; then
-      stale_count=$((stale_count + 1))
-      local rel
-      rel="${adr#$SDD_ROOT/}"
-      if [ -z "$stale_list" ]; then
-        stale_list="$rel"
-      else
-        stale_list="$stale_list; $rel"
-      fi
-    fi
-  done
-
-  [ "$stale_count" -eq 0 ] && return 1
+  # 3) 지금 git 이 무시하는 경로는 없는 것이 정상이다 (새로 복제한 저장소)
+  local ignored
+  ignored="$(printf '%s\n' "$stale" | cut -f1 \
+    | git -C "$SDD_ROOT" -c core.quotePath=false check-ignore --no-index --stdin 2>/dev/null || true)"
+  stale="$(printf '%s\n' "$stale" | HK_IGNORED="$ignored" awk -F'\t' '
+    BEGIN { n = split(ENVIRON["HK_IGNORED"], a, "\n"); for (i = 1; i <= n; i++) skip[a[i]] = 1 }
+    !($1 in skip) { print $2 }
+  ' | sort -u)"
+  [ -n "$stale" ] || return 1
 
   # 리스트 최대 3 개 + "…" (초과 시)
-  local display="$stale_list"
-  if [ "$stale_count" -gt 3 ]; then
-    display=$(echo "$stale_list" | cut -d';' -f1-3)
-    display="$display; …"
-  fi
-
-  printf "  ${C_YLW}stale ADR: %d (missing-path) — %s${C_RST}\n" \
-    "$stale_count" "$display"
+  local count display
+  count="$(printf '%s\n' "$stale" | wc -l | tr -d ' ')"
+  display="$(printf '%s\n' "$stale" | awk 'NR <= 3 { printf "%s%s", (NR > 1 ? "; " : ""), $0 } NR == 4 { printf "; …" }')"
+  printf "  ${C_YLW}stale ADR: %d (missing-path) — %s${C_RST}\n" "$count" "$display"
   return 0
 }
 
