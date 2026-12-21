@@ -42,15 +42,15 @@
 
 ### 🚦 Pre-Push Quality Gate
 
-- [ ] `bash tests/run.sh` → 모두 PASS
+- [x] `bash tests/run.sh` → 모두 PASS
 
 ### 📝 산출물 작성
 
-- [ ] **walkthrough.md 작성**
-- [ ] **pr_description.md 작성**
-- [ ] Commit: `docs(spec-x-notify-opt-in): ship walkthrough and pr description`
+- [x] **walkthrough.md 작성**
+- [x] **pr_description.md 작성**
+- [x] Commit: `docs(spec-x-notify-opt-in): ship walkthrough and pr description`
 
 ### 🚀 Push & PR
 
-- [ ] `git push -u origin spec-x-notify-opt-in`
-- [ ] PR 생성 (`/hk-pr-gh`)
+- [x] `git push -u origin spec-x-notify-opt-in`
+- [x] PR 생성 (`/hk-pr-gh`)

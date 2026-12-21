@@ -132,11 +132,11 @@ bash tests/run.sh
 
 ## ADR 후보
 
-- [ ] ADR 가치 있는 결정 있음
+- [x] ADR 가치 있는 결정 있음
 - [x] 없음 — 기존 opt-in 원칙(ADR-008)과 소유권 원칙(ADR-010)의 적용
 
 ## ✅ Definition of Done
 
-- [ ] 모든 테스트 PASS
-- [ ] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
-- [ ] `spec-x-notify-opt-in` 브랜치 push 완료
+- [x] 모든 테스트 PASS
+- [x] `walkthrough.md` 와 `pr_description.md` 작성 및 ship commit
+- [x] `spec-x-notify-opt-in` 브랜치 push 완료
