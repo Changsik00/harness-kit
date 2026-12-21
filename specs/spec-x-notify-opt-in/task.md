@@ -30,8 +30,8 @@
 
 ## Task 4: 문서
 
-- [ ] `README.md`, `hk-extend.md`, `sources/CLAUDE.md`, `docs/project-guide.md`, wiki 2개, `CHANGELOG.md`
-- [ ] Commit: `docs(spec-x-notify-opt-in): describe opt-in notify channels`
+- [x] `README.md`, `hk-extend.md`, `sources/CLAUDE.md`, `docs/project-guide.md`, wiki 2개, `CHANGELOG.md`
+- [x] Commit: `docs(spec-x-notify-opt-in): describe opt-in notify channels`
 
 ## Task 5: 도그푸딩
 
