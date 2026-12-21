@@ -1,6 +1,6 @@
 {
-  "kitVersion": "0.24.1",
+  "kitVersion": "0.25.0",
   "kitOrigin": "git@github.com:Changsik00/harness-kit.git",
-  "installedAt": "2026-12-17T03:21:25Z",
+  "installedAt": "2026-12-21T08:15:01Z",
   "installedCommands": ["hk-align","hk-archive","hk-ask-mode","hk-auto","hk-cleanup","hk-code-review","hk-director","hk-doctor","hk-extend","hk-phase-review","hk-phase-ship","hk-plan-accept","hk-pr-bb","hk-pr-gh","hk-rca","hk-refute","hk-report-issue","hk-ship","hk-spec-critique","hk-turbo","hk-update","hk-wiki-ingest","hk-wiki-lint","hk"]
 }
