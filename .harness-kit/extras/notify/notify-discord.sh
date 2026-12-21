@@ -3,9 +3,9 @@
 # harness-kit SDD 워크플로우용 Discord 알림 헬퍼 (notify-telegram.sh 와 1:1 대응)
 #
 # 사용법:
-#   bash .harness-kit/bin/notify-discord.sh "메시지 본문"
-#   bash .harness-kit/bin/notify-discord.sh "메시지" "info"
-#   bash .harness-kit/bin/notify-discord.sh "메시지" "stop"
+#   bash .harness-kit/extras/notify/notify-discord.sh "메시지 본문"
+#   bash .harness-kit/extras/notify/notify-discord.sh "메시지" "info"
+#   bash .harness-kit/extras/notify/notify-discord.sh "메시지" "stop"
 #
 # 레벨 (2번째 인자, notify-telegram.sh 와 동일):
 #   info   - ℹ️  일반 정보 (기본값)
@@ -35,9 +35,9 @@
 
 set -uo pipefail
 
-# 프로젝트 루트 찾기 (이 스크립트 위치 기준 2단계 상위)
+# 프로젝트 루트 찾기 (이 스크립트 위치 기준 3단계 상위)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 ENV_FILE="$PROJECT_ROOT/.env.discord"
 

@@ -35,8 +35,8 @@
 
 ## Task 5: 도그푸딩
 
-- [ ] 이 저장소에 `update.sh` 실행 → 루트 알림 파일 4개 제거, `sdd doctor` 확인
-- [ ] Commit: `chore(spec-x-notify-opt-in): apply kit update to this repository`
+- [x] 이 저장소에 `update.sh` 실행 → 루트 알림 파일 4개 제거, `sdd doctor` 확인
+- [x] Commit: `chore(spec-x-notify-opt-in): apply kit update to this repository`
 
 ## Task 6: Ship (필수)
 
