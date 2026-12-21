@@ -25,9 +25,9 @@ set -uo pipefail
 
 # 이 스크립트 위치 기준으로 프로젝트 루트 찾기
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
-NOTIFY_HELPER="$PROJECT_ROOT/.harness-kit/bin/notify.sh"
+NOTIFY_HELPER="$SCRIPT_DIR/notify.sh"
 
 # dispatcher 없으면 조용히 종료
 [ -f "$NOTIFY_HELPER" ] || exit 0

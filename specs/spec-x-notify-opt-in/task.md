@@ -21,12 +21,12 @@
 
 > 파일 이동과 설치·제거 변경을 나누면 중간 commit 에서 알림이 깨지므로 한 commit 으로 한다.
 
-- [ ] `sources/extras/notify/` 로 이동, 경로 수정
-- [ ] `sources/bin/lib/extend-notify.sh`, `extend.sh`, `sdd`
-- [ ] `settings.json.fragment`, `settings.retired.json`
-- [ ] `install.sh`, `uninstall.sh`
-- [ ] `tests/test-extend-notify.sh` 와 설치·설정·uninstall 관련 기존 테스트 → Pass 확인
-- [ ] Commit: `refactor(spec-x-notify-opt-in): install notify channels only on request`
+- [x] `sources/extras/notify/` 로 이동, 경로 수정
+- [x] `sources/bin/lib/extend-notify.sh`, `extend.sh`, `sdd`
+- [x] `settings.json.fragment`, `settings.retired.json`
+- [x] `install.sh`, `uninstall.sh`
+- [x] `tests/test-extend-notify.sh` 와 설치·설정·uninstall 관련 기존 테스트 → Pass 확인
+- [x] Commit: `refactor(spec-x-notify-opt-in): install notify channels only on request`
 
 ## Task 4: 문서
 

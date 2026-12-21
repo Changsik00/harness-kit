@@ -6,6 +6,7 @@
       "Bash(./scripts/harness/bin/sdd:*)",
       "Bash(./scripts/harness/doctor.sh:*)",
       "Bash(./scripts/harness/hooks/*)",
+      "Bash(.harness-kit/bin/notify-telegram.sh:*)",
       "Bash(git add:*)",
       "Bash(git branch)",
       "Bash(git branch:*)",
