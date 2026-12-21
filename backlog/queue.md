@@ -14,6 +14,7 @@
 ## 📥 spec-x 대기
 
 <!-- sdd:specx:start -->
+- [ ] spec-x-notify-opt-in — notify-opt-in
 <!-- sdd:specx:end -->
 
 ## 🧊 Icebox
