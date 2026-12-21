@@ -13,9 +13,9 @@
 
 ## Task 2: 실패하는 테스트 (Red)
 
-- [ ] `tests/test-extend-notify.sh` — spec 검증 계획의 8가지
-- [ ] 실행 → Fail 확인
-- [ ] Commit: `test(spec-x-notify-opt-in): add failing cases for opt-in notify`
+- [x] `tests/test-extend-notify.sh` — spec 검증 계획의 8가지
+- [x] 실행 → Fail 확인
+- [x] Commit: `test(spec-x-notify-opt-in): add failing cases for opt-in notify`
 
 ## Task 3: 기본 설치에서 빼고 `sdd extend` 로 켜기 (Green)
 
