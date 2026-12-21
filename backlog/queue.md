@@ -166,6 +166,7 @@
 - [x] spec-x-hook-input-delivery (완료)
 - **phase-32** — 외부 하네스 벤치마킹 도입 — completed 2026-12-16
 - [x] spec-x-check-accuracy (완료)
+- [x] spec-x-notify-opt-in (완료)
 <!-- sdd:done:end -->
 
 ---

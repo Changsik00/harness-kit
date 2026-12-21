@@ -3,7 +3,7 @@ kind: catalog
 sources: []
 linked:
   - "[[wiki/index]]"
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 
 # Wiki Ingest Log
@@ -23,6 +23,11 @@ updated: 2026-12-17
 > 2026-10-20 이전 항목은 append-only 시절 형식(`추가된 내용 요약`, decisions·patterns 대상)이다. spec-30-01 부터 위 형식.
 
 ---
+
+### 2026-12-21 — 알림 채널 opt-in 반영 (인제스트 아님)
+- **대상**: spec-x-notify-opt-in
+- **갱신된 wiki 페이지**: components/install-update.md, components/hooks.md
+- **변경 요약**: 알림 채널 "항상 설치" → "`sdd extend` 로 켠 것만"
 
 ### 2026-12-17 — stale ADR 판정 수정 반영 (인제스트 아님)
 - **대상**: RCA-008

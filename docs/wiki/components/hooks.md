@@ -33,7 +33,7 @@ linked:
   - "[[ADR-012]]"
   - "[[wiki/components/install-update]]"
   - "[[wiki/threads]]"
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 
 # 컴포넌트 — hooks (안전 가드)
@@ -67,7 +67,7 @@ updated: 2026-12-17
 | check-staged-lint | git pre-commit | warn | |
 | pre-commit.sh | git pre-commit | **block (자체 로직)** | 활성 spec 이 있고 Plan Accept 전이면 whitelist 외 staged 파일 차단 |
 | post-commit-verify | Stop | turbo 한정 | 테스트 실패 시 `git revert HEAD` |
-| notify-on-input-wait | Notification·Stop | 알림 | 차단 없음 |
+| notify-on-input-wait | Notification·Stop | 알림 | 차단 없음. **기본 미등록** — `sdd extend telegram\|discord` 로 켜면 `.claude/settings.local.json` 에 등록, 파일은 `.harness-kit/extras/notify/` (spec-x-notify-opt-in) |
 | check-kit-version | SessionStart | 알림 | 24h 캐시, 실패는 silent |
 
 `permissions.deny` 가 별도 1층: `sudo`, `rm -rf /`·`~`, `git push --force`, `git clean -f`, `curl … | bash` 등 *never-justify* 명령을 settings 에서 직접 막는다. hook(`check-irreversible`)은 `reset --hard`·`rebase --onto` 같은 *맥락 의존* 명령을 맡는 2층 모델(spec-25-04).

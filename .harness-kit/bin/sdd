@@ -16,6 +16,8 @@ source "$SDD_BIN_DIR/lib/config.sh"
 source "$SDD_BIN_DIR/lib/state.sh"
 # shellcheck source=lib/extend.sh
 source "$SDD_BIN_DIR/lib/extend.sh"
+# shellcheck source=lib/extend-notify.sh
+source "$SDD_BIN_DIR/lib/extend-notify.sh"
 
 # ============================================================
 # help
@@ -113,6 +115,8 @@ sdd — harness-kit 메타 명령
 
   extend serena [--scope local|user] [--dry-run] | --remove
                                 외부 도구 opt-in 통합 (Serena/LSP). default-off — 켠 사람만 비용 부담
+  extend telegram|discord [--dry-run] | --remove
+                                입력 대기 알림 채널 켜기/끄기. default-off — 이 기기에만 적용
 
   help                          이 도움말
   version                       키트 버전
@@ -286,7 +290,7 @@ _drift_consistency() {
 _drift_install() {
   local untracked
   untracked=$(git -C "$SDD_ROOT" ls-files --others --exclude-standard 2>/dev/null \
-    | grep -E '^(\.harness-kit/agent/templates/|\.harness-kit/hooks/|\.claude/commands/)' \
+    | grep -E '^(\.harness-kit/agent/templates/|\.harness-kit/hooks/|\.harness-kit/extras/|\.claude/commands/)' \
     || true)
   [ -z "$untracked" ] && return 1
 
@@ -300,6 +304,7 @@ _drift_install() {
     case "$f" in
       .harness-kit/agent/templates/*) sources_path="sources/templates/${f#.harness-kit/agent/templates/}" ;;
       .harness-kit/hooks/*)           sources_path="sources/hooks/${f#.harness-kit/hooks/}" ;;
+      .harness-kit/extras/*)          sources_path="sources/extras/${f#.harness-kit/extras/}" ;;
       .claude/commands/*)             sources_path="sources/commands/${f#.claude/commands/}" ;;
       *)                              sources_path="" ;;
     esac
@@ -2568,6 +2573,7 @@ _source_sync_report() {
     "sources/bin:.harness-kit/bin" \
     "sources/bin/lib:.harness-kit/bin/lib" \
     "sources/hooks:.harness-kit/hooks" \
+    "sources/extras/notify:.harness-kit/extras/notify" \
     "sources/governance:.harness-kit/agent" \
     "sources/templates:.harness-kit/agent/templates" \
     "sources/commands:.claude/commands"; do

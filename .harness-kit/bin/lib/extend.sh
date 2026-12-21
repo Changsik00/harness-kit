@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lib/extend.sh — sdd extend: 외부 도구 opt-in 통합 (phase-22)
 #
-# 현재 지원 확장: serena (LSP 기반 코드 인텔리전스 MCP 서버)
+# 현재 지원 확장: serena (LSP 기반 코드 인텔리전스 MCP 서버), telegram·discord (알림 — lib/extend-notify.sh)
 # 등록은 Claude Code 네이티브 `claude mcp add` 에 위임한다 (키트가 설정 파일을 직접 편집하지 않음).
 # default-off / opt-in — 켠 사람만 상시 컨텍스트 비용을 부담한다.
 # bash 3.2 호환 (declare -A / mapfile / ** 미사용).
@@ -14,6 +14,7 @@ cmd_extend() {
   local target="${1:-}"; shift || true
   case "$target" in
     serena)            _extend_serena "$@" ;;
+    telegram|discord)  _extend_notify "$target" "$@" ;;  # lib/extend-notify.sh
     ""|help|-h|--help) _extend_help ;;
     *)                 err "알 수 없는 확장: $target"; _extend_help; return 1 ;;
   esac
@@ -26,12 +27,17 @@ sdd extend — 외부 도구 opt-in 통합
 사용:
   sdd extend serena [--scope local|user] [--dry-run]
   sdd extend serena --remove
+  sdd extend telegram|discord [--dry-run]
+  sdd extend telegram|discord --remove
 
 사용 가능한 확장:
   serena   LSP 기반 코드 인텔리전스(심볼 rename / find-references). MCP 서버.
            ⚠ 상시 컨텍스트 비용이 듭니다 — opt-in(default-off).
+  telegram / discord
+           Claude Code 가 입력을 기다릴 때 알림을 받습니다. 루트에 런처와 토큰 템플릿을 만듭니다.
+           이 기기에만 적용됩니다 — 팀원은 각자 켭니다.
 
-스코프:
+스코프 (serena):
   local  (기본) 이 프로젝트 + 나만 (gitignore, ~/.claude.json). 켠 사람만 비용 부담.
   user   내 모든 프로젝트.
   (커밋되는 .mcp.json 팀 공유는 지원하지 않습니다 — opt-in 원칙)

@@ -24,7 +24,7 @@
 - `sources/hooks/` — 후크 스크립트 → `.harness-kit/hooks/` (settings.json 이 이 경로를 등록)
 - `sources/bin/` — `sdd` 메타 명령 → `.harness-kit/bin/`
 - `sources/claude-fragments/` — `.claude/settings.json` / `CLAUDE.md` 에 머지될 조각
-- `sources/root/` — 알림 런처(`telegram.sh`·`discord.sh`) → 대상 루트
+- `sources/extras/` — 켤 때만 연결되는 부가 기능(`notify/` = Telegram·Discord 알림) → `.harness-kit/extras/`
 - `sources/migrations/` — 버전별 정리 스크립트. 설치하지 않고 `cleanup.sh` 가 읽는다
 - `tests/` — 키트 자체 테스트 (`tests/run.sh`). 고정 fixture 디렉토리는 없고 각 테스트가 `mktemp -d` 로 만든다(`tests/lib/fixture.sh`)
 - `docs/design/` — 설계 근거 (Harness Engineering Review 등)

@@ -1,18 +1,33 @@
 ---
-description: 외부 도구 opt-in 통합 — Serena(LSP 코드 인텔리전스) 설치/제거
+description: 선택 기능 켜기/끄기 — Serena(LSP 코드 인텔리전스), Telegram·Discord 알림
 ---
 
 harness-kit 에 외부 도구를 **opt-in** 으로 붙입니다 (여전히 사용자가 명시 실행해야 설치됨).
-현재 지원 확장: **Serena** (LSP 기반 코드 인텔리전스 MCP — 심볼 rename / find-references 를 grep 다단계 대신 단일 호출로).
+
+현재 지원 확장:
+
+- **Telegram / Discord 알림** — Claude Code 가 입력을 기다릴 때 알림. 아래 "알림 채널" 절만 따릅니다.
+- **Serena** (LSP 기반 코드 인텔리전스 MCP — 심볼 rename / find-references 를 grep 다단계 대신 단일 호출로).
 
 > ✅ **권장**: LSP 지원 언어(TypeScript/Python 등) 코드 프로젝트라면 Serena 설치를 권장합니다. 심볼 작업에서 grep 다단계보다 호출 수·컨텍스트를 줄여 "MCP 상시비용"을 상쇄합니다 (조건부 우선 사용 → ADR-008, agent.md §6.5).
-> ⚠️ 단, 확장은 MCP 서버라 **상시 컨텍스트 비용**이 듭니다. bash 위주 등 비-LSP 프로젝트엔 이득이 적으니, 강점 영역이 있는 프로젝트에서 켜고 스코프를 신중히 고르세요.
+> ⚠️ 단, Serena 는 MCP 서버라 **상시 컨텍스트 비용**이 듭니다. bash 위주 등 비-LSP 프로젝트엔 이득이 적으니, 강점 영역이 있는 프로젝트에서 켜고 스코프를 신중히 고르세요.
 
-## 절차
+## 알림 채널 (telegram / discord)
+
+사용자가 `telegram`·`discord` 를 지목했거나 알림을 원하면 스코프를 묻지 않고 바로 실행합니다 (항상 이 기기에만 적용).
+
+```bash
+bash .harness-kit/bin/sdd extend <telegram|discord>            # 켜기
+bash .harness-kit/bin/sdd extend <telegram|discord> --remove   # 끄기
+```
+
+출력의 다음 단계(토큰 채우기, 런처 실행)를 그대로 전달합니다. 토큰 값은 채팅으로 받지 말고 사용자가 `.env.<채널>` 에 직접 적게 하세요.
+
+## 절차 (Serena)
 
 ### 1. 의도 확인
 
-사용자가 인자 없이 `/hk-extend` 를 호출했거나 `serena` 를 지목했으면 Serena 설치로 진행합니다.
+사용자가 `serena` 를 지목했거나 인자 없이 `/hk-extend` 를 호출했으면 Serena 설치로 진행합니다. 인자가 없었다면 알림 채널도 켤 수 있다고 한 줄로 알립니다.
 `--remove` 의도(제거/끄기)면 3-제거 로 갑니다.
 
 ### 2. 스코프 질문
