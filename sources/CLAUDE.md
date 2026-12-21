@@ -18,5 +18,5 @@
 | `hooks/` | `.harness-kit/hooks/` | 후크 스크립트 (`settings.json` 이 이 경로를 등록, git `pre-commit` 도 여기 호출). 검사를 더하거나 옮길 때 자리 고르기 → `docs/decisions/ADR-012` |
 | `bin/` | `.harness-kit/bin/` | `sdd` 메타 명령 |
 | `claude-fragments/` | `.claude/settings.json` / `CLAUDE.md` 머지 | fragment 조각 |
-| `root/` | 프로젝트 루트 (`$TARGET/`) | telegram/discord 알림 런처(`*.sh`). `.env.*.example` 은 install 이 heredoc 생성 (키트엔 `.env*` 파일 없음 — 시크릿 안전) |
+| `extras/` | `.harness-kit/extras/` | 켤 때만 연결되는 부가 기능. `notify/` = telegram/discord 알림 — `sdd extend` 가 켠 채널만 루트 런처와 hook 을 만든다. `.env.*.example` 은 `bin/lib/extend-notify.sh` 가 생성 (키트엔 `.env*` 파일 없음 — 시크릿 안전) |
 | `migrations/` | (설치 안 함) | 버전별 정리 스크립트 — 키트 루트의 `cleanup.sh --from --to` 가 읽어 실행 |

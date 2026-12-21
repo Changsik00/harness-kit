@@ -104,6 +104,9 @@ KIT_VERSION="$(jq -r '.version' "$KIT_DIR/version.json" 2>/dev/null || echo "unk
 # 확장 블록 문구 (hk_ext_fragment_sync, spec-31-04) — 함수 정의뿐
 # shellcheck source=sources/bin/lib/extend.sh
 . "$KIT_DIR/sources/bin/lib/extend.sh"
+# 알림 채널 opt-in (spec-x-notify-opt-in) — 함수 정의뿐
+# shellcheck source=sources/bin/lib/extend-notify.sh
+. "$KIT_DIR/sources/bin/lib/extend-notify.sh"
 HK_CFG_PROJECT="$TARGET/$HK_CFG_PROJECT_REL"
 
 # ============================================================
@@ -172,20 +175,19 @@ ${C_BLU}━━━━━━━━━━━━━━━━━━━━━━━━
   - specs/                              (실제 spec 작업 = work log)
 
 기존 설치가 있으면 (제자리 갱신):
-  - .harness-kit/agent·bin·hooks/       (비우고 다시 복사 — 키트 소유, 직접 고치거나 둔 파일은 사라짐)
+  - .harness-kit/agent·bin·hooks·extras/ (비우고 다시 복사 — 키트 소유, 직접 고치거나 둔 파일은 사라짐)
   - .claude/commands/                   (키트에서 빠진 커맨드 삭제 — installed.json 명단 기준)
 
 생성할 파일:
   - .harness-kit/installed.json         (설치 메타 — 키트 소유)
-  - telegram.sh / discord.sh            (알림 채널 런처, 프로젝트 루트)
-  - .env.telegram.example               (텔레그램 토큰 템플릿, 루트)
-  - .env.discord.example                (디스코드 토큰 템플릿, 루트)
+  - .harness-kit/extras/                (켤 때만 쓰는 부가 기능 원본)
+  - telegram.sh / discord.sh 등         (알림 채널 — 'sdd extend telegram|discord' 로 켠 것만)
 
 머지/추가할 파일:
   - .claude/settings.json               (머지 — 키트 hook·권한만 교체, 사용자 항목 보존)
   - CLAUDE.md                           (HARNESS-KIT 블록 추가·교체)
   - .git/hooks/pre-commit               (harness-kit 블록 추가·교체)
-  - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord + .claude/harness.local.json)
+  - .gitignore                          (!.harness-kit/ + .env.telegram/.env.discord + .claude/harness.local.json·settings.local.json)
 
 사용자 소유 (있으면 쓰지 않음):
   - .claude/harness.json                (프로젝트 설정, git 추적 — 기본값과 다른 값이 있을 때만 생성)
@@ -298,6 +300,9 @@ do_cp_r()  { do_run "cp -rf '$1' '$2'"; }
 #    설정 이전(4b) 뒤·복사(8~) 전: 이전 명단은 절 17 이 installed.json 을 덮기 전에만 읽을 수 있다.
 # ============================================================
 _PREV_INSTALLED="$TARGET/.harness-kit/installed.json"
+# 알림이 기본 설치이던 옛 설치본인지 — bin/ 을 비우면 알 수 없으므로 먼저 본다 (절 12b)
+_NOTIFY_LEGACY=0
+if hk_notify_is_legacy "$TARGET"; then _NOTIFY_LEGACY=1; fi
 if [ -f "$_PREV_INSTALLED" ]; then
   log "낡은 키트 파일 제거 (이전 설치 있음)"
   # 새 키트의 커맨드 이름 (한 줄에 하나)
@@ -452,39 +457,26 @@ if [ -d "$KIT_DIR/sources/bin" ]; then
 fi
 
 # ============================================================
-# 12b. 루트 런처 + env 템플릿 설치 (telegram/discord 알림 채널)
+# 12b. 알림 채널 (opt-in, spec-x-notify-opt-in — lib/extend-notify.sh)
+#      원본만 extras/ 에 두고, 켠 기록(.claude/harness.local.json)이 있는 채널만 연결한다.
+#      설치된 옛 원본과 비교해야 하므로 extras/ 교체는 루트 파일을 맞춘 뒤에 한다.
+#      토큰 파일(.env.telegram / .env.discord)은 절대 만들거나 고치지 않는다 (시크릿 안전 불변식).
 # ============================================================
-# 런처(*.sh)는 키트 관리 파일이라 덮어쓰고, .env.*.example placeholder 는 생성한다.
-# 실제 토큰 파일(.env.telegram / .env.discord)은 절대 생성·덮어쓰지 않는다 (시크릿 안전 불변식).
-if [ -d "$KIT_DIR/sources/root" ]; then
-  log "루트 런처/env 템플릿 설치"
-  for f in "$KIT_DIR/sources/root"/*.sh; do
-    [ -e "$f" ] || continue
-    _rf="$TARGET/$(basename "$f")"
-    do_cp "$f" "$_rf"
-    do_run "chmod +x '$_rf'"
-  done
-  if [ $DRY_RUN -eq 1 ]; then
-    echo "${C_DIM}[dry-run]${C_RST} .env.telegram.example / .env.discord.example 생성 (루트)"
-  else
-    cat > "$TARGET/.env.telegram.example" <<'ENVEOF'
-# 이 파일을 .env.telegram 으로 복사한 뒤 실제 값을 채우세요.
-#   cp .env.telegram.example .env.telegram
-# .env.telegram 은 절대 커밋하지 마세요 (.gitignore 에 추가됨).
-# TELEGRAM_BOT_TOKEN: BotFather 발급 봇 토큰 / TELEGRAM_CHAT_ID: 수신 chat_id
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_CHAT_ID=
-ENVEOF
-    cat > "$TARGET/.env.discord.example" <<'ENVEOF'
-# 이 파일을 .env.discord 으로 복사한 뒤 실제 값을 채우세요.
-#   cp .env.discord.example .env.discord
-# .env.discord 은 절대 커밋하지 마세요 (.gitignore 에 추가됨).
-# DISCORD_BOT_TOKEN: Discord 봇 토큰 / DISCORD_CHANNEL_ID: 발송 대상 채널 ID
-DISCORD_BOT_TOKEN=
-DISCORD_CHANNEL_ID=
-ENVEOF
-    ok "루트 런처/env 템플릿 설치 완료"
+log "알림 채널 (켠 것만)"
+_NOTIFY_SRC="$KIT_DIR/sources/extras/notify"
+if [ $DRY_RUN -eq 1 ]; then
+  echo "${C_DIM}[dry-run]${C_RST} .harness-kit/extras/ 복사, 켠 채널만 루트 런처·hook 연결"
+else
+  if [ $_NOTIFY_LEGACY -eq 1 ]; then
+    hk_notify_migrate "$TARGET" "$_NOTIFY_SRC" || die "알림 채널 설정 이전 실패 — $HK_CFG_LOCAL_REL 을 확인하세요"
   fi
+  _notify_hooks=1; [ $NO_HOOKS -eq 1 ] && _notify_hooks=0
+  hk_notify_apply "$TARGET" "$_NOTIFY_SRC" "$_notify_hooks" \
+    || warn "알림 채널 연결 실패 — .claude/settings.local.json 의 JSON 형식을 확인하세요"
+  rm -rf "$TARGET/.harness-kit/extras"
+  mkdir -p "$TARGET/.harness-kit/extras"
+  cp -Rf "$KIT_DIR/sources/extras/." "$TARGET/.harness-kit/extras/"
+  chmod +x "$TARGET/.harness-kit/extras/notify"/*.sh 2>/dev/null || true
 fi
 
 # ============================================================
@@ -611,8 +603,9 @@ else
   [ "$_hk_self_host" -eq 0 ] && _gi_ensure "$_hk_pat" "$_hk_line"
   _gi_ensure '^\.harness-backup-\*/$'  '.harness-backup-*/'
   _gi_ensure '^\.claude/state/$'       '.claude/state/'
-  # 개인·기기 설정 — 모드 무관 항상 (Claude Code 는 자기가 만든 settings.local.json 만 자동 gitignore)
+  # 개인·기기 설정 — 모드 무관 항상 (Claude Code 는 settings.local.json 을 자기가 만들 때만 gitignore 한다)
   _gi_ensure '^\.claude/harness\.local\.json$' '.claude/harness.local.json'
+  _gi_ensure '^\.claude/settings\.local\.json$' '.claude/settings.local.json'
   # 알림 채널 토큰 파일 — 실수 커밋 방지 (uninstall.sh §7 이 함께 제거)
   _gi_ensure '^\.env\.telegram$'       '.env.telegram'
   _gi_ensure '^\.env\.discord$'        '.env.discord'

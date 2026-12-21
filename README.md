@@ -169,6 +169,7 @@ sdd mode governed        # 복귀
 | 확장 | 무엇 | 설치 |
 |---|---|---|
 | **Serena** (LSP) | 심볼 rename / find-references 를 grep 다단계 대신 단일 호출로 — 리팩토링 토큰/정확도 개선 | `/hk-extend` → 스코프 선택 |
+| **Telegram / Discord** | Claude Code 가 입력을 기다릴 때 알림 | `/hk-extend telegram` → [🔔 알림 채널](#-알림-채널-telegram--discord) |
 
 ```bash
 # Claude Code 안에서
@@ -183,7 +184,7 @@ sdd extend serena --remove       # 제거
 
 > 🆕 설치 시 "확장 우선" 사용 규칙이 설치본 `CLAUDE.fragment.md` 에 자동 주입됩니다 — `/hk-align` 없이도 매 세션 컨텍스트에 노출되어, LSP 언어에서 심볼 작업 시 grep 대신 serena 를 우선 쓰도록 유도합니다. 켠 프로젝트만 비용을 부담하며(원본 fragment 는 불변), `--remove` 시 함께 제거됩니다.
 
-> ⚠️ 확장은 MCP 서버라 **상시 컨텍스트 비용**이 듭니다. 그래서 default-off 이고, 등록은 Claude Code 네이티브 `claude mcp add` 에 위임합니다(키트가 설정 파일을 직접 편집하지 않음). 선행조건: `uv`, `claude` CLI. 규약 → `docs/decisions/ADR-007-extend-opt-in.md`.
+> ⚠️ Serena 는 MCP 서버라 **상시 컨텍스트 비용**이 듭니다. 그래서 default-off 이고, 등록은 Claude Code 네이티브 `claude mcp add` 에 위임합니다(키트가 설정 파일을 직접 편집하지 않음). 선행조건: `uv`, `claude` CLI. 규약 → `docs/decisions/ADR-007-extend-opt-in.md`.
 
 ---
 
@@ -363,12 +364,13 @@ sdd archive --keep=2
 │   │   └── templates/              #     산출물 양식 10개 (spec, task, walkthrough, phase, adr, wiki-component 등)
 │   ├── bin/                        #   에이전트 전용 메타 명령
 │   │   ├── sdd                     #     메인 메타 명령
-│   │   └── lib/{common,config,settings,state,extend}.sh
-│   ├── hooks/                      #   안전 가드 hook 16개 + 공유 헬퍼 (→ 🔒 Hook 모드)
+│   │   └── lib/{common,config,settings,state,extend,extend-notify}.sh
+│   ├── hooks/                      #   안전 가드 hook 15개 + 공유 헬퍼 (→ 🔒 Hook 모드)
 │   │   ├── check-branch.sh         #     main 보호
 │   │   ├── check-plan-accept.sh    #     PLANNING 모드 가드
 │   │   ├── check-secrets.sh        #     시크릿 커밋 차단
 │   │   └── ...                     #     check-*.sh, pre-commit.sh, post-commit-verify.sh 등
+│   ├── extras/notify/              #   알림 채널 원본 (켜기 전에는 쓰이지 않음)
 │   ├── installed.json              #   설치 메타 (버전·출처·커맨드 명단 — 키트 소유)
 │   └── CLAUDE.fragment.md          #   CLAUDE.md @import 대상
 │
@@ -394,10 +396,6 @@ sdd archive --keep=2
 │   ├── specs/
 │   └── backlog/
 │
-├── telegram.sh / discord.sh        # 알림 채널 런처 (선택 사용)
-├── .env.telegram.example           #   토큰 템플릿 (실제 .env.*는 키트가 생성 안 함)
-├── .env.discord.example
-│
 └── CLAUDE.md                       # @import 3줄 추가
 ```
 
@@ -417,8 +415,8 @@ sdd archive --keep=2
 - `.claude/settings.json`: 키트 hook 만 교체하고 사용자 hook 은 어느 이벤트에 있든 보존. 권한은 합쳐지되 키트가 예전에 넣었다 뺀 규칙(`sources/claude-fragments/settings.retired.json`)은 지움(지운 규칙은 install 이 출력). `env` 등 그 밖의 키는 보존. 사용자 hook 스크립트는 `.harness-kit/hooks/` 밖에 두세요 — 그 경로를 부르는 hook 은 키트 항목으로 봅니다
 - 설정 두 파일과 `.claude/state/current.json` 은 있으면 쓰지 않음
 - `CLAUDE.md` 사용자 내용 보존, @import 3줄만 추가 (`.harness-kit/CLAUDE.fragment.md` 참조). git `pre-commit` 도 키트 블록 안만 교체
-- 키트 소유 파일은 update(= install 재실행) 때 통째 교체: `.harness-kit/` 의 `agent/`·`bin/`·`hooks/` 는 비우고 다시 복사하고, 키트에서 빠진 슬래시 커맨드는 지웁니다(설치 명단 기준 — 직접 만든 커맨드는 그대로). 이 파일들을 손으로 고치거나 그 디렉토리에 파일을 두지 마세요 — 바꾸고 싶은 값은 설정 파일이나 `sdd` 명령으로
-- serena 를 켰다면(`/hk-extend`) 상시 규칙 블록은 update 때 개인 설정의 기록에서 다시 만들어집니다
+- 키트 소유 파일은 update(= install 재실행) 때 통째 교체: `.harness-kit/` 의 `agent/`·`bin/`·`hooks/`·`extras/` 는 비우고 다시 복사하고, 키트에서 빠진 슬래시 커맨드는 지웁니다(설치 명단 기준 — 직접 만든 커맨드는 그대로). 이 파일들을 손으로 고치거나 그 디렉토리에 파일을 두지 마세요 — 바꾸고 싶은 값은 설정 파일이나 `sdd` 명령으로
+- serena 를 켰다면(`/hk-extend`) 상시 규칙 블록은 update 때 개인 설정의 기록에서 다시 만들어집니다. 알림 채널도 켠 것만 다시 맞춥니다
 - install·update 를 다시 실행해도 결과가 같음 (중복 없음, 두 번째 update 는 변경 0)
 
 ---
@@ -463,7 +461,7 @@ sdd archive --keep=2
 | `/hk-wiki-ingest` | archive 된 spec 이 바꾼 `docs/wiki/` 컴포넌트 페이지만 제자리 갱신 (변경 이력 보존, 충돌은 사용자 확인) |
 | `/hk-wiki-lint` | wiki 의미 lint — 모순·대체됐는데 현재형인 주장·장기 미결·출처 없는 주장 보고 (수정하지 않음) |
 | `/hk-ask-mode` | AskUserQuestion UX 모드 토글 — `interactive` ↔ `text` |
-| `/hk-extend` | 외부 도구 opt-in 통합 — Serena(LSP) 설치/제거 (default-off) |
+| `/hk-extend` | 선택 기능 켜기/끄기 — Serena(LSP), Telegram·Discord 알림 (default-off) |
 
 ### 반복되는 버그 관리
 
@@ -529,6 +527,7 @@ sdd archive --keep=2
 | `sdd hooks [status]` | hook 모드 현황 출력 |
 | `sdd hooks block\|warn\|off <name>` | 특정 hook 모드 전환 안내 |
 | `sdd extend serena [--scope local\|user] [--dry-run] \| --remove` | 외부 도구 opt-in 통합 (Serena/LSP, default-off) |
+| `sdd extend telegram\|discord [--dry-run] \| --remove` | 입력 대기 알림 채널 켜기/끄기 (default-off) |
 | `sdd help` | 도움말 |
 | `sdd version` | 키트 버전 |
 
@@ -566,7 +565,7 @@ sdd archive --keep=2
 | `check-diff-size.sh` | git pre-commit | `warn` | 커밋이 500줄을 넘음 (`HARNESS_DIFF_MAX_LINES` 로 조정, 병합 커밋 제외) |
 | `check-staged-lint.sh` | git pre-commit | `warn` | staged 파일 선택적 lint |
 
-모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `notify-on-input-wait.sh`(입력 대기 알림), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류. 검사를 Claude hook 과 git pre-commit 중 어디에 두는지 → [ADR-012](docs/decisions/ADR-012-check-where-the-fact-exists.md).
+모드 설정이 없는 hook 도 있습니다: `pre-commit.sh`(Plan Accept 전 whitelist 밖 staged 파일 차단), `check-test-trust.sh`(구현만 바꾸고 테스트 무변경·단언 없는 테스트 경고, 항상 경고), `post-commit-verify.sh`(turbo — 커밋 후 테스트 실패 시 revert), `check-kit-version.sh`(세션 시작 시 새 버전 알림). 각 hook 을 왜 차단/경고로 두는지 → [`docs/wiki/components/hooks.md`](docs/wiki/components/hooks.md) §강제 수준 분류. 검사를 Claude hook 과 git pre-commit 중 어디에 두는지 → [ADR-012](docs/decisions/ADR-012-check-where-the-fact-exists.md).
 
 | 모드 | 동작 | 사용 시점 |
 |:---:|---|---|
@@ -643,26 +642,37 @@ chmod 600 ~/.config/bitbucket/token
 
 Claude Code가 **입력을 기다리며 멈춘 순간**(예: 권한 확인, Plan Accept 대기)을 Telegram·Discord로 알려줍니다. 자리를 비운 사이에도 에이전트가 멈춘 걸 놓치지 않습니다.
 
-install 시 프로젝트 루트에 다음이 생성됩니다:
-
-| 파일 | 역할 |
-|---|---|
-| `telegram.sh` / `discord.sh` | 채널을 켠 채 Claude Code를 실행하는 런처 (`NM_NOTIFY_CHANNEL` export) |
-| `.env.telegram.example` / `.env.discord.example` | 토큰 템플릿. 실제 `.env.telegram` / `.env.discord`는 키트가 만들지도 덮어쓰지도 않습니다 (시크릿 안전) |
-
-`.env.telegram` / `.env.discord`는 install이 `.gitignore`에 자동 등록합니다.
+**기본으로는 설치하지 않습니다.** 쓰려는 채널만 켜세요.
 
 ```bash
-# 1. 템플릿을 복사해 토큰을 채운다 (커밋 금지 — gitignore 처리됨)
+# 1. 켜기 (Claude Code 안에서는 /hk-extend telegram)
+bash .harness-kit/bin/sdd extend telegram
+
+# 2. 템플릿을 복사해 토큰을 채운다 (커밋 금지 — gitignore 처리됨)
 cp .env.telegram.example .env.telegram
 #   TELEGRAM_BOT_TOKEN=...   (BotFather 발급)
 #   TELEGRAM_CHAT_ID=...     (수신 chat_id)
 
-# 2. 런처로 Claude Code 실행 — 입력 대기 시 Telegram 알림
+# 3. 런처로 Claude Code 실행 — 입력 대기 시 Telegram 알림
 ./telegram.sh
+
+# 끄기 (토큰 파일은 남습니다)
+bash .harness-kit/bin/sdd extend telegram --remove
 ```
 
-Discord도 동일하게 `.env.discord`(`DISCORD_BOT_TOKEN` / `DISCORD_CHANNEL_ID`)를 채우고 `./discord.sh`로 실행합니다.
+Discord 도 `sdd extend discord` 로 켜고 `.env.discord`(`DISCORD_BOT_TOKEN` / `DISCORD_CHANNEL_ID`)를 채운 뒤 `./discord.sh` 로 실행합니다.
+
+켜면 생기는 것:
+
+| 파일 | 역할 |
+|---|---|
+| `telegram.sh` / `discord.sh` | 채널을 켠 채 Claude Code 를 실행하는 런처 (`NM_NOTIFY_CHANNEL` export) |
+| `.env.telegram.example` / `.env.discord.example` | 토큰 템플릿. 실제 토큰 파일은 키트가 만들지도 고치지도 지우지도 않습니다 |
+| `.claude/settings.local.json` | 입력 대기 알림 hook 등록 (gitignore) |
+| `.claude/harness.local.json` | 켠 기록 (gitignore) — update 해도 유지됩니다 |
+
+- **사람마다 켭니다.** 토큰이 사람마다 다르므로 켠 기록과 hook 은 git 에 올라가지 않습니다.
+- **0.24.1 이하에서 업데이트**하면 토큰 파일이 있는 채널은 켜진 채로 옮기고, 없는 채널의 루트 파일은 지웁니다. 직접 고친 파일은 남기고 알려 줍니다.
 
 | 환경변수 | 기본 | 설명 |
 |---|:---:|---|

@@ -2,9 +2,9 @@
 # harness-kit SDD 알림 dispatcher — NM_NOTIFY_CHANNEL 값에 따라 telegram/discord 헬퍼로 분기
 #
 # 사용법 (notify-telegram.sh / notify-discord.sh 와 동일 인터페이스):
-#   bash .harness-kit/bin/notify.sh "메시지 본문"
-#   bash .harness-kit/bin/notify.sh "메시지" "info"
-#   bash .harness-kit/bin/notify.sh "메시지" "stop"
+#   bash .harness-kit/extras/notify/notify.sh "메시지 본문"
+#   bash .harness-kit/extras/notify/notify.sh "메시지" "info"
+#   bash .harness-kit/extras/notify/notify.sh "메시지" "stop"
 #
 # 레벨 (info|align|plan|accept|stop|ship|merge|phase) — 하위 헬퍼와 동일.
 #

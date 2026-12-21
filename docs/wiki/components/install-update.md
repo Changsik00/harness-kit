@@ -11,6 +11,7 @@ sources:
   - sources/claude-fragments/settings.retired.json
   - sources/bin/lib/settings.sh
   - sources/bin/lib/extend.sh
+  - sources/bin/lib/extend-notify.sh
   - sources/bin/sdd
   - archive/backlog/phase-09.md
   - archive/backlog/phase-15.md
@@ -34,6 +35,7 @@ covers:
   - sources/claude-fragments/settings.json.fragment
   - sources/claude-fragments/settings.retired.json
   - sources/bin/lib/settings.sh
+  - sources/bin/lib/extend-notify.sh
   - sources/migrations/
 linked:
   - "[[wiki/direction]]"
@@ -42,7 +44,7 @@ linked:
   - "[[wiki/components/state-config]]"
   - "[[wiki/threads]]"
   - "[[ADR-010]]"
-updated: 2026-12-15
+updated: 2026-12-21
 ---
 
 # 컴포넌트 — 설치·업데이트·원본↔사본
@@ -115,6 +117,7 @@ install 이 사용자 영역(설정 두 파일·state·사용자 hook·권한·�
 | 2026-12-14 (phase-31 spec-31-02) | install 이 설정·state 를 덮어씀 → 설정은 사용자 소유 두 파일(없을 때만·기본값 아닌 값만), state 는 없을 때만, 쓰기 전 이전(절 4b) | update 가 사용자 설정을 지움, 기본 모드에서 프로젝트 설정이 git 에 없음 | [[ADR-010]], `sources/bin/lib/config.sh` |
 | 2026-12-15 (phase-31 spec-31-04) | update = uninstall → install → 복원 → install 재실행(제자리). install 이 키트 디렉토리를 비우고 다시 복사·커맨드 명단 차이 삭제·pre-commit 블록 교체·serena 블록 재생성, 같은 버전이면 `installedAt` 유지, migration 은 install 전 | 복원 단계가 Stop·Notification 키트 변경을 되돌림, uninstall 이 설정 이전 전에 `installed.json` 을 지움, serena 블록 소실, 권한 600 | [[ADR-010]], `tests/test-update-inplace.sh` |
 | 2026-12-15 (phase-31 phase-FF) | uninstall 이 기본으로 state 삭제·`.gitignore` 키트 블록을 연속된 알려진 줄까지 삭제 → state 기본 보존(`--purge-state`), 지운 것의 줄만 삭제 | ADR-010 의 사용자 소유(state)와 불일치, 줄 3개가 우연히 남던 동작을 규칙으로 | [[ADR-010]], `tests/test-uninstall-user-owned.sh` |
+| 2026-12-21 (spec-x-notify-opt-in) | 알림 런처·토큰 템플릿·hook 을 항상 설치 → 원본만 `extras/notify/` 에 두고 켠 채널만 연결. 기록은 개인 설정 `extensions`, hook 은 `settings.local.json`. 옛 설치본은 첫 update 때 토큰 파일 유무로 켜거나 정리. 루트 파일은 키트가 만든 내용과 같을 때만 덮거나 지움 | 쓰지 않는 파일이 루트에 생기고 지워도 update 마다 되살아남 | `sources/bin/lib/extend-notify.sh`, `tests/test-extend-notify.sh` |
 
 ## 반복·미결
 

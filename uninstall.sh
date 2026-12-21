@@ -19,7 +19,7 @@
 #   - .claude/settings.json 의 사용자 hook·permissions·그 밖의 키
 #   - .claude/harness.json, .claude/harness.local.json (설정)
 #   - .claude/state/                 (--purge-state 때만 삭제. --keep-state 는 하위 호환용, 효과 없음)
-#   - .gitignore 의 남는 파일을 지키는 줄 (.claude/state/·.claude/harness.local.json·.env.telegram·.env.discord)
+#   - .gitignore 의 남는 파일을 지키는 줄 (.claude/state/·.claude/harness.local.json·.claude/settings.local.json·.env.telegram·.env.discord)
 
 set -euo pipefail
 
@@ -55,6 +55,10 @@ TARGET="$(cd "$TARGET" 2>/dev/null && pwd)" || { err "대상 디렉토리 없음
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=sources/bin/lib/settings.sh
 . "$KIT_DIR/sources/bin/lib/settings.sh"
+# shellcheck source=sources/bin/lib/config.sh
+. "$KIT_DIR/sources/bin/lib/config.sh"
+# shellcheck source=sources/bin/lib/extend-notify.sh
+. "$KIT_DIR/sources/bin/lib/extend-notify.sh"
 
 log "대상: $TARGET"
 log "백로그/스펙은 보존됩니다."
@@ -73,6 +77,17 @@ for p in .harness-kit .claude CLAUDE.md telegram.sh discord.sh .env.telegram.exa
 done
 log "안전 백업: $BACKUP"
 
+# 0. 알림 채널 — 루트 런처·env 템플릿(키트가 만든 그대로일 때만)과 로컬 설정의 알림 hook.
+#    설치된 원본과 비교하므로 .harness-kit/ 를 지우기 전에 한다.
+#    토큰 파일(.env.telegram / .env.discord)과 켠 기록은 사용자 것이라 건드리지 않는다.
+for ch in $HK_NOTIFY_CHANNELS; do
+  hk_notify_remove_files "$TARGET" "$ch" "$KIT_DIR/sources/extras/notify"
+done
+if command -v jq >/dev/null; then
+  hk_notify_settings_sync "$TARGET" \
+    || warn ".claude/settings.local.json 처리 실패 — JSON 형식 확인 필요, 알림 hook 이 남아 있을 수 있음"
+fi
+
 # 1. .harness-kit/ 제거 (거버넌스 + bin + hooks 전체)
 if [ -d "$TARGET/.harness-kit" ]; then
   rm -rf "$TARGET/.harness-kit"
@@ -89,16 +104,6 @@ if [ -d "$TARGET/scripts/harness" ]; then
   rm -rf "$TARGET/scripts/harness"
   rmdir "$TARGET/scripts" 2>/dev/null || true
 fi
-
-# 2. 루트 런처 + env 템플릿 제거 (실제 토큰 파일은 보존)
-#    telegram.sh/discord.sh/.env.*.example 는 키트가 설치한 것 → 제거.
-#    실제 .env.telegram / .env.discord 는 사용자 시크릿이므로 절대 건드리지 않음.
-for rf in telegram.sh discord.sh .env.telegram.example .env.discord.example; do
-  if [ -f "$TARGET/$rf" ]; then
-    rm -f "$TARGET/$rf"
-    ok "루트 파일 제거: $rf"
-  fi
-done
 
 # 3. .claude/settings.json 에서 키트 hook 만 제거 (사용자 hook·권한은 보존)
 SETTINGS="$TARGET/.claude/settings.json"
@@ -166,7 +171,7 @@ fi
 # 7. .gitignore 정리 — uninstall 이 지운 것의 줄만 지운다
 # '# harness-kit' 헤더 뒤로 이어지는 알려진 키트 줄 블록에서:
 #   - 지운 것: .harness-kit/(·!.harness-kit/), .harness-backup-*/, (--purge-state 면) .claude/state/
-#   - 남는 사용자 파일을 지키는 줄은 유지: .claude/state/, .claude/harness.local.json, .env.telegram, .env.discord
+#   - 남는 사용자 파일을 지키는 줄은 유지: .claude/state/, .claude/harness.local.json, .claude/settings.local.json, .env.telegram, .env.discord
 #     (지우면 남은 개인 설정·토큰 파일이 git 에 올라갈 수 있음)
 # 헤더는 남는 줄이 있을 때만 유지(출처 표시). 블록 밖의 같은 패턴은 건드리지 않는다.
 if [ -f "$TARGET/.gitignore" ]; then
@@ -176,7 +181,7 @@ if [ -f "$TARGET/.gitignore" ]; then
     inblk==1 && /^!?\.harness-kit\/$/       { next }
     inblk==1 && /^\.harness-backup-\*\/$/   { next }
     inblk==1 && /^\.claude\/state\/$/ && purge==1 { next }
-    inblk==1 && (/^\.claude\/state\/$/ || /^\.claude\/harness\.local\.json$/ || /^\.env\.telegram$/ || /^\.env\.discord$/) {
+    inblk==1 && (/^\.claude\/state\/$/ || /^\.claude\/harness\.local\.json$/ || /^\.claude\/settings\.local\.json$/ || /^\.env\.telegram$/ || /^\.env\.discord$/) {
       if (hdr) { print "# harness-kit"; hdr=0 }
       print; next
     }
